@@ -66,3 +66,20 @@
   .content-bento--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(12rem, 24vw, 20rem); }
   .content-bento--1 { grid-auto-rows: clamp(12rem, 30vw, 24rem); }
 }
+
+// ---------------------------------------------------------------------------
+// Spacing (.image-block: the banner and the bento, as a content component or
+// a shortcode). Used as a shortcode in a long HTML block, the block is one
+// piece, so they bring their own room above and below (none at its very top
+// or bottom). Where something else already spaces them, theirs only: a
+// content page's grid, its "on this page" flow (whose `> * + *` sets the
+// top), and the Content Component block (the gap between blocks,
+// Styles/_page.scss).
+// ---------------------------------------------------------------------------
+.image-block { margin-block: clamp(2rem, 6vw, 4rem); }
+.image-block:first-child { margin-top: 0; }
+.image-block:last-child { margin-bottom: 0; }
+.content-page > .image-block,
+.block-instance.content-component .image-block { margin-block: 0; }
+.content-toc-scope > .image-block { margin-bottom: 0; }
+.content-toc-scope > .image-block:not(:first-child) { margin-top: var(--flow-gap); }

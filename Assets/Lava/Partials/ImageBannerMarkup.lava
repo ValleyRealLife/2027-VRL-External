@@ -1,0 +1,61 @@
+{%- comment -%}
+    IMAGE BANNER MARKUP — the banner itself (Styles/_image-block.scss), shared
+    by the Image Banner content component (Assets/Lava/ImageBanner.lava) and
+    the vrlimagebanner Lava shortcode, so the two always match.
+
+    Shortcode (CMS Configuration → Lava Shortcodes → Add):
+      Name / Tag Name:        Image Banner / vrlimagebanner
+      Tag Type:               Inline
+      Shortcode Markup:       {% include '~~/Assets/Lava/Partials/ImageBannerMarkup.lava' %}
+      Parameters:             eyebrow, title, text, buttontext, buttonlink, image (all blank)
+      Enabled Lava Commands:  none
+    e.g. {[ vrlimagebanner eyebrow:'Careers' title:'Join our team'
+            text:'Want to work at Valley Real Life?' buttontext:'See open positions'
+            buttonlink:'https://vrl.bamboohr.com/jobs/' image:'d5780d23-…' ]}
+
+    Variables (the shortcode's parameters, or set by ImageBanner.lava)
+      eyebrow     small caps over the title (optional)
+      title       the heading
+      text        a line under it (optional)
+      buttontext  the button's words (optional; no text or link, no button)
+      buttonlink  where it goes; off vrl.church opens a new tab
+      image       a Photo Gallery Guid (none: a dark green card)
+{%- endcomment -%}
+{%- assign ibEyebrow = eyebrow | Trim -%}
+{%- assign ibTitle = title | Trim -%}
+{%- assign ibText = text | StripHtml | HtmlDecode | Trim -%}
+{%- assign ibButtonText = buttontext | Trim -%}
+{%- assign ibButtonLink = buttonlink | Trim -%}
+{%- assign ibImage = image | Trim -%}
+{%- assign ibKey = bannerid | Append:'' | Default:ibTitle | ToCssClass -%}{%- comment -%} bannerid: ImageBanner.lava's item Id; the shortcode: from the title {%- endcomment -%}
+{%- assign ibId = 'image-banner-' | Append:ibKey -%}
+{%- assign ibLinkCheck = ibButtonLink | Downcase -%}
+{%- assign ibExternal = false -%}
+{%- if ibLinkCheck contains '://' -%}{%- unless ibLinkCheck contains 'vrl.church' %}{% assign ibExternal = true %}{% endunless -%}{%- endif -%}
+<section class="image-block page-head page-head--banner image-banner"{% if ibTitle != '' %} aria-labelledby="{{ ibId }}"{% endif %}>
+  <div class="container">
+    <div class="page-head__card">
+      <div class="page-head__body">
+        {%- if ibEyebrow != '' %}
+        <p class="image-banner__kicker">{{ ibEyebrow }}</p>
+        {%- endif %}
+        {%- if ibTitle != '' %}
+        <h2 class="page-title-heading" id="{{ ibId }}">{{ ibTitle }}</h2>
+        {%- endif %}
+        {%- if ibText != '' %}
+        <p class="page-head__lead">{{ ibText }}</p>
+        {%- endif %}
+        {%- if ibButtonText != '' and ibButtonLink != '' %}
+        <a class="btn btn--primary" href="{{ ibButtonLink | Escape }}"{% if ibExternal %} target="_blank" rel="noopener"{% endif %}>{{ ibButtonText }}</a>
+        {%- endif %}
+      </div>
+      {%- if ibImage != '' %}
+      <div class="page-head__media">
+        <img src="/GetImage.ashx?guid={{ ibImage | Escape }}&amp;w=1800&amp;h=900&amp;mode=crop" alt="" loading="lazy" decoding="async">
+      </div>
+      {%- else %}
+      <div class="page-head__media page-head__media--empty"></div>
+      {%- endif %}
+    </div>
+  </div>
+</section>

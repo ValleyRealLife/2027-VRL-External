@@ -12534,5 +12534,30 @@ html.is-framed .volunteer-detail__band {
     grid-auto-rows: clamp(12rem, 30vw, 24rem);
   }
 }
+.image-block {
+  margin-block: clamp(2rem, 6vw, 4rem);
+}
+
+.image-block:first-child {
+  margin-top: 0;
+}
+
+.image-block:last-child {
+  margin-bottom: 0;
+}
+
+.content-page > .image-block,
+.block-instance.content-component .image-block {
+  margin-block: 0;
+}
+
+.content-toc-scope > .image-block {
+  margin-bottom: 0;
+}
+
+.content-toc-scope > .image-block:not(:first-child) {
+  margin-top: var(--flow-gap);
+}
+
 /* CSS Overrides Bottom Start */
 /* CSS Overrides Bottom End */

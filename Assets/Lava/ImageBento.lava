@@ -16,7 +16,7 @@
     Component → Item Attributes), Category "Image Bento":
       Photos         BentoCount      Single Select 3,4,6 (default 6)
       Keywords       BentoKeyword        Defined Value, Image Keywords (187), Allow Multiple on
-      Keyword Match  BentoKeywordMethod  Boolean labelled "Any" and "All" (either
+      Keyword Match  BentoKeywordMatch  Boolean labelled "Any" and "All" (either
                                          way round: the label decides; Any: at
                                          least one keyword, All: every keyword)
       Audience       BentoAudience       Defined Value, Audience Type (16); with
@@ -35,11 +35,11 @@
 {%- assign bentoKeyword = item | Attribute:'BentoKeyword','RawValue' | Default:'' -%}
 {%- comment -%} Keyword match: by the toggle's label (Any / All), whichever of True and False it's on; a toggle labelled otherwise (Yes / No): True = all {%- endcomment -%}
 {%- assign bentoKeywordMatch = 'any' -%}
-{%- assign bentoKeywordLabel = item | Attribute:'BentoKeywordMethod' | Trim | Downcase -%}
+{%- assign bentoKeywordLabel = item | Attribute:'BentoKeywordMatch' | Trim | Downcase -%}
 {%- if bentoKeywordLabel == 'all' -%}
   {%- assign bentoKeywordMatch = 'all' -%}
 {%- elsif bentoKeywordLabel != 'any' -%}
-  {%- assign bentoKeywordMethod = item | Attribute:'BentoKeywordMethod','RawValue' | AsBoolean -%}
+  {%- assign bentoKeywordMethod = item | Attribute:'BentoKeywordMatch','RawValue' | AsBoolean -%}
   {%- if bentoKeywordMethod %}{% assign bentoKeywordMatch = 'all' %}{% endif -%}
 {%- endif -%}
 {%- assign bentoAudience = item | Attribute:'BentoAudience','RawValue' | Default:'' -%}
