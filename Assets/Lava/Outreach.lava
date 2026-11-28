@@ -86,7 +86,7 @@
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-uganda" aria-haspopup="dialog">Meet Ronald &amp; Muzina</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=af6f648b-7dc9-4c74-86dc-11224ee9a8e7&amp;w=1200" alt="Valley Real Life's partners in Fort Portal, Uganda" loading="lazy"></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Fort Portal, Uganda</span></figure>
     </div>
   </section>
 
@@ -98,7 +98,7 @@
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-philippines" aria-haspopup="dialog">Meet John &amp; Hannah</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=0af54981-81f6-4724-9632-49599f1cdea6&amp;w=1200" alt="Valley Real Life's partners in Baguio, Philippines" loading="lazy"></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Baguio, Philippines</span></figure>
     </div>
   </section>
 

@@ -155,7 +155,7 @@
 
   {%- comment -%} PLACEHOLDER: student photos (the first is the current page's). Swap each figure's <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
   <div class="content-bento">
-    <figure class="content-photo"><img src="/GetImage.ashx?guid=2c23c798-5a57-4a50-8430-f2ce88b6e689&amp;w=1200" alt="Students worshipping in front of the stage at a student night" loading="lazy"></figure>
+    <figure class="content-photo content-photo--placeholder"><span>Photo: Students worshipping in front of the stage at a student night</span></figure>
     <figure class="content-photo content-photo--placeholder"><span>Photo: games night</span></figure>
     <figure class="content-photo content-photo--placeholder"><span>Photo: a small group</span></figure>
     <figure class="content-photo content-photo--placeholder"><span>Photo: camp</span></figure>

@@ -115,7 +115,7 @@
       <p>If your child has any allergies or special needs, please let their teacher know.</p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=66acb2e8-5aea-4d7a-947f-dccbf035135e&amp;w=1200" alt="A leader holding two toddlers in a VRL Kids nursery room" loading="lazy"></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: A leader holding two toddlers in a VRL Kids nursery room</span></figure>
     </div>
   </section>
 
@@ -127,7 +127,7 @@
       <p>We believe church and family were made to work together to raise our children to be Christ followers. As parents lead their children to know God, we're here to support and resource every step.</p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=3220ee15-5b5c-418d-906e-15e7c04b2f79&amp;w=1200" alt="Elementary kids cheering in a VRL Kids large group" loading="lazy"></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Elementary kids cheering in a VRL Kids large group</span></figure>
     </div>
   </section>
 
@@ -168,7 +168,7 @@
       <p><a class="btn btn--outline" href="{{ kidsContactUrl }}">Ask about dedication</a></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=24679bbb-5736-41b8-b56c-364b51a4d39e&amp;w=1200" alt="Families on stage with their little ones at a child dedication" loading="lazy"></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Families on stage with their little ones at a child dedication</span></figure>
     </div>
   </section>
 

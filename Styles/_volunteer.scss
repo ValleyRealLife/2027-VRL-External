@@ -164,3 +164,12 @@ html.is-framed .volunteer-detail__band { padding-right: 4.25rem; }   // clear of
 }
 .volunteer-detail__back:hover { background: oklch(1 0 0 / 0.7); }
 .volunteer-detail__back:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+// ---------------------------------------------------------------------------
+// Desktop: the "On this page" list starts beside the intro (not under it, as
+// on the other content pages); the intro lines up with the sections
+// ---------------------------------------------------------------------------
+@media (min-width: $bp-md) {
+  .volunteer .content-toc-scope:has(> .content-toc) > .content-lead { grid-column: 2; grid-row: 1; max-width: none; margin-inline: 0; }
+  .volunteer .content-toc-scope:has(> .content-toc) > .content-toc { grid-row: 1 / span 200; margin-top: 0; }
+}
