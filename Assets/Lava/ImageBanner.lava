@@ -1,0 +1,65 @@
+{% comment %}
+    IMAGE BANNER — a Content Component template: the Banner page header's
+    look placed in a page (as the staff page's Join our team): a photo with
+    an eyebrow, title, optional line and button over a dark wash
+    (Styles/_image-block.scss).
+
+    Content Component Template (Admin Tools → Settings → Defined Types →
+    Content Component Templates → Add):
+      Value:                  Image Banner   (the attribute category below must match)
+      Display Lava:           {% include '~~/Assets/Lava/ImageBanner.lava' %}
+
+    The item's fields:
+      Title                         the heading
+      Content                       the optional line under it (plain text;
+                                    formatting is dropped)
+    Attribute category (Admin Tools → Settings → Attribute Categories,
+    entity type Content Channel Item → Add): "Image Banner", the same name as
+    the template. The attribute editor only lists categories that exist.
+
+    Item attributes (CMS Configuration → Content Channel Types → Content
+    Component → Item Attributes), Category "Image Banner":
+      Eyebrow        BannerEyebrow     Text (optional)
+      Button Text    BannerButtonText  Text (optional; no text, no button)
+      Button Link    BannerButtonLink  Text or URL Link
+      Image          BannerImage       Text: the photo's Guid from the Photo
+                                       Gallery (no photo: a dark green card)
+    A link off vrl.church opens in a new tab.
+{% endcomment %}
+{%- assign item = Items | First -%}
+{%- if item -%}
+{%- assign bannerTitle = item.Title | Trim -%}
+{%- assign bannerLead = item.Content | StripHtml | HtmlDecode | Trim -%}
+{%- assign bannerEyebrow = item | Attribute:'BannerEyebrow' | Trim -%}
+{%- assign bannerButtonText = item | Attribute:'BannerButtonText' | Trim -%}
+{%- assign bannerButtonLink = item | Attribute:'BannerButtonLink','RawValue' | Trim -%}
+{%- assign bannerImage = item | Attribute:'BannerImage','RawValue' | Trim -%}
+{%- assign linkCheck = bannerButtonLink | Downcase -%}
+{%- assign linkExternal = false -%}
+{%- if linkCheck contains '://' -%}{%- unless linkCheck contains 'vrl.church' %}{% assign linkExternal = true %}{% endunless -%}{%- endif -%}
+<section class="page-head page-head--banner image-banner" aria-labelledby="image-banner-{{ item.Id }}">
+  <div class="container">
+    <div class="page-head__card">
+      <div class="page-head__body">
+        {%- if bannerEyebrow != '' %}
+        <p class="image-banner__kicker">{{ bannerEyebrow }}</p>
+        {%- endif %}
+        <h2 class="page-title-heading" id="image-banner-{{ item.Id }}">{{ bannerTitle }}</h2>
+        {%- if bannerLead != '' %}
+        <p class="page-head__lead">{{ bannerLead }}</p>
+        {%- endif %}
+        {%- if bannerButtonText != '' and bannerButtonLink != '' %}
+        <a class="btn btn--primary" href="{{ bannerButtonLink | Escape }}"{% if linkExternal %} target="_blank" rel="noopener"{% endif %}>{{ bannerButtonText }}</a>
+        {%- endif %}
+      </div>
+      {%- if bannerImage != '' %}
+      <div class="page-head__media">
+        <img src="/GetImage.ashx?guid={{ bannerImage | Escape }}&amp;w=1800&amp;h=900&amp;mode=crop" alt="" loading="lazy" decoding="async">
+      </div>
+      {%- else %}
+      <div class="page-head__media page-head__media--empty"></div>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+{%- endif -%}

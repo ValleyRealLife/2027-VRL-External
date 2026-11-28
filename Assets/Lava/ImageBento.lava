@@ -1,0 +1,48 @@
+{% comment %}
+    IMAGE BENTO — a Content Component template: a bento of random photos
+    from the Photo Gallery, picked by keyword, audience and star rating
+    (Styles/_image-block.scss).
+
+    Content Component Template (Admin Tools → Settings → Defined Types →
+    Content Component Templates → Add):
+      Value:                  Image Bento   (the attribute category below must match)
+      Display Lava:           {% include '~~/Assets/Lava/ImageBento.lava' %}
+
+    Attribute category (Admin Tools → Settings → Attribute Categories,
+    entity type Content Channel Item → Add): "Image Bento", the same name as
+    the template. The attribute editor only lists categories that exist.
+
+    Item attributes (CMS Configuration → Content Channel Types → Content
+    Component → Item Attributes), Category "Image Bento":
+      Photos         BentoCount      Single Select 3,4,6 (default 6)
+      Keywords       BentoKeyword        Defined Value, Image Keywords (187), Allow Multiple on
+      Keyword Match  BentoKeywordMethod  Boolean labelled "Any" and "All" (either
+                                         way round: the label decides; Any: at
+                                         least one keyword, All: every keyword)
+      Audience       BentoAudience       Defined Value, Audience Type (16); with
+                                         several, a photo needs at least one
+      Lowest Rating  BentoMinRating  Single Select 1^1 star,2^2 stars,… 5^5 stars (blank: any)
+    The item's Title names it in the editor; its Content isn't used.
+
+    The block renders Lava with no Lava commands, so the photo query runs in
+    the vrlimagebento shortcode (Sql enabled there only):
+    Assets/Lava/Partials/ImageBentoPhotos.lava. Leave the block's Output
+    Cache Duration blank (or short) so the photos change from visit to visit.
+{% endcomment %}
+{%- assign item = Items | First -%}
+{%- if item -%}
+{%- assign bentoCount = item | Attribute:'BentoCount' | Default:'6' -%}
+{%- assign bentoKeyword = item | Attribute:'BentoKeyword','RawValue' | Default:'' -%}
+{%- comment -%} Keyword match: by the toggle's label (Any / All), whichever of True and False it's on; a toggle labelled otherwise (Yes / No): True = all {%- endcomment -%}
+{%- assign bentoKeywordMatch = 'any' -%}
+{%- assign bentoKeywordLabel = item | Attribute:'BentoKeywordMethod' | Trim | Downcase -%}
+{%- if bentoKeywordLabel == 'all' -%}
+  {%- assign bentoKeywordMatch = 'all' -%}
+{%- elsif bentoKeywordLabel != 'any' -%}
+  {%- assign bentoKeywordMethod = item | Attribute:'BentoKeywordMethod','RawValue' | AsBoolean -%}
+  {%- if bentoKeywordMethod %}{% assign bentoKeywordMatch = 'all' %}{% endif -%}
+{%- endif -%}
+{%- assign bentoAudience = item | Attribute:'BentoAudience','RawValue' | Default:'' -%}
+{%- assign bentoRating = item | Attribute:'BentoMinRating','RawValue' | Default:'0' -%}
+{[ vrlimagebento count:'{{ bentoCount }}' keyword:'{{ bentoKeyword }}' keywordmatch:'{{ bentoKeywordMatch }}' audience:'{{ bentoAudience }}' rating:'{{ bentoRating }}' ]}
+{%- endif -%}

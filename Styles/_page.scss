@@ -247,6 +247,15 @@
 // so a plain `* + *` put a gap above the first zone and around empty ones.
 .page-content > :has(.block-instance) ~ :has(.block-instance) { margin-top: var(--space-xl); }
 
+// Space between blocks in a zone, around Content Component blocks (Rock adds
+// .content-component to their wrapper; e.g. the Image Banner and Image Bento,
+// Styles/_image-block.scss): the content page's section gap (.content-page,
+// Styles/_content.scss), so components stack like the sections of one page.
+// Only these: other blocks in a zone keep their own spacing (some zones are
+// grids, and some blocks render nothing or move into a card).
+.zone-content > .block-instance.content-component + .block-instance,
+.zone-content > .block-instance + .block-instance.content-component { margin-top: clamp(3rem, 8vw, 6rem); }
+
 // Zones B/C/D: one column on phones, thirds from the medium breakpoint.
 .page-grid { display: grid; gap: var(--space-lg); grid-template-columns: 1fr; }
 @media (min-width: #{$bp-md}) {

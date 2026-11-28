@@ -1,0 +1,68 @@
+// ===========================================================================
+// IMAGE BLOCKS — the image content components (Rock's Content Component
+// block with our templates):
+//
+//   Image Banner  (Assets/Lava/ImageBanner.lava) the Banner page header
+//                 (.page-head--banner, Styles/_page.scss) placed in a page,
+//                 with an eyebrow over the title. Shares these rules with the
+//                 staff page's Join our team (.staff-openings,
+//                 Resources/PageContent/OurStaff-openings.html).
+//   Image Bento   (Assets/Lava/ImageBento.lava → the vrlimagebento shortcode,
+//                 Assets/Lava/Partials/ImageBentoPhotos.lava) random gallery
+//                 photos in the content bento (.content-bento,
+//                 Styles/_content.scss): --6 is the bento as it is; --4 and
+//                 --3 are the smaller layouts; --1 / --2 (too few matches)
+//                 sit side by side.
+// ===========================================================================
+
+@use "config" as *;
+
+// ---------------------------------------------------------------------------
+// Banner in a page: no gray stripe behind it, the column's width (no second
+// container gutter), rounded corners on phones too (it sits inside the
+// gutter, not edge to edge as the header does), the button under the lead,
+// and a darker left side under the text (on top of the banner's own wash),
+// so the words read clearly over any photo
+// ---------------------------------------------------------------------------
+:is(.staff-openings, .image-banner).page-head--banner { padding-top: 0; background: none; }
+:is(.staff-openings, .image-banner) > .container { max-width: none; padding-inline: 0; }
+:is(.staff-openings, .image-banner) .page-head__body .btn { align-self: flex-start; margin-top: var(--space-lg); }
+:is(.staff-openings, .image-banner).page-head--banner .page-head__card { border-radius: var(--radius-2xl); box-shadow: var(--shadow-md); }
+:is(.staff-openings, .image-banner) .page-head__body {
+  background:
+    linear-gradient(to right, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.2) 55%, rgb(0 0 0 / 0) 85%),
+    linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.2) 60%, rgb(0 0 0 / 0) 85%);
+}
+@media (min-width: $bp-md) {
+  :is(.staff-openings, .image-banner) .page-head__body {
+    background:
+      linear-gradient(to right, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.35) 35%, rgb(0 0 0 / 0) 65%),
+      linear-gradient(to top right, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0) 70%);
+  }
+}
+// The eyebrow: small green caps over the title (as .content-kicker on ink)
+.image-banner__kicker {
+  margin: 0 0 var(--space-xs);
+  font-size: 0.75rem; font-weight: 800;
+  letter-spacing: var(--tracking-widest); text-transform: uppercase;
+  color: var(--brand);
+}
+
+// ---------------------------------------------------------------------------
+// Bento, smaller layouts (the six is .content-bento's own)
+// ---------------------------------------------------------------------------
+// Four — phones: one wide, two small, one wide. Wider: one large (2×2), one
+// wide, two small.
+// Three — phones: one wide, two small. Wider: one large (2×2), two wide.
+.content-bento--3 > :last-child { grid-column: auto; }
+@media (min-width: #{$bp-md}) {
+  .content-bento--4 > :nth-child(4) { grid-row: auto; grid-column: auto; }
+  .content-bento--3 > :nth-child(3) { grid-column: span 2; }
+}
+// One or two (fewer matches than the smallest bento): side by side
+.content-bento:is(.content-bento--1, .content-bento--2) > * { grid-column: auto; grid-row: auto; }
+.content-bento--1 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: #{$bp-md}) {
+  .content-bento--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(12rem, 24vw, 20rem); }
+  .content-bento--1 { grid-auto-rows: clamp(12rem, 30vw, 24rem); }
+}

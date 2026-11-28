@@ -1,0 +1,93 @@
+{%- comment -%}
+    IMAGE BENTO PHOTOS — the markup of the Lava shortcode vrlimagebento
+    (Styles/_image-block.scss). Random photos from the Photo Gallery's file
+    type, matching the filters, in a bento of 3, 4 or 6.
+
+    Shortcode (CMS Configuration → Lava Shortcodes → Add):
+      Name / Tag Name:        Image Bento / vrlimagebento
+      Tag Type:               Inline
+      Shortcode Markup:       {% include '~~/Assets/Lava/Partials/ImageBentoPhotos.lava' %}
+      Parameters:             count = 6, keyword = (blank), keywordmatch = any,
+                              audience = (blank), rating = 0
+      Enabled Lava Commands:  Sql
+    Used by the Image Bento content component (Assets/Lava/ImageBento.lava);
+    works on its own too, e.g. {[ vrlimagebento count:'4' rating:'4' ]}
+
+    Parameters
+      count     3, 4 or 6 (anything else: 6)
+      keyword       keyword Guids (defined type 187), comma-separated, or blank for any
+      keywordmatch  any: a photo needs at least one of the keywords (default);
+                    all: it needs every one
+      audience      audience Guids (defined type 16), comma-separated, or blank
+                    for any; a photo needs at least one of them
+      rating    the lowest star rating to use, 0-5 (0: any)
+    Fewer matches than the count: the largest bento that fits (4, then 3);
+    fewer than three: those photos side by side; none: nothing.
+    Photos are picked at random on every render (the block's output cache,
+    if set, holds a pick for that long).
+{%- endcomment -%}
+{%- assign fileTypeId = 37 -%}{%- comment -%} the Photo Gallery's file type (0279c0ea-fc51-4047-90e4-4493ed67be65) {%- endcomment -%}
+{%- assign wanted = count | AsInteger | Default:6 -%}
+{%- if wanted != 3 and wanted != 4 %}{% assign wanted = 6 %}{% endif -%}
+{%- assign kw = keyword | Trim | Downcase | Remove:' ' | Default:'' -%}
+{%- assign kwMatch = keywordmatch | Trim | Downcase -%}
+{%- if kwMatch != 'all' %}{% assign kwMatch = 'any' %}{% endif -%}
+{%- assign aud = audience | Trim | Downcase | Remove:' ' | Default:'' -%}
+{%- assign minRating = rating | AsInteger | Default:0 -%}
+{%- if minRating < 0 or minRating > 5 %}{% assign minRating = 0 %}{% endif -%}
+
+{%- sql filetypeid:'{{ fileTypeId }}' keyword:'{{ kw }}' keywordmatch:'{{ kwMatch }}' audience:'{{ aud }}' rating:'{{ minRating }}' take:'{{ wanted }}' -%}
+DECLARE @BinaryFileEntityTypeId int = (SELECT Id FROM EntityType WHERE Name = 'Rock.Model.BinaryFile');
+DECLARE @KeywordsAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Keywords'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @AudienceAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Audience'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @RatingAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Rating'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @MinRating int = ISNULL(TRY_CAST(NULLIF(@rating, '') AS int), 0);
+
+SELECT TOP (ISNULL(TRY_CAST(@take AS int), 6))
+       bf.Guid, bf.Description, bf.Width, bf.Height
+FROM BinaryFile bf
+LEFT JOIN AttributeValue kw ON kw.AttributeId = @KeywordsAttributeId AND kw.EntityId = bf.Id
+LEFT JOIN AttributeValue aud ON aud.AttributeId = @AudienceAttributeId AND aud.EntityId = bf.Id
+LEFT JOIN AttributeValue rt ON rt.AttributeId = @RatingAttributeId AND rt.EntityId = bf.Id
+CROSS APPLY (SELECT ISNULL(CAST(TRY_CAST(NULLIF(rt.Value, '') AS decimal(9, 2)) AS int), 0) AS Rating) r
+WHERE bf.BinaryFileTypeId = @filetypeid
+  AND bf.IsTemporary = 0
+  -- Audience: any of the chosen ones
+  AND (@audience = '' OR EXISTS (
+       SELECT 1 FROM STRING_SPLIT(@audience, ',') a
+       WHERE a.value <> '' AND ',' + LOWER(ISNULL(aud.Value, '')) + ',' LIKE '%,' + a.value + ',%'))
+  -- Keywords: any of them, or all of them (no chosen keyword the photo lacks)
+  AND (@keyword = ''
+       OR (@keywordmatch = 'any' AND EXISTS (
+           SELECT 1 FROM STRING_SPLIT(@keyword, ',') k
+           WHERE k.value <> '' AND ',' + LOWER(ISNULL(kw.Value, '')) + ',' LIKE '%,' + k.value + ',%'))
+       OR (@keywordmatch = 'all' AND NOT EXISTS (
+           SELECT 1 FROM STRING_SPLIT(@keyword, ',') k
+           WHERE k.value <> '' AND ',' + LOWER(ISNULL(kw.Value, '')) + ',' NOT LIKE '%,' + k.value + ',%')))
+  AND (@MinRating = 0 OR r.Rating >= @MinRating)
+ORDER BY NEWID();
+{%- endsql -%}
+
+{%- assign found = results | Size -%}
+{%- assign layout = found -%}
+{%- if found >= 6 %}{% assign layout = 6 %}{% elsif found >= 4 %}{% assign layout = 4 %}{% endif -%}
+{%- if found > 0 %}
+<div class="content-bento content-bento--{{ layout }}">
+  {%- for photo in results limit:layout %}
+  {%- if forloop.first %}{% assign photoWidth = 1400 %}{% else %}{% assign photoWidth = 900 %}{% endif %}
+  <figure class="content-photo"><img src="/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ photoWidth }}" alt="{{ photo.Description | Escape }}"{% if photo.Width and photo.Height %} width="{{ photo.Width }}" height="{{ photo.Height }}"{% endif %} loading="lazy" decoding="async"></figure>
+  {%- endfor %}
+</div>
+{%- endif %}
