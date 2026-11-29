@@ -35,45 +35,11 @@
     this theme's full path (~/Themes/…, not ~~, which is the current site's
     theme), and the image carries Bootstrap's img-responsive so it stays
     within its column; class can take Bootstrap classes there.
+
+    The query (ImageQuery.lava) includes the markup (ImageSingleMarkup.lava)
+    as its last step (a variable set in an included file doesn't come back
+    out to the file that included it).
 {%- endcomment -%}
 {%- assign take = 1 -%}
+{%- assign imageRender = 'single' -%}
 {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageQuery.lava' %}
-{%- assign photo = results | First -%}
-{%- if photo -%}
-{%- assign imgW = width | AsInteger | Default:0 -%}
-{%- assign imgH = height | AsInteger | Default:0 -%}
-{%- if imgW < 0 or imgW > 4000 %}{% assign imgW = 0 %}{% endif -%}
-{%- if imgH < 0 or imgH > 4000 %}{% assign imgH = 0 %}{% endif -%}
-{%- assign imgFit = fit | Trim | Downcase -%}
-{%- assign imgClass = class | Trim -%}
-{%- assign imgAlt = alt | Trim | Default:photo.Description -%}
-{%- assign photoW = photo.Width | AsInteger | Default:0 -%}
-{%- assign photoH = photo.Height | AsInteger | Default:0 -%}
-
-{%- comment -%} The file's URL, and the shape it shows at (ratioW / ratioH) {%- endcomment -%}
-{%- assign ratioW = photoW -%}
-{%- assign ratioH = photoH -%}
-{%- if imgW > 0 and imgH > 0 -%}
-  {%- if imgFit == 'fit' -%}
-    {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ imgW }}&amp;h={{ imgH }}&amp;mode=max{% endcapture -%}
-  {%- else -%}
-    {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ imgW }}&amp;h={{ imgH }}&amp;mode=crop{% endcapture -%}
-    {%- assign ratioW = imgW -%}
-    {%- assign ratioH = imgH -%}
-  {%- endif -%}
-{%- elsif imgW > 0 -%}
-  {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ imgW }}{% endcapture -%}
-{%- elsif imgH > 0 -%}
-  {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;h={{ imgH }}{% endcapture -%}
-{%- else -%}
-  {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w=1600{% endcapture -%}
-{%- endif -%}
-
-{%- comment -%} Without a layout class: the shape above, and no wider than asked {%- endcomment -%}
-{%- assign imgStyle = '' -%}
-{%- if imgClass == '' -%}
-  {%- if ratioW > 0 and ratioH > 0 %}{% capture imgStyle %}aspect-ratio: {{ ratioW }} / {{ ratioH }};{% endcapture %}{% endif -%}
-  {%- if imgW > 0 %}{% capture imgStyle %}{{ imgStyle }} max-width: {{ imgW }}px;{% endcapture %}{% endif -%}
-{%- endif %}
-<figure class="image-block content-photo image-single{% if imgClass != '' %} {{ imgClass | Escape }}{% endif %}"{% if imgStyle != '' %} style="{{ imgStyle | Trim }}"{% endif %}><img class="img-responsive" src="{{ imgSrc }}" alt="{{ imgAlt | Escape }}"{% if ratioW > 0 and ratioH > 0 %} width="{{ ratioW }}" height="{{ ratioH }}"{% endif %} loading="lazy" decoding="async"></figure>
-{%- endif -%}

@@ -1,0 +1,16 @@
+{%- comment -%}
+    IMAGE BENTO MARKUP — the bento itself, from the photo query's results
+    (included by ImageQuery.lava for the vrlimagebento shortcode,
+    ImageBentoPhotos.lava; Styles/_image-block.scss).
+{%- endcomment -%}
+{%- assign found = results | Size -%}
+{%- assign layout = found -%}
+{%- if found >= 6 %}{% assign layout = 6 %}{% elsif found >= 4 %}{% assign layout = 4 %}{% endif -%}
+{%- if found > 0 %}
+<div class="image-block content-bento content-bento--{{ layout }}">
+  {%- for photo in results limit:layout %}
+  {%- if forloop.first %}{% assign photoWidth = 1400 %}{% else %}{% assign photoWidth = 900 %}{% endif %}
+  <figure class="content-photo"><img src="/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ photoWidth }}" alt="{{ photo.Description | Escape }}"{% if photo.Width and photo.Height %} width="{{ photo.Width }}" height="{{ photo.Height }}"{% endif %} loading="lazy" decoding="async"></figure>
+  {%- endfor %}
+</div>
+{%- endif %}

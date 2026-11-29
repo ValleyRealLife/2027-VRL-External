@@ -14,8 +14,12 @@
       rating        the lowest star rating to use, 0-5 (0: any)
     A name that isn't a keyword (or audience) matches nothing: with
     keywordmatch all, nothing shows; with any, the other keywords still count.
-    Out
-      results       Guid, Description, Width, Height; in random order
+      imageRender   which markup shows the results: bento or single
+    Then it includes that markup (ImageBentoMarkup.lava / ImageSingleMarkup.lava)
+    with results (Guid, Description, Width, Height; in random order). In
+    Rock's Lava a variable set in an included file doesn't come back out to
+    the file that included it, so the results are used from here, not
+    returned.
 {%- endcomment -%}
 {%- assign fileTypeId = 37 -%}{%- comment -%} the Photo Gallery's file type (0279c0ea-fc51-4047-90e4-4493ed67be65) {%- endcomment -%}
 {%- assign keywordTypeId = 187 -%}{%- comment -%} Image Keywords {%- endcomment -%}
@@ -87,3 +91,8 @@ WHERE bf.BinaryFileTypeId = @filetypeid
   AND (@MinRating = 0 OR r.Rating >= @MinRating)
 ORDER BY NEWID();
 {%- endsql -%}
+{%- if imageRender == 'single' -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageSingleMarkup.lava' %}
+{%- else -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageBentoMarkup.lava' %}
+{%- endif -%}

@@ -18,7 +18,8 @@
       title       the heading
       text        a line under it (optional)
       buttontext  the button's words (optional; no text or link, no button)
-      buttonlink  where it goes; off vrl.church opens a new tab
+      buttonlink  where it goes; off vrl.church opens a new tab; typed without
+                  https:// (www.…), it's added
       image       a Photo Gallery Guid (none: a dark green card)
 {%- endcomment -%}
 {%- assign ibEyebrow = eyebrow | Trim -%}
@@ -27,9 +28,19 @@
 {%- assign ibButtonText = buttontext | Trim -%}
 {%- assign ibButtonLink = buttonlink | Trim -%}
 {%- assign ibImage = image | Trim -%}
-{%- assign ibKey = bannerid | Append:'' | Default:ibTitle | ToCssClass -%}{%- comment -%} bannerid: ImageBanner.lava's item Id; the shortcode: from the title {%- endcomment -%}
+{%- comment -%} The heading's id: the item Id (ImageBanner.lava), else from the title (the shortcode) {%- endcomment -%}
+{%- assign ibKey = bannerid | Append:'' -%}
+{%- if ibKey == '' %}{% assign ibKey = ibTitle | ToCssClass %}{% endif -%}
 {%- assign ibId = 'image-banner-' | Append:ibKey -%}
+{%- comment -%} A link typed without https:// (www.example.com) gets it; a page path (/…), #, mailto: and tel: stay as they are {%- endcomment -%}
 {%- assign ibLinkCheck = ibButtonLink | Downcase -%}
+{%- assign ibLinkStart = ibLinkCheck | Slice:0,1 -%}
+{%- if ibButtonLink != '' and ibLinkStart != '/' and ibLinkStart != '#' -%}
+  {%- unless ibLinkCheck contains '://' or ibLinkCheck contains 'mailto:' or ibLinkCheck contains 'tel:' -%}
+    {%- assign ibButtonLink = ibButtonLink | Prepend:'https://' -%}
+    {%- assign ibLinkCheck = ibButtonLink | Downcase -%}
+  {%- endunless -%}
+{%- endif -%}
 {%- assign ibExternal = false -%}
 {%- if ibLinkCheck contains '://' -%}{%- unless ibLinkCheck contains 'vrl.church' %}{% assign ibExternal = true %}{% endunless -%}{%- endif -%}
 <section class="image-block page-head page-head--banner image-banner"{% if ibTitle != '' %} aria-labelledby="{{ ibId }}"{% endif %}>
