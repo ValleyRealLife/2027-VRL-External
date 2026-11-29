@@ -1,0 +1,89 @@
+{%- comment -%}
+    IMAGE QUERY — random photos from the Photo Gallery, shared by the image
+    shortcodes (vrlimagebento: ImageBentoPhotos.lava; vrlimage:
+    ImageSingle.lava). Runs in the shortcode, which has Sql enabled.
+
+    In (set by the including file)
+      take          how many photos at most
+      keyword       keywords (Image Keywords, defined type 187) by name or Guid,
+                    comma-separated, or blank for any; names ignore case
+      keywordmatch  any: a photo needs at least one of the keywords (default);
+                    all: it needs every one
+      audience      audiences (Audience Type, defined type 16) by name or Guid,
+                    comma-separated, or blank for any; a photo needs at least one
+      rating        the lowest star rating to use, 0-5 (0: any)
+    A name that isn't a keyword (or audience) matches nothing: with
+    keywordmatch all, nothing shows; with any, the other keywords still count.
+    Out
+      results       Guid, Description, Width, Height; in random order
+{%- endcomment -%}
+{%- assign fileTypeId = 37 -%}{%- comment -%} the Photo Gallery's file type (0279c0ea-fc51-4047-90e4-4493ed67be65) {%- endcomment -%}
+{%- assign keywordTypeId = 187 -%}{%- comment -%} Image Keywords {%- endcomment -%}
+{%- assign audienceTypeId = 16 -%}{%- comment -%} Audience Type {%- endcomment -%}
+{%- assign wanted = take | AsInteger | Default:1 -%}
+{%- assign kw = keyword | Trim | Downcase | Default:'' -%}
+{%- assign kwMatch = keywordmatch | Trim | Downcase -%}
+{%- if kwMatch != 'all' %}{% assign kwMatch = 'any' %}{% endif -%}
+{%- assign aud = audience | Trim | Downcase | Default:'' -%}
+{%- assign minRating = rating | AsInteger | Default:0 -%}
+{%- if minRating < 0 or minRating > 5 %}{% assign minRating = 0 %}{% endif -%}
+
+{%- sql filetypeid:'{{ fileTypeId }}' keywordtypeid:'{{ keywordTypeId }}' audiencetypeid:'{{ audienceTypeId }}' keyword:'{{ kw }}' keywordmatch:'{{ kwMatch }}' audience:'{{ aud }}' rating:'{{ minRating }}' take:'{{ wanted }}' -%}
+DECLARE @BinaryFileEntityTypeId int = (SELECT Id FROM EntityType WHERE Name = 'Rock.Model.BinaryFile');
+DECLARE @KeywordsAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Keywords'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @AudienceAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Audience'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @RatingAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Rating'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @MinRating int = ISNULL(TRY_CAST(NULLIF(@rating, '') AS int), 0);
+
+-- The chosen keywords and audiences as Guids: each name or Guid in the list;
+-- a name that isn't one of the type's values becomes '#none' (matches nothing)
+DECLARE @Kw TABLE (g varchar(40));
+INSERT @Kw
+SELECT DISTINCT LOWER(COALESCE(CAST(TRY_CAST(t.v AS uniqueidentifier) AS varchar(36)), CAST(dv.Guid AS varchar(36)), '#none'))
+FROM (SELECT LTRIM(RTRIM(value)) AS v FROM STRING_SPLIT(@keyword, ',')) t
+LEFT JOIN DefinedValue dv ON TRY_CAST(t.v AS uniqueidentifier) IS NULL
+     AND dv.DefinedTypeId = TRY_CAST(@keywordtypeid AS int) AND LOWER(dv.Value) = LOWER(t.v)
+WHERE t.v <> '';
+DECLARE @Aud TABLE (g varchar(40));
+INSERT @Aud
+SELECT DISTINCT LOWER(COALESCE(CAST(TRY_CAST(t.v AS uniqueidentifier) AS varchar(36)), CAST(dv.Guid AS varchar(36)), '#none'))
+FROM (SELECT LTRIM(RTRIM(value)) AS v FROM STRING_SPLIT(@audience, ',')) t
+LEFT JOIN DefinedValue dv ON TRY_CAST(t.v AS uniqueidentifier) IS NULL
+     AND dv.DefinedTypeId = TRY_CAST(@audiencetypeid AS int) AND LOWER(dv.Value) = LOWER(t.v)
+WHERE t.v <> '';
+DECLARE @KwCount int = (SELECT COUNT(*) FROM @Kw);
+DECLARE @AudCount int = (SELECT COUNT(*) FROM @Aud);
+
+SELECT TOP (ISNULL(TRY_CAST(@take AS int), 6))
+       bf.Guid, bf.Description, bf.Width, bf.Height
+FROM BinaryFile bf
+LEFT JOIN AttributeValue kw ON kw.AttributeId = @KeywordsAttributeId AND kw.EntityId = bf.Id
+LEFT JOIN AttributeValue aud ON aud.AttributeId = @AudienceAttributeId AND aud.EntityId = bf.Id
+LEFT JOIN AttributeValue rt ON rt.AttributeId = @RatingAttributeId AND rt.EntityId = bf.Id
+CROSS APPLY (SELECT ISNULL(CAST(TRY_CAST(NULLIF(rt.Value, '') AS decimal(9, 2)) AS int), 0) AS Rating) r
+WHERE bf.BinaryFileTypeId = @filetypeid
+  AND bf.IsTemporary = 0
+  -- Audience: any of the chosen ones
+  AND (@AudCount = 0 OR EXISTS (
+       SELECT 1 FROM @Aud a WHERE ',' + LOWER(ISNULL(aud.Value, '')) + ',' LIKE '%,' + a.g + ',%'))
+  -- Keywords: any of them, or all of them (no chosen keyword the photo lacks)
+  AND (@KwCount = 0
+       OR (@keywordmatch = 'any' AND EXISTS (
+           SELECT 1 FROM @Kw k WHERE ',' + LOWER(ISNULL(kw.Value, '')) + ',' LIKE '%,' + k.g + ',%'))
+       OR (@keywordmatch = 'all' AND NOT EXISTS (
+           SELECT 1 FROM @Kw k WHERE ',' + LOWER(ISNULL(kw.Value, '')) + ',' NOT LIKE '%,' + k.g + ',%')))
+  AND (@MinRating = 0 OR r.Rating >= @MinRating)
+ORDER BY NEWID();
+{%- endsql -%}

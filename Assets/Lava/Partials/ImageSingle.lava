@@ -1,0 +1,79 @@
+{%- comment -%}
+    IMAGE SINGLE — the markup of the Lava shortcode vrlimage
+    (Styles/_image-block.scss): one random photo from the Photo Gallery,
+    matching the filters, at the size you give, as the theme's rounded photo
+    (.content-photo, Styles/_content.scss).
+
+    Shortcode (CMS Configuration → Lava Shortcodes → Add):
+      Name / Tag Name:        Image / vrlimage
+      Tag Type:               Inline
+      Shortcode Markup:       {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageSingle.lava' %}
+      Parameters:             width, height (blank), fit = crop, keyword (blank),
+                              keywordmatch = any, audience (blank), rating = 0,
+                              class (blank), alt (blank)
+      Enabled Lava Commands:  Sql
+    e.g. {[ vrlimage width:'1200' height:'800' keyword:'worship' rating:'4' ]}
+
+    Parameters
+      width, height  the photo's size in pixels. Both: that exact shape
+                     (fit crop: cropped to fill; fit fit: the whole photo
+                     within that size, its own shape). One: the other follows
+                     the photo's shape. Neither: 1600 wide.
+                     It shows at most that wide, and narrower where the
+                     column is.
+      fit            crop (default) or fit
+      keyword, keywordmatch, audience, rating: the filters (ImageQuery.lava)
+      class          the theme's photo layouts, e.g. content-photo--square-right
+                     or content-photo--square-left (a square floated beside the
+                     text from tablet up), content-photo--ultrawide (3:1). With a
+                     class, its shape wins over width and height (which then
+                     only set the file's size).
+      alt            the alt text (default: the photo's description)
+    No match: nothing.
+
+    The internal site (Rock's admin theme, no theme.css): the includes use
+    this theme's full path (~/Themes/…, not ~~, which is the current site's
+    theme), and the image carries Bootstrap's img-responsive so it stays
+    within its column; class can take Bootstrap classes there.
+{%- endcomment -%}
+{%- assign take = 1 -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageQuery.lava' %}
+{%- assign photo = results | First -%}
+{%- if photo -%}
+{%- assign imgW = width | AsInteger | Default:0 -%}
+{%- assign imgH = height | AsInteger | Default:0 -%}
+{%- if imgW < 0 or imgW > 4000 %}{% assign imgW = 0 %}{% endif -%}
+{%- if imgH < 0 or imgH > 4000 %}{% assign imgH = 0 %}{% endif -%}
+{%- assign imgFit = fit | Trim | Downcase -%}
+{%- assign imgClass = class | Trim -%}
+{%- assign imgAlt = alt | Trim | Default:photo.Description -%}
+{%- assign photoW = photo.Width | AsInteger | Default:0 -%}
+{%- assign photoH = photo.Height | AsInteger | Default:0 -%}
+
+{%- comment -%} The file's URL, and the shape it shows at (ratioW / ratioH) {%- endcomment -%}
+{%- assign ratioW = photoW -%}
+{%- assign ratioH = photoH -%}
+{%- if imgW > 0 and imgH > 0 -%}
+  {%- if imgFit == 'fit' -%}
+    {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ imgW }}&amp;h={{ imgH }}&amp;mode=max{% endcapture -%}
+  {%- else -%}
+    {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ imgW }}&amp;h={{ imgH }}&amp;mode=crop{% endcapture -%}
+    {%- assign ratioW = imgW -%}
+    {%- assign ratioH = imgH -%}
+  {%- endif -%}
+{%- elsif imgW > 0 -%}
+  {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w={{ imgW }}{% endcapture -%}
+{%- elsif imgH > 0 -%}
+  {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;h={{ imgH }}{% endcapture -%}
+{%- else -%}
+  {%- capture imgSrc %}/GetImage.ashx?guid={{ photo.Guid }}&amp;w=1600{% endcapture -%}
+{%- endif -%}
+
+{%- comment -%} Without a layout class: the shape above, and no wider than asked {%- endcomment -%}
+{%- assign imgStyle = '' -%}
+{%- if imgClass == '' -%}
+  {%- if ratioW > 0 and ratioH > 0 %}{% capture imgStyle %}aspect-ratio: {{ ratioW }} / {{ ratioH }};{% endcapture %}{% endif -%}
+  {%- if imgW > 0 %}{% capture imgStyle %}{{ imgStyle }} max-width: {{ imgW }}px;{% endcapture %}{% endif -%}
+{%- endif %}
+<figure class="image-block content-photo image-single{% if imgClass != '' %} {{ imgClass | Escape }}{% endif %}"{% if imgStyle != '' %} style="{{ imgStyle | Trim }}"{% endif %}><img class="img-responsive" src="{{ imgSrc }}" alt="{{ imgAlt | Escape }}"{% if ratioW > 0 and ratioH > 0 %} width="{{ ratioW }}" height="{{ ratioH }}"{% endif %} loading="lazy" decoding="async"></figure>
+{%- endif -%}

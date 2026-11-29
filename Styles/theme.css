@@ -12559,5 +12559,10 @@ html.is-framed .volunteer-detail__band {
   margin-top: var(--flow-gap);
 }
 
+@media (min-width: 900px) {
+  .image-block:is(.content-photo--square-right, .content-photo--square-left) {
+    margin-block: 0.35rem var(--space-md);
+  }
+}
 /* CSS Overrides Bottom Start */
 /* CSS Overrides Bottom End */

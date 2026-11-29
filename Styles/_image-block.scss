@@ -13,6 +13,11 @@
 //                 Styles/_content.scss): --6 is the bento as it is; --4 and
 //                 --3 are the smaller layouts; --1 / --2 (too few matches)
 //                 sit side by side.
+//   Image         (the vrlimage shortcode, Assets/Lava/Partials/ImageSingle.lava)
+//                 one random gallery photo as .content-photo (.image-single),
+//                 at the shape and most width it's given, or in one of the
+//                 photo layouts (--square-right / --square-left / --ultrawide).
+//   All three share the photo query: Assets/Lava/Partials/ImageQuery.lava.
 // ===========================================================================
 
 @use "config" as *;
@@ -83,3 +88,8 @@
 .block-instance.content-component .image-block { margin-block: 0; }
 .content-toc-scope > .image-block { margin-bottom: 0; }
 .content-toc-scope > .image-block:not(:first-child) { margin-top: var(--flow-gap); }
+// A single photo floated beside the text (tablet up) keeps the float's own
+// small margins rather than the block spacing
+@media (min-width: #{$bp-md}) {
+  .image-block:is(.content-photo--square-right, .content-photo--square-left) { margin-block: 0.35rem var(--space-md); }
+}

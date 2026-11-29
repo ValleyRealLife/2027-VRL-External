@@ -6,7 +6,7 @@
     Shortcode (CMS Configuration → Lava Shortcodes → Add):
       Name / Tag Name:        Image Banner / vrlimagebanner
       Tag Type:               Inline
-      Shortcode Markup:       {% include '~~/Assets/Lava/Partials/ImageBannerMarkup.lava' %}
+      Shortcode Markup:       {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageBannerMarkup.lava' %}
       Parameters:             eyebrow, title, text, buttontext, buttonlink, image (all blank)
       Enabled Lava Commands:  none
     e.g. {[ vrlimagebanner eyebrow:'Careers' title:'Join our team'
