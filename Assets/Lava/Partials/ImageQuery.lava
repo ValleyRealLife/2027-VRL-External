@@ -15,8 +15,16 @@
     A name that isn't a keyword (or audience) matches nothing: with
     keywordmatch all, nothing shows; with any, the other keywords still count.
       imageRender   which markup shows the results: bento or single
+    Shapes: a photo at least wideRatio (1.4) times wider than tall counts as
+    wide. The bento's wide slots get wide photos, so a portrait photo never
+    ends up as a thin band through the middle (desktop: the 2-column slots;
+    phones also make the first and last slots wide, so those get wide photos
+    too). The other slots prefer the rest. With too few wide photos, a wide
+    slot takes what's left. A single photo looks for a wide one when its
+    class is ultrawide or its width and height (cropped) are that wide.
     Then it includes that markup (ImageBentoMarkup.lava / ImageSingleMarkup.lava)
-    with results (Guid, Description, Width, Height; in random order). In
+    with results (Guid, Description, Width, Height): random photos, in slot
+    order for the bento. In
     Rock's Lava a variable set in an included file doesn't come back out to
     the file that included it, so the results are used from here, not
     returned.
@@ -31,8 +39,23 @@
 {%- assign aud = audience | Trim | Downcase | Default:'' -%}
 {%- assign minRating = rating | AsInteger | Default:0 -%}
 {%- if minRating < 0 or minRating > 5 %}{% assign minRating = 0 %}{% endif -%}
+{%- assign wideRatio = '1.4' -%}
+{%- assign singleWide = 0 -%}
+{%- if imageRender == 'single' -%}
+  {%- assign shapeClass = class | Downcase | Default:'' -%}
+  {%- assign shapeW = width | AsInteger | Default:0 -%}
+  {%- assign shapeH = height | AsInteger | Default:0 -%}
+  {%- assign shapeFit = fit | Trim | Downcase -%}
+  {%- if shapeClass contains 'ultrawide' -%}
+    {%- assign singleWide = 1 -%}
+  {%- elsif shapeW > 0 and shapeH > 0 and shapeFit != 'fit' -%}
+    {%- assign shapeMin = shapeH | Times:14 -%}
+    {%- assign shapeTest = shapeW | Times:10 -%}
+    {%- if shapeTest >= shapeMin %}{% assign singleWide = 1 %}{% endif -%}
+  {%- endif -%}
+{%- endif -%}
 
-{%- sql filetypeid:'{{ fileTypeId }}' keywordtypeid:'{{ keywordTypeId }}' audiencetypeid:'{{ audienceTypeId }}' keyword:'{{ kw }}' keywordmatch:'{{ kwMatch }}' audience:'{{ aud }}' rating:'{{ minRating }}' take:'{{ wanted }}' -%}
+{%- sql filetypeid:'{{ fileTypeId }}' keywordtypeid:'{{ keywordTypeId }}' audiencetypeid:'{{ audienceTypeId }}' keyword:'{{ kw }}' keywordmatch:'{{ kwMatch }}' audience:'{{ aud }}' rating:'{{ minRating }}' take:'{{ wanted }}' render:'{{ imageRender }}' wideratio:'{{ wideRatio }}' singlewide:'{{ singleWide }}' -%}
 DECLARE @BinaryFileEntityTypeId int = (SELECT Id FROM EntityType WHERE Name = 'Rock.Model.BinaryFile');
 DECLARE @KeywordsAttributeId int = (
     SELECT Id FROM Attribute
@@ -47,6 +70,11 @@ DECLARE @AudienceAttributeId int = (
 DECLARE @RatingAttributeId int = (
     SELECT Id FROM Attribute
     WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Rating'
+      AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
+      AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
+DECLARE @PublicAttributeId int = (
+    SELECT Id FROM Attribute
+    WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'IsPublic'
       AND EntityTypeQualifierColumn = 'BinaryFileTypeId'
       AND EntityTypeQualifierValue = CAST(@filetypeid AS varchar(10)));
 DECLARE @MinRating int = ISNULL(TRY_CAST(NULLIF(@rating, '') AS int), 0);
@@ -70,15 +98,23 @@ WHERE t.v <> '';
 DECLARE @KwCount int = (SELECT COUNT(*) FROM @Kw);
 DECLARE @AudCount int = (SELECT COUNT(*) FROM @Aud);
 
-SELECT TOP (ISNULL(TRY_CAST(@take AS int), 6))
-       bf.Guid, bf.Description, bf.Width, bf.Height
+-- Every matching photo, in random order, with its shape
+DECLARE @MinAspect decimal(9, 2) = ISNULL(TRY_CAST(@wideratio AS decimal(9, 2)), 1.4);
+DECLARE @M TABLE (Guid uniqueidentifier, Description nvarchar(max), Width int, Height int, IsWide bit, Rnd uniqueidentifier, Used bit);
+INSERT @M (Guid, Description, Width, Height, IsWide, Rnd, Used)
+SELECT bf.Guid, bf.Description, bf.Width, bf.Height,
+       CASE WHEN ISNULL(bf.Width, 0) > 0 AND ISNULL(bf.Height, 0) > 0 AND bf.Width >= bf.Height * @MinAspect THEN 1 ELSE 0 END,
+       NEWID(), 0
 FROM BinaryFile bf
 LEFT JOIN AttributeValue kw ON kw.AttributeId = @KeywordsAttributeId AND kw.EntityId = bf.Id
 LEFT JOIN AttributeValue aud ON aud.AttributeId = @AudienceAttributeId AND aud.EntityId = bf.Id
 LEFT JOIN AttributeValue rt ON rt.AttributeId = @RatingAttributeId AND rt.EntityId = bf.Id
+LEFT JOIN AttributeValue pub ON pub.AttributeId = @PublicAttributeId AND pub.EntityId = bf.Id
 CROSS APPLY (SELECT ISNULL(CAST(TRY_CAST(NULLIF(rt.Value, '') AS decimal(9, 2)) AS int), 0) AS Rating) r
 WHERE bf.BinaryFileTypeId = @filetypeid
   AND bf.IsTemporary = 0
+  -- Public only: IsPublic No hides a photo from the site (no value = the default, Yes)
+  AND LOWER(LTRIM(RTRIM(ISNULL(pub.Value, '')))) NOT IN ('false', 'no', 'f', 'n', '0')
   -- Audience: any of the chosen ones
   AND (@AudCount = 0 OR EXISTS (
        SELECT 1 FROM @Aud a WHERE ',' + LOWER(ISNULL(aud.Value, '')) + ',' LIKE '%,' + a.g + ',%'))
@@ -88,8 +124,48 @@ WHERE bf.BinaryFileTypeId = @filetypeid
            SELECT 1 FROM @Kw k WHERE ',' + LOWER(ISNULL(kw.Value, '')) + ',' LIKE '%,' + k.g + ',%'))
        OR (@keywordmatch = 'all' AND NOT EXISTS (
            SELECT 1 FROM @Kw k WHERE ',' + LOWER(ISNULL(kw.Value, '')) + ',' NOT LIKE '%,' + k.g + ',%')))
-  AND (@MinRating = 0 OR r.Rating >= @MinRating)
-ORDER BY NEWID();
+  AND (@MinRating = 0 OR r.Rating >= @MinRating);
+
+-- How many show, and the layout (as ImageBentoMarkup.lava: six, four, or what's there)
+DECLARE @MaxPhotos int = ISNULL(TRY_CAST(@take AS int), 6);
+DECLARE @N int = (SELECT COUNT(*) FROM @M);
+IF @N > @MaxPhotos SET @N = @MaxPhotos;
+DECLARE @Layout int = CASE WHEN @render = 'single' THEN @N WHEN @N >= 6 THEN 6 WHEN @N >= 4 THEN 4 ELSE @N END;
+
+-- The slots and which need a wide photo (Styles/_content.scss, _image-block.scss):
+-- six: 1 (wide on phones), 2, 6; four: 1, 2, 4 (wide on phones); three: all;
+-- one or two side by side: all (wide rows); single: as asked
+DECLARE @Slots TABLE (Slot int, NeedsWide bit, Guid uniqueidentifier NULL);
+INSERT @Slots (Slot, NeedsWide)
+SELECT v.s,
+       CASE
+         WHEN @render = 'single' THEN CASE WHEN @singlewide = '1' THEN 1 ELSE 0 END
+         WHEN @Layout <= 3 THEN 1
+         WHEN @Layout = 6 AND v.s IN (1, 2, 6) THEN 1
+         WHEN @Layout = 4 AND v.s IN (1, 2, 4) THEN 1
+         ELSE 0
+       END
+FROM (VALUES (1), (2), (3), (4), (5), (6)) v(s)
+WHERE v.s <= @Layout;
+
+-- Fill the wide slots first with wide photos, then the rest with the others;
+-- any slot falls back to whatever is left
+DECLARE @Slot int, @Wide bit, @Pick uniqueidentifier;
+WHILE EXISTS (SELECT 1 FROM @Slots WHERE Guid IS NULL)
+BEGIN
+    SELECT TOP (1) @Slot = Slot, @Wide = NeedsWide FROM @Slots WHERE Guid IS NULL ORDER BY NeedsWide DESC, Slot;
+    SET @Pick = NULL;
+    SELECT TOP (1) @Pick = Guid FROM @M WHERE Used = 0
+    ORDER BY CASE WHEN IsWide = @Wide THEN 0 ELSE 1 END, Rnd;
+    IF @Pick IS NULL BREAK;
+    UPDATE @M SET Used = 1 WHERE Guid = @Pick;
+    UPDATE @Slots SET Guid = @Pick WHERE Slot = @Slot;
+END;
+
+SELECT m.Guid, m.Description, m.Width, m.Height
+FROM @Slots s
+JOIN @M m ON m.Guid = s.Guid
+ORDER BY s.Slot;
 {%- endsql -%}
 {%- if imageRender == 'single' -%}
 {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageSingleMarkup.lava' %}
