@@ -15,7 +15,8 @@
     colour with the cut-out (tap or hover swaps to StaffPhotoB), the team
     (else the grouping), name and title; the bio (the item's Content), the
     RelatedLinks matrix (LinkTitle, LinkURL) as text links one per line, email,
-    the office phone with StaffExtension. On its own page (not in the
+    the office phone with StaffExtension. The bio and links are off for now
+    (showBio in SETTINGS). On its own page (not in the
     pop-up, which has its close) an All Staff button.
 {% endcomment %}
 
@@ -24,6 +25,8 @@
 {%- assign staffPageUrl = '/about/our-staff' -%}
 {%- assign phoneText = '(509) 232-0840' -%}{%- comment -%} the church office {%- endcomment -%}
 {%- assign phoneLink = '+15092320840' -%}
+{%- comment -%} The bio and RelatedLinks: off while staff write them; true shows both again {%- endcomment -%}
+{%- assign showBio = false -%}
 
 {%- assign staffKey = 'Global' | PageParameter:'Staff' | Default:'' | Downcase -%}
 {%- assign tone = 'Global' | PageParameter:'Tone' | Default:'' | Downcase -%}
@@ -77,6 +80,7 @@
     </header>
 
     <div class="staff-detail__body">
+      {%- if showBio %}
       {%- if item.Content != '' %}
       <div class="staff-detail__bio" itemprop="description">{{ item.Content }}</div>
       {%- endif %}
@@ -103,6 +107,7 @@
         {{ relatedLinks }}
       </ul>
       {%- endif %}
+      {%- endif %}{%- comment -%} showBio {%- endcomment -%}
 
       <ul class="staff-detail__facts">
         {%- if email != '' %}
