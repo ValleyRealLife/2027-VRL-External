@@ -1,0 +1,236 @@
+{% comment %}
+    FUNDRAISING OPPORTUNITY DETAIL — one trip (a Fundraising Opportunity
+    group, type 31), in place of Rock's Fundraising Opportunity View block
+    (its layout is fixed in the block; this is ours). Opened from the trip
+    cards on Global Opportunities (OutreachGlobalOpportunities.lava).
+
+    Page:                     route ministries/outreach/opportunity/{GroupId},
+                              InnerDefault (the page header shows the trip's
+                              title: SetPageTitle)
+    Block:                    an HTML block in the Main zone
+    Block content:            {% include '~~/Assets/Lava/FundraisingOpportunityDetail.lava' %}
+    Enabled Lava Commands:    RockEntity, Sql
+
+    The page:
+      Main            the trip photo, summary and details (OpportunityPhoto,
+                      OpportunitySummary, OpportunityDetails)
+      Aside           when, where, the team's progress (all members' gifts of
+                      all their goals), Apply (its RegistrationInstance, while
+                      the team isn't full) and Give (the donation page, until
+                      AllowDonationsUntil)
+      The team        each active member as a row link to their own page
+                      (stock Fundraising Participant): photo, name, Leader,
+                      their progress. Leaders first.
+    Not shown publicly: an inactive or archived group, Show Public off, or
+    not a Fundraising Opportunity: "We couldn't find that trip."
+
+    Progress: gifts credited to a member (FinancialTransactionDetail with the
+    GroupMember entity: how Rock's Fundraising blocks count them) against
+    their IndividualFundraisingGoal (member attribute), else the trip's.
+    Full: active members at the group's capacity (none set: never full).
+
+    LINKS below: the routes of the trip's other pages.
+
+    Styles: Styles/_content.scss (content-columns, content-photo,
+    content-aside, content-progress, row-links, row-link, sermons-divider,
+    content-standfirst, text-cta).
+{% endcomment %}
+
+{%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
+{%- assign tripGroupTypeId = 31 -%}{%- comment -%} Fundraising Opportunity {%- endcomment -%}
+{%- assign tripsUrl = '/ministries/outreach/global-opportunities' -%}
+{%- comment -%}
+  ===== LINKS: the trip's pages, all under its route =====
+    ministries/outreach/opportunity/{GroupId}                                   this page
+    ministries/outreach/opportunity/{GroupId}/team/{GroupMemberId}              Fundraising Participant
+    ministries/outreach/opportunity/{GroupId}/give (and /give/{GroupMemberId})  Fundraising Donation Entry
+    ministries/outreach/opportunity/{GroupId}/apply/{RegistrationInstanceId}    Registration Entry
+    ministries/outreach/opportunity/{GroupId}/leader                            Fundraising Leader Toolbox (not linked here)
+  The word before a member's Id keeps their route apart from give and leader.
+  Set a show… to false to hide that action.
+{%- endcomment -%}
+{%- assign tripBaseUrl = '/ministries/outreach/opportunity' -%}
+{%- assign teamSegment = 'team' -%}
+{%- assign showTeamLinks = true -%}
+{%- assign showGive = true -%}
+{%- assign showApply = true -%}
+{%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
+{%- assign arrow = '<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg>' -%}
+{%- assign todayKey = 'Now' | Date:'yyyyMMdd' | AsInteger -%}
+
+{%- assign groupId = 'Global' | PageParameter:'GroupId' | AsInteger | Default:0 -%}
+{%- assign trip = null -%}
+{%- if groupId > 0 -%}
+{%- group id:'{{ groupId }}' securityenabled:'false' -%}
+  {%- assign isPublic = group | Attribute:'ShowPublic','RawValue' | Downcase -%}
+  {%- if group.GroupTypeId == tripGroupTypeId and group.IsActive and group.IsArchived == false and isPublic == 'true' %}{% assign trip = group %}{% endif -%}
+{%- endgroup -%}
+{%- endif -%}
+
+{%- if trip %}
+{%- assign tripTitle = trip | Attribute:'OpportunityTitle' | Trim | Default:trip.Name -%}
+{{ tripTitle | SetPageTitle }}
+{%- assign tripSummary = trip | Attribute:'OpportunitySummary' | Trim -%}
+{%- assign tripDetails = trip | Attribute:'OpportunityDetails' | Trim -%}
+{%- assign tripPlace = trip | Attribute:'OpportunityLocation' | Trim -%}
+{%- assign tripPhoto = trip | Attribute:'OpportunityPhoto','RawValue' | Trim -%}
+{%- assign tripGoal = trip | Attribute:'IndividualFundraisingGoal','RawValue' | AsDecimal | Default:0 -%}
+{%- assign registrationId = trip | Attribute:'RegistrationInstance','RawValue' | AsInteger | Default:0 -%}
+
+{%- comment -%} Dates: "Mar 2 – 14, 2027", "Feb 26 – Mar 8, 2027", or across years in full {%- endcomment -%}
+{%- assign range = trip | Attribute:'OpportunityDateRange','RawValue' | Split:',' -%}
+{%- assign rangeStart = range[0] | Default:'' | Trim -%}
+{%- assign rangeEnd = range[1] | Default:'' | Trim -%}
+{%- assign tripDates = '' -%}
+{%- if rangeStart != '' and rangeEnd != '' -%}
+  {%- assign sY = rangeStart | Date:'yyyy' -%}{%- assign eY = rangeEnd | Date:'yyyy' -%}
+  {%- assign sM = rangeStart | Date:'MMM' -%}{%- assign eM = rangeEnd | Date:'MMM' -%}
+  {%- if sY != eY -%}
+    {%- capture tripDates %}{{ rangeStart | Date:'MMM d, yyyy' }} – {{ rangeEnd | Date:'MMM d, yyyy' }}{% endcapture -%}
+  {%- elsif sM != eM -%}
+    {%- capture tripDates %}{{ rangeStart | Date:'MMM d' }} – {{ rangeEnd | Date:'MMM d, yyyy' }}{% endcapture -%}
+  {%- else -%}
+    {%- capture tripDates %}{{ rangeStart | Date:'MMM d' }} – {{ rangeEnd | Date:'d, yyyy' }}{% endcapture -%}
+  {%- endif -%}
+{%- elsif rangeStart != '' -%}
+  {%- assign tripDates = rangeStart | Date:'MMM d, yyyy' -%}
+{%- endif -%}
+
+{%- comment -%} Giving closes after AllowDonationsUntil (blank: open) {%- endcomment -%}
+{%- assign givingOpen = true -%}
+{%- assign givingUntil = trip | Attribute:'AllowDonationsUntil','RawValue' | Trim -%}
+{%- if givingUntil != '' -%}
+  {%- assign untilKey = givingUntil | Date:'yyyyMMdd' | AsInteger -%}
+  {%- if untilKey < todayKey %}{% assign givingOpen = false %}{% endif -%}
+{%- endif -%}
+
+{%- comment -%} Gifts credited to each member, as Rock's Fundraising blocks count them {%- endcomment -%}
+{%- sql groupid:'{{ trip.Id }}' -%}
+SELECT gm.Id AS GroupMemberId, ISNULL(SUM(ftd.Amount), 0) AS Raised
+FROM GroupMember gm
+LEFT JOIN FinancialTransactionDetail ftd
+       ON ftd.EntityId = gm.Id
+      AND ftd.EntityTypeId = (SELECT Id FROM EntityType WHERE Name = 'Rock.Model.GroupMember')
+WHERE gm.GroupId = @groupid
+GROUP BY gm.Id;
+{%- endsql -%}
+{%- assign raisedRows = results -%}
+
+{%- comment -%} The team: active, not archived; leaders first. Totals for the trip's bar. {%- endcomment -%}
+{%- assign leaders = '' -%}{%- assign others = '' -%}
+{%- assign activeCount = 0 -%}{%- assign teamRaised = 0 -%}{%- assign teamGoal = 0 -%}
+{%- for m in trip.Members -%}
+  {%- if m.GroupMemberStatus != 'Active' or m.IsArchived %}{% continue %}{% endif -%}
+  {%- assign activeCount = activeCount | Plus:1 -%}
+  {%- assign mGoal = m | Attribute:'IndividualFundraisingGoal','RawValue' | AsDecimal | Default:tripGoal -%}
+  {%- assign mRaised = 0 -%}
+  {%- for r in raisedRows %}{% if r.GroupMemberId == m.Id %}{% assign mRaised = r.Raised | AsDecimal %}{% break %}{% endif %}{% endfor -%}
+  {%- assign teamRaised = teamRaised | Plus:mRaised -%}
+  {%- assign teamGoal = teamGoal | Plus:mGoal -%}
+  {%- assign mPct = 0 -%}
+  {%- if mGoal > 0 %}{% assign mPct = mRaised | DividedBy:mGoal,4 | Times:100 | Floor %}{% endif -%}
+  {%- if mPct > 100 %}{% assign mPct = 100 %}{% endif -%}
+  {%- capture row -%}
+    {%- if showTeamLinks -%}
+    <a class="row-link" href="{{ tripBaseUrl }}/{{ trip.Id }}/{{ teamSegment }}/{{ m.Id }}">
+    {%- else -%}
+    <div class="row-link">
+    {%- endif -%}
+      <span class="row-link__icon"><img class="row-link__avatar" src="{{ m.Person.PhotoUrl }}" width="48" height="48" alt="" loading="lazy"></span>
+      <span class="row-link__label">
+        {{ m.Person.FullName }}{% if m.GroupRole.IsLeader %} <span class="row-link__note">Leader</span>{% endif %}
+        {%- if mGoal > 0 %}
+        <span class="content-progress">
+          <span class="content-progress__text"><strong>${{ mRaised | Format:'#,##0' }}</strong> of ${{ mGoal | Format:'#,##0' }}</span>
+          <span class="content-progress__bar" style="--progress: {{ mPct }}%" aria-hidden="true"></span>
+        </span>
+        {%- endif %}
+      </span>
+    {%- if showTeamLinks %}
+      <span class="row-link__chev">{{ chevron }}</span>
+    </a>
+    {%- else %}
+    </div>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if m.GroupRole.IsLeader %}{% assign leaders = leaders | Append:row %}{% else %}{% assign others = others | Append:row %}{% endif -%}
+{%- endfor -%}
+
+{%- assign teamPct = 0 -%}
+{%- if teamGoal > 0 %}{% assign teamPct = teamRaised | DividedBy:teamGoal,4 | Times:100 | Floor %}{% endif -%}
+{%- if teamPct > 100 %}{% assign teamPct = 100 %}{% endif -%}
+{%- assign tripFull = false -%}
+{%- assign tripCapacity = trip.GroupCapacity | Default:0 | AsInteger -%}
+{%- if tripCapacity > 0 and activeCount >= tripCapacity %}{% assign tripFull = true %}{% endif -%}
+
+<article class="content-page outreach trip" itemscope itemtype="https://schema.org/Article">
+  <meta itemprop="headline" content="{{ tripTitle | Escape }}">
+  <div class="content-toc-scope" itemprop="articleBody">
+
+  <div class="content-columns">
+    <div class="content-columns__main">
+      {%- if tripPhoto != '' %}
+      <figure class="content-photo content-photo--wide">
+        <img src="/GetImage.ashx?guid={{ tripPhoto }}&amp;w=1600" srcset="/GetImage.ashx?guid={{ tripPhoto }}&amp;w=800 800w, /GetImage.ashx?guid={{ tripPhoto }}&amp;w=1600 1600w" sizes="(min-width: 1300px) 800px, (min-width: 900px) 66vw, 100vw" alt="" itemprop="image">
+      </figure>
+      {%- endif %}
+      {%- if tripSummary != '' %}
+      <p class="trip__summary">{{ tripSummary }}</p>
+      {%- endif %}
+      {%- if tripDetails != '' %}
+      <div class="trip__details">{{ tripDetails }}</div>
+      {%- endif %}
+    </div>
+
+    <aside class="content-aside" aria-labelledby="trip-facts">
+      <h2 id="trip-facts">Trip details</h2>
+      {%- if tripDates != '' %}
+      <h3 class="content-aside__group">When</h3>
+      <p>{{ tripDates }}</p>
+      {%- endif %}
+      {%- if tripPlace != '' %}
+      <h3 class="content-aside__group">Where</h3>
+      <p>{{ tripPlace }}</p>
+      {%- endif %}
+      {%- if teamGoal > 0 %}
+      <h3 class="content-aside__group">Team support</h3>
+      <div class="content-progress">
+        <p class="content-progress__text"><strong>${{ teamRaised | Format:'#,##0' }}</strong> raised of ${{ teamGoal | Format:'#,##0' }}</p>
+        <span class="content-progress__bar" style="--progress: {{ teamPct }}%" aria-hidden="true"></span>
+      </div>
+      {%- endif %}
+      {%- if tripFull %}
+      <p class="trip__note">This team is full.</p>
+      {%- endif %}
+      <div class="trip__actions">
+        {%- if showApply and tripFull == false and registrationId > 0 %}
+        <a class="btn btn--primary" href="{{ tripBaseUrl }}/{{ trip.Id }}/apply/{{ registrationId }}">Apply to go</a>
+        {%- endif %}
+        {%- if showGive and givingOpen %}
+        <a class="btn btn--outline" href="{{ tripBaseUrl }}/{{ trip.Id }}/give">Give to this trip</a>
+        {%- endif %}
+      </div>
+    </aside>
+  </div>
+
+  {%- if activeCount > 0 %}
+  <div class="sermons-divider" id="team"><h2>The team</h2></div>
+
+  <p class="content-standfirst">Pray for the team, and <strong>support someone going</strong>.</p>
+
+  <div class="row-links row-links--grid">
+    {{ leaders }}{{ others }}
+  </div>
+  {%- endif %}
+
+  <p class="trip__back"><a class="text-cta" href="{{ tripsUrl }}">All trips {{ arrow }}</a></p>
+
+  </div>
+</article>
+{%- else %}
+{{ 'Trip not found' | SetPageTitle }}
+<article class="content-page outreach trip">
+  <p class="content-standfirst">We couldn't find that trip. It may have ended, or the link may be wrong.</p>
+  <p class="trip__back"><a class="text-cta" href="{{ tripsUrl }}">See upcoming trips {{ arrow }}</a></p>
+</article>
+{%- endif %}

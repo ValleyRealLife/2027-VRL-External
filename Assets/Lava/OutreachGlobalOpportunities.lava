@@ -1,0 +1,212 @@
+{% comment %}
+    OUTREACH: GLOBAL OPPORTUNITIES — a child page of Outreach (route
+    `ministries/outreach/global-opportunities`, InnerDefault, the page header
+    shows the title). Linked from Outreach's Global section.
+
+    Block:                    an HTML block in the Main zone
+    Block content:            {% include '~~/Assets/Lava/OutreachGlobalOpportunities.lava' %}
+    Enabled Lava Commands:    RockEntity (the trips)
+
+    The trips are live (Fundraising Opportunity groups, below); the banner
+    photo and past trips are still PLACEHOLDER.
+
+    Sections:
+      Intro           a standfirst
+      Subnav          a sticky in-page nav (.content-subnav); shown once
+                      there's a second section to jump to (Past trips:
+                      showPastTrips), as tabs only show for two things
+      Banner +        two cards side by side (2/3 + 1/3, as Baptism): a
+      partners        photo with Isaiah 6:8 (bannerImageGuid; blank shows the
+                      green panel) and a cross-link to Global Partners
+      Trips           one list of trips, to join and to support, as the
+                      events page's cards (Partials/EventCard.lava's markup:
+                      no date on the photo, no tag on its edge), from the
+                      Fundraising Opportunity groups (see THE TRIPS below)
+      Past trips      cards linking to each trip's video and report
+                      (PLACEHOLDER, HIDDEN: showPastTrips)
+
+    ROCK: each trip is a "Fundraising Opportunity" group (type 31, Rock's
+    Fundraising feature): OpportunityTitle, OpportunityDateRange,
+    OpportunityLocation, OpportunitySummary, OpportunityPhoto, ShowPublic;
+    its RegistrationInstance (sign up) and FinancialAccount and each
+    member's IndividualFundraisingGoal (support) are for the trip page.
+
+    Styles: Styles/_content.scss (content-standfirst, content-subnav,
+    content-columns--stretch, content-banner, content-crosslink,
+    content-photo--placeholder, content-gallery), Styles/_events.scss
+    (events-grid), Styles/_home.scss (event-card).
+{% endcomment %}
+{%- comment -%} Hidden sections: kept in this file but not shown until there's content. Set to true to show. {%- endcomment -%}
+{%- assign showPastTrips = false -%}
+{%- assign partnersUrl = '/ministries/outreach/global-partners' -%}
+{%- assign tripGroupTypeId = 31 -%}{%- comment -%} Fundraising Opportunity {%- endcomment -%}
+{%- assign tripPageUrl = '/ministries/outreach/opportunity' -%}{%- comment -%} the trip page (route ministries/outreach/opportunity/{GroupId}); cards link to tripPageUrl/<group id>. Blank: cards without a link {%- endcomment -%}
+{%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}{%- comment -%} the events page's fallback photo {%- endcomment -%}
+{%- assign todayKey = 'Now' | Date:'yyyyMMdd' | AsInteger -%}
+{%- assign bannerImageGuid = '' -%}{%- comment -%} PLACEHOLDER: a trip photo's Guid {%- endcomment -%}
+
+<article class="content-page outreach" itemscope itemtype="https://schema.org/Article">
+  <meta itemprop="headline" content="Global Opportunities">
+  <div class="content-toc-scope" itemprop="articleBody">
+
+  <p class="content-standfirst">Short-term trips are part of how we make disciples: <strong>grow in your faith, serve alongside our partners</strong> and build relationships that last.</p>
+
+  {%- if showPastTrips %}
+  <!-- In-page nav: sticks under the header; underlines the section being read -->
+  <nav class="content-subnav" aria-label="On this page" data-toc="scope">
+    <ol class="content-subnav__list">
+      <li><a class="content-subnav__link" href="#trips">Upcoming trips</a></li>
+      <li><a class="content-subnav__link" href="#past-trips">Past trips</a></li>
+    </ol>
+  </nav>
+  {%- endif %}
+
+  <!-- The verse over a trip photo (2/3) beside the partners cross-link (1/3) -->
+  <div class="content-columns content-columns--stretch">
+    <figure class="content-banner">
+      {%- if bannerImageGuid != '' %}
+      <img src="/GetImage.ashx?guid={{ bannerImageGuid }}&amp;w=1600" srcset="/GetImage.ashx?guid={{ bannerImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ bannerImageGuid }}&amp;w=1600 1600w" sizes="(min-width: 1300px) 800px, (min-width: 900px) 66vw, 100vw" alt="">
+      {%- endif %}
+      <blockquote class="content-banner__text">
+        <p>Here am I. Send me!</p>
+        <cite>Isaiah 6:8</cite>
+      </blockquote>
+    </figure>
+
+    <section class="content-tile content-crosslink" aria-labelledby="out-partners">
+      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-users"/></svg></span>
+      <div>
+        <h2 id="out-partners">Who you'll serve with</h2>
+        <p>Meet the leaders and churches our teams serve alongside.</p>
+      </div>
+      <a class="btn btn--outline" href="{{ partnersUrl }}">Meet our partners</a>
+    </section>
+  </div>
+
+  <!-- ===== TRIPS: to join and to support ===== -->
+  <div class="sermons-divider" id="trips"><h2>Upcoming trips</h2></div>
+
+  <p class="content-standfirst">Go with a team, or <strong>send one</strong>: give toward a trip, sponsor someone on the team and pray for them while they're away.</p>
+
+  {%- comment -%}
+    THE TRIPS: every Fundraising Opportunity group (type 31) that's active,
+    not archived, Show Public on, and not over (its date range ends today or
+    later; no range counts as upcoming). Soonest first. As the events page's
+    cards (no date chip, no tag): photo, title, summary, dates, place; a full
+    team (Group Capacity reached by active members) adds "Team full" to the
+    rows. The whole card opens the trip (tripPageUrl/<group id>, the route
+    ministries/outreach/opportunity/{GroupId}). None: a short line.
+  {%- endcomment -%}
+  {%- assign tripKeys = '' -%}
+  {%- group where:'GroupTypeId == {{ tripGroupTypeId }} && IsActive == true && IsArchived == false' securityenabled:'false' -%}
+    {%- assign tripGroups = groupItems -%}
+  {%- endgroup -%}
+  {%- for g in tripGroups -%}
+    {%- assign isPublic = g | Attribute:'ShowPublic','RawValue' | Downcase -%}
+    {%- if isPublic != 'true' %}{% continue %}{% endif -%}
+    {%- assign range = g | Attribute:'OpportunityDateRange','RawValue' | Split:',' -%}
+    {%- assign rangeStart = range[0] | Default:'' | Trim -%}
+    {%- assign rangeEnd = range[1] | Default:'' | Trim -%}
+    {%- if rangeEnd != '' -%}
+      {%- assign endKey = rangeEnd | Date:'yyyyMMdd' | AsInteger -%}
+      {%- if endKey < todayKey %}{% continue %}{% endif -%}
+    {%- endif -%}
+    {%- assign startKey = '99999999' -%}
+    {%- if rangeStart != '' %}{% assign startKey = rangeStart | Date:'yyyyMMdd' %}{% endif -%}
+    {%- assign tripKeys = tripKeys | Append:startKey | Append:'-' | Append:g.Id | Append:',' -%}
+  {%- endfor -%}
+  {%- assign tripKeys = tripKeys | Split:',' | Sort -%}
+
+  {%- assign tripCount = tripKeys | Size -%}
+  {%- if tripCount > 0 %}
+  <ul class="events-grid" role="list" aria-label="Upcoming trips">
+    {%- for key in tripKeys -%}
+      {%- assign tripId = key | Split:'-' | Last | AsInteger -%}
+      {%- for t in tripGroups %}{% if t.Id == tripId %}{% assign g = t %}{% break %}{% endif %}{% endfor -%}
+      {%- assign tripTitle = g | Attribute:'OpportunityTitle' | Trim | Default:g.Name -%}
+      {%- assign tripSummary = g | Attribute:'OpportunitySummary' | StripHtml | Trim -%}
+      {%- assign tripPlace = g | Attribute:'OpportunityLocation' | Trim -%}
+      {%- assign tripPhoto = g | Attribute:'OpportunityPhoto','RawValue' | Trim -%}
+      {%- assign range = g | Attribute:'OpportunityDateRange','RawValue' | Split:',' -%}
+      {%- assign rangeStart = range[0] | Default:'' | Trim -%}
+      {%- assign rangeEnd = range[1] | Default:'' | Trim -%}
+      {%- comment -%} Dates: "Mar 2 – 14, 2027", "Feb 26 – Mar 8, 2027", or across years in full {%- endcomment -%}
+      {%- assign tripDates = '' -%}
+      {%- if rangeStart != '' and rangeEnd != '' -%}
+        {%- assign sY = rangeStart | Date:'yyyy' -%}{%- assign eY = rangeEnd | Date:'yyyy' -%}
+        {%- assign sM = rangeStart | Date:'MMM' -%}{%- assign eM = rangeEnd | Date:'MMM' -%}
+        {%- if sY != eY -%}
+          {%- capture tripDates %}{{ rangeStart | Date:'MMM d, yyyy' }} – {{ rangeEnd | Date:'MMM d, yyyy' }}{% endcapture -%}
+        {%- elsif sM != eM -%}
+          {%- capture tripDates %}{{ rangeStart | Date:'MMM d' }} – {{ rangeEnd | Date:'MMM d, yyyy' }}{% endcapture -%}
+        {%- else -%}
+          {%- capture tripDates %}{{ rangeStart | Date:'MMM d' }} – {{ rangeEnd | Date:'d, yyyy' }}{% endcapture -%}
+        {%- endif -%}
+      {%- elsif rangeStart != '' -%}
+        {%- assign tripDates = rangeStart | Date:'MMM d, yyyy' -%}
+      {%- endif -%}
+      {%- comment -%} Full: active members at the group's capacity (none set: never full) {%- endcomment -%}
+      {%- assign tripFull = false -%}
+      {%- assign tripCapacity = g.GroupCapacity | Default:0 | AsInteger -%}
+      {%- if tripCapacity > 0 -%}
+        {%- assign activeCount = 0 -%}
+        {%- for m in g.Members -%}{%- if m.GroupMemberStatus == 'Active' %}{% assign activeCount = activeCount | Plus:1 %}{% endif -%}{%- endfor -%}
+        {%- if activeCount >= tripCapacity %}{% assign tripFull = true %}{% endif -%}
+      {%- endif %}
+    <li class="event-card"{% if tripPageUrl != '' %} data-card{% endif %}>
+      <div class="event-card__thumb">
+        <img src="/GetImage.ashx?guid={{ tripPhoto | Default:fallbackImageGuid }}&amp;w=840&amp;h=360&amp;mode=crop" alt="" loading="lazy">
+      </div>
+      <div class="event-card__body">
+        <h3>{% if tripPageUrl != '' %}<a class="event-card__link" href="{{ tripPageUrl }}/{{ g.Id }}" data-card-link>{{ tripTitle }}</a>{% else %}{{ tripTitle }}{% endif %}</h3>
+        {%- if tripSummary != '' %}
+        <p class="event-card__desc">{{ tripSummary | Truncate:140 }}</p>
+        {%- endif %}
+        <ul class="event-card__meta" role="list">
+          {%- if tripDates != '' %}
+          <li><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg> {{ tripDates }}</li>
+          {%- endif %}
+          {%- if tripPlace != '' %}
+          <li><svg width="14" height="14" aria-hidden="true"><use href="#i-map-pin"/></svg> {{ tripPlace }}</li>
+          {%- endif %}
+          {%- if tripFull %}
+          <li><svg width="14" height="14" aria-hidden="true"><use href="#i-users"/></svg> Team full</li>
+          {%- endif %}
+        </ul>
+      </div>
+      {%- if tripPageUrl != '' %}
+      <div class="event-card__actions">
+        <span class="btn btn--primary btn--sm" aria-hidden="true">View trip</span>
+      </div>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- else %}
+  <p class="content-standfirst">There are no trips open right now. Check back soon, or <a href="{{ partnersUrl }}">meet the partners we serve alongside</a>.</p>
+  {%- endif %}
+
+  {%- if showPastTrips %}
+  <div class="sermons-divider" id="past-trips"><h2>Past trips</h2></div>
+  {%- comment -%}
+    PLACEHOLDER: past trips, each card linking to that trip's videos and
+    report (pages to come). Swap a card's figure for its photo and add the link.
+  {%- endcomment %}
+  <ul class="content-gallery content-gallery--swipe" aria-label="Past trips (placeholder)">
+    <li class="content-gallery__item">
+      <figure class="content-photo content-photo--placeholder"><span>Past trip photo</span></figure>
+      <h3>Placeholder: trip name, year (video and report)</h3>
+    </li>
+    <li class="content-gallery__item">
+      <figure class="content-photo content-photo--placeholder"><span>Past trip photo</span></figure>
+      <h3>Placeholder: trip name, year (video and report)</h3>
+    </li>
+    <li class="content-gallery__item">
+      <figure class="content-photo content-photo--placeholder"><span>Past trip photo</span></figure>
+      <h3>Placeholder: trip name, year (video and report)</h3>
+    </li>
+  </ul>
+  {%- endif %}
+
+  </div>
+</article>

@@ -261,6 +261,13 @@
 @media (min-width: #{$bp-md}) {
   .page-grid--thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+// Main beside a Sidebar zone (Layouts/InnerSidebar.aspx): two thirds | one
+// third from the medium breakpoint; phones stack the Sidebar after Main.
+// A Sidebar with no block (outside edit mode): Main takes the row.
+@media (min-width: #{$bp-md}) {
+  .page-grid--sidebar { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+  body:not(.zone-highlight, .block-highlight) .page-grid--sidebar:not(:has(> :last-child .block-instance)) { grid-template-columns: minmax(0, 1fr); }
+}
 // Empty zones must not leave a gap. Rock still renders an empty zone's
 // wrappers (.zone-instance > .zone-content), so "empty" means no block in it.
 // Not in edit mode, where the empty zones are where blocks get added.

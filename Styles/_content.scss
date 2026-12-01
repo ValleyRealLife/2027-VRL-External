@@ -83,6 +83,9 @@
 //   .content-bento      a bento grid of photos (six: one large, mixed sizes)
 //   .content-modal      a <dialog> popup (photo on top, then text); opened
 //                       by a [data-modal-open="<id>"] button (theme.js)
+//   .content-progress   an amount toward a goal: a line with the numbers over
+//                       a thin bar (--progress); .row-links--grid lays row
+//                       links out in columns (a team; __avatar, __note)
 //   .text-cta           the design system's text-link CTA (nudging arrow)
 // ===========================================================================
 
@@ -776,6 +779,7 @@
   .content-bento > :nth-child(6) { grid-column: span 2; }
 }
 
+
 // Modal: a native <dialog> (top layer, Esc closes), photo across the top,
 // then the text. theme.js "Content modals" opens it from a
 // [data-modal-open="<dialog id>"] button; X or a backdrop click closes it.
@@ -1126,6 +1130,37 @@
 .on-ink .row-link__icon { color: var(--brand); }
 .on-ink .row-link__chev { color: var(--on-ink-muted); }
 .on-ink .row-link:hover .row-link__chev { color: var(--brand); }
+
+// Row links in a grid: two or three across as they fit (a team list)
+.row-links--grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-sm); }
+// A person's photo in a row link's icon spot; a small note after the label
+.row-link__avatar { width: 48px; height: 48px; border-radius: var(--radius-circle); object-fit: cover; background: var(--surface); }
+.row-link__note { margin-left: 0.35em; font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--brand-text); }
+.row-link__label .content-progress { margin-top: 0.35rem; }
+
+// ---------------------------------------------------------------------------
+// Progress: an amount toward a goal (fundraising). The line carries the
+// numbers; the bar is decoration (--progress, e.g. style="--progress: 40%").
+// The bar as the group finder quiz's (.gf-quiz__bar).
+// ---------------------------------------------------------------------------
+.content-progress { display: grid; gap: 0.35rem; }
+.content-progress__text { margin: 0; font-size: 0.8125rem; font-weight: 500; line-height: 1.4; color: var(--text-muted); }
+.content-page .content-progress__text { font-size: 0.8125rem; }
+.content-progress__text strong { font-weight: 800; color: var(--text); }
+.content-progress__bar { display: block; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--border-subtle); }
+.content-progress__bar::before { content: ""; display: block; width: var(--progress, 0%); max-width: 100%; height: 100%; border-radius: inherit; background: var(--brand); }
+
+// ---------------------------------------------------------------------------
+// Trip page (FundraisingOpportunityDetail.lava): photo, summary, details
+// beside the facts and actions; the team as row links
+// ---------------------------------------------------------------------------
+.content-photo--wide { aspect-ratio: 16 / 9; }
+.content-page .trip__summary { font-size: clamp(1.125rem, 1.6vw, 1.3125rem); font-weight: 500; line-height: 1.55; color: var(--text); }
+.trip__details > :first-child { margin-top: 0; }
+.content-page .trip__note { font-weight: 700; color: var(--text); }
+.trip__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
+.trip__actions:empty { display: none; }
+.trip__back { text-align: center; }
 
 // ---------------------------------------------------------------------------
 // Text-link CTA (design system "Words": a secondary action with a nudging arrow)

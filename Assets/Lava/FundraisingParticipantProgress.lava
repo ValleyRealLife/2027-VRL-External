@@ -1,0 +1,34 @@
+{%- comment -%}
+    FUNDRAISING PARTICIPANT: PROGRESS — the theme's version of Rock's template
+    for the stock Fundraising Participant block (its Progress Lava Template
+    setting reads ~~/Assets/Lava/FundraisingParticipantProgress.lava). Sits
+    under the profile (FundraisingParticipantProfile.lava).
+
+    A panel: "$X raised of $Y" over the theme's progress bar
+    (.content-progress), and Support <name>, to the block's donation page
+    (MakeDonationUrl: ministries/outreach/opportunity/{GroupId}/give/{GroupMemberId}).
+    Hidden when they've turned off public requests
+    (DisablePublicContributionRequests), as Rock's own.
+
+    Variables from the block: Group, GroupMember, PercentMet, AmountLeft,
+    MakeDonationUrl (ProgressTitle and MakeDonationButtonText aren't used:
+    the panel has its own wording).
+{%- endcomment -%}
+{%- assign disablePublicContributionRequests = GroupMember | Attribute:'DisablePublicContributionRequests' -%}
+{%- if disablePublicContributionRequests != 'Yes' %}
+{%- comment -%} The goal as the block reads it: theirs, else the trip's {%- endcomment -%}
+{%- assign tripGoal = Group | Attribute:'IndividualFundraisingGoal','RawValue' | AsDecimal | Default:0 -%}
+{%- assign goal = GroupMember | Attribute:'IndividualFundraisingGoal','RawValue' | AsDecimal | Default:tripGoal -%}
+{%- assign left = AmountLeft | AsDecimal | Default:0 -%}
+{%- assign raised = goal | Minus:left -%}
+{%- assign percentWidth = PercentMet | AtMost:100 | Floor -%}
+<div class="fundraiser fundraiser__support">
+  {%- if goal > 0 %}
+  <div class="content-progress">
+    <p class="content-progress__text"><strong>${{ raised | Format:'#,##0' }}</strong> raised of ${{ goal | Format:'#,##0' }}</p>
+    <span class="content-progress__bar" style="--progress: {{ percentWidth }}%" aria-hidden="true"></span>
+  </div>
+  {%- endif %}
+  <a class="btn btn--primary" href="{{ MakeDonationUrl }}">Support {{ GroupMember.Person.NickName }}</a>
+</div>
+{%- endif %}

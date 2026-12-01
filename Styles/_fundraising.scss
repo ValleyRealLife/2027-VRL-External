@@ -1,0 +1,88 @@
+// FUNDRAISING  (a team member's page: ministries/outreach/opportunity/
+// {GroupId}/team/{GroupMemberId}, layout InnerSidebar)
+//
+// Main: Rock's stock Fundraising Participant block with our two templates
+// (Assets/Lava/FundraisingParticipantProfile.lava, …Progress.lava).
+// Sidebar: the trip (Assets/Lava/FundraisingTripAside.lava). .fundraiser is
+// in $theme-scope.
+//
+// The block's own markup can't change: a Bootstrap row (trip photo + Trip
+// Page button + the member's Edit Profile in .col-md-4; Copy Profile Link and
+// our profile in .col-md-8), then our progress, the participant checklist,
+// the Updates / Contributions tabs and their panels. Here its row, columns
+// and our profile wrapper are flattened (display: contents) so every piece
+// sits in one column, and `order` puts them in our order:
+//   head, progress, introduction, Share, the member's own buttons, the rest.
+// (Screen readers and Tab still follow the block's order; it reads fine.)
+// The block's trip photo and Trip Page button are hidden: the Sidebar shows
+// the trip and links back to it. Scoped to the block; never Rock's admin UI.
+//
+// The trip page itself is our own Lava (FundraisingOpportunityDetail.lava,
+// Styles/_content.scss "Trip page").
+
+@use "config" as *;
+
+$fp: ':where(.page) .fundraising-opportunity-participant';
+$main: '#{$fp} [id$="_pnlMain"]';
+$ok: ':where(#{$not-admin})';
+
+// One column, in our order
+#{$main}#{$ok} { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-lg); }
+#{$main} > .row#{$ok},
+#{$main} > .row > [class*="col-"]#{$ok},
+#{$main} > .row > [class*="col-"] > .fundraiser#{$ok} { display: contents; }
+#{$main} > br { display: none; }
+
+#{$main} .fundraiser__head#{$ok}     { order: -5; }
+#{$main} > .fundraiser__support#{$ok} { order: -4; }
+#{$main} .fundraiser__intro#{$ok}    { order: -3; }
+#{$main} .fundraiser > .share#{$ok}  { order: -2; align-self: flex-start; }
+// The member's own tools (signed in on their page): Edit Profile, Copy
+// Profile Link, the "add an introduction" tip
+#{$main} :is([id$="_btnEditProfile"], .pull-right, .alert)#{$ok} { order: -1; align-self: flex-start; float: none; width: auto; margin: 0; }
+#{$main} .pull-right:empty { display: none; }
+
+// Hidden: the block's trip photo and Trip Page button (the Sidebar has both)
+#{$fp} :is(.img-thumbnail, .title-image, [id$="_btnMainPage"])#{$ok} { display: none; }
+
+// Profile (our template): photo, role, name; the introduction
+.fundraiser { color: var(--text); }
+.fundraiser__head { display: flex; align-items: center; gap: var(--space-md); }
+.fundraiser__head .content-kicker { margin: 0 0 var(--space-2xs); }
+.fundraiser__avatar { flex: none; width: 96px; height: 96px; border-radius: var(--radius-circle); object-fit: cover; background: var(--surface); }
+.fundraiser__name { margin: 0; font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.05; text-transform: uppercase; color: var(--text); }
+.fundraiser__intro p { margin: 0; font-size: 1.0625rem; line-height: 1.7; color: var(--text-secondary); }
+.fundraiser .share { display: inline-block; }
+
+// Progress (our template): the bar beside Support, under the head
+.fundraiser__support {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+.fundraiser__support .content-progress { flex: 1 1 16rem; }
+.fundraiser__support .content-progress__text { font-size: 0.9375rem; }
+
+// Updates / Contributions: hidden while the block has neither tab to show
+#{$fp} .nav-pills#{$ok}:not(:has(a)) { display: none; }
+
+// The trip (Sidebar, FundraisingTripAside.lava): a card, photo on top
+.fundraiser__trip {
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+.fundraiser__trip-photo { margin: 0; aspect-ratio: 16 / 9; background: var(--brand-deep); }
+.fundraiser__trip-photo img { width: 100%; height: 100%; object-fit: cover; }
+.fundraiser__trip-body { display: grid; justify-items: start; gap: var(--space-sm); padding: clamp(1.25rem, 3vw, 1.75rem); }
+.fundraiser__trip-body > * { margin: 0; }
+.fundraiser__trip h2 { font-size: clamp(1.25rem, 2.5vw, 1.5rem); line-height: 1.15; text-transform: uppercase; color: var(--text); }
+.fundraiser__meta { display: flex; flex-wrap: wrap; gap: 0.25rem var(--space-md); margin: 0; padding: 0; list-style: none; }
+.fundraiser__meta li { display: inline-flex; align-items: center; gap: 0.35em; font-size: 0.875rem; font-weight: 600; color: var(--text-muted); }
+.fundraiser__meta svg { color: var(--brand-text); }
+.fundraiser__trip-about,
+.fundraiser__trip-about p { font-size: 0.9375rem; line-height: 1.65; color: var(--text-secondary); }

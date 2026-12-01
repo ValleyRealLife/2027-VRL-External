@@ -1,0 +1,72 @@
+{%- comment -%}
+    FUNDRAISING PARTICIPANT: PROFILE — the theme's version of Rock's template
+    for the stock Fundraising Participant block (its Profile Lava Template
+    setting reads ~~/Assets/Lava/FundraisingParticipantProfile.lava, ~~ being
+    this theme). The team member's page:
+    ministries/outreach/opportunity/{GroupId}/team/{GroupMemberId}.
+
+    Layout InnerSidebar: this block in Main, the trip beside it in Sidebar
+    (FundraisingTripAside.lava). Styles/_fundraising.scss flattens the
+    block's own row and reorders it into one column: this head, then the
+    progress (FundraisingParticipantProgress.lava), the introduction, Share,
+    then the member's own Edit / Copy Link buttons and the block's tabs. The
+    block's trip photo and Trip Page button are hidden (the Sidebar has both).
+
+    Shows: their photo, Team leader / Team member, name, their introduction
+    (PersonalOpportunityIntroduction; a short line if they haven't written
+    one), and the theme's Share menu.
+    Link previews (og/twitter tags): their name with the trip's title, the
+    trip's summary and photo.
+
+    Variables from the block: Group (the trip), GroupMember (this person).
+{%- endcomment -%}
+{%- assign tripTitle = Group | Attribute:'OpportunityTitle' | Trim | Default:Group.Name -%}
+{%- assign tripSummary = Group | Attribute:'OpportunitySummary' | StripHtml | Trim -%}
+{%- assign person = GroupMember.Person -%}
+{%- assign shareTitle = person.FullName | Possessive | Append:' ' | Append:tripTitle -%}
+{{ shareTitle | AddMetaTagToHead:'property','og:title' }}
+{{ shareTitle | AddMetaTagToHead:'property','twitter:title' }}
+{%- if tripSummary != '' %}
+{{ tripSummary | AddMetaTagToHead:'property','og:description' }}
+{{ tripSummary | AddMetaTagToHead:'property','twitter:description' }}
+{%- endif %}
+{%- assign tripPhotoUrl = Group | Attribute:'OpportunityPhoto','Url' -%}
+{%- if tripPhotoUrl != '' %}
+{{ tripPhotoUrl | AddMetaTagToHead:'property','og:image' }}
+{{ tripPhotoUrl | AddMetaTagToHead:'property','twitter:image' }}
+{{ 'summary_large_image' | AddMetaTagToHead:'property','twitter:card' }}
+{%- endif %}
+
+{%- assign intro = GroupMember | Attribute:'PersonalOpportunityIntroduction' | Trim -%}
+{%- assign pageUrl = 'Global' | Page:'Url' -%}
+
+<div class="fundraiser">
+  <div class="fundraiser__head">
+    <img class="fundraiser__avatar" src="{{ person.PhotoUrl }}" width="96" height="96" alt="">
+    <div>
+      <p class="content-kicker">{% if GroupMember.GroupRole.IsLeader %}Team leader{% else %}Team member{% endif %}</p>
+      <h2 class="fundraiser__name">{{ person.FullName }}</h2>
+    </div>
+  </div>
+
+  <div class="fundraiser__intro">
+    {%- if intro != '' %}
+    <p>{{ intro | NewlineToBr }}</p>
+    {%- else %}
+    <p>{{ person.NickName }} is part of the {{ tripTitle }} team.</p>
+    {%- endif %}
+  </div>
+
+  <div class="share">
+    <button class="pill-btn" type="button" aria-expanded="false" aria-controls="fundraiser-share" data-share-toggle>
+      <svg width="14" height="14" aria-hidden="true"><use href="#i-share"/></svg> Share
+    </button>
+    <div class="share__menu share__menu--down" id="fundraiser-share" data-open="false">
+      <a class="share__item" href="https://www.facebook.com/sharer/sharer.php?u={{ pageUrl | EscapeDataString }}" target="_blank" rel="noopener"><svg width="16" height="16" aria-hidden="true"><use href="#i-facebook"/></svg> Facebook</a>
+      <a class="share__item" href="mailto:?subject={{ shareTitle | EscapeDataString }}&amp;body={{ pageUrl | EscapeDataString }}"><svg width="16" height="16" aria-hidden="true"><use href="#i-mail"/></svg> Email</a>
+      <a class="share__item" href="sms:?&amp;body={{ shareTitle | Append:' ' | Append:pageUrl | EscapeDataString }}"><svg width="16" height="16" aria-hidden="true"><use href="#i-message"/></svg> Text message</a>
+      <div class="share__divider"></div>
+      <button class="share__item" type="button" data-copy="{{ pageUrl }}"><svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy link</span></button>
+    </div>
+  </div>
+</div>

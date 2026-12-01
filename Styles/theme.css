@@ -197,7 +197,7 @@ body.is-locked {
   color: var(--text-on-brand);
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) :is(h1, h2, h3, h4, h5, h6):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) :is(h1, h2, h3, h4, h5, h6):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   margin: 0;
   font-weight: 800;
   line-height: 1.04;
@@ -205,36 +205,36 @@ body.is-locked {
   color: inherit;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) p:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) p:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   margin: 0;
   color: inherit;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) :is(img, svg, video):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) :is(img, svg, video):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: block;
   max-width: 100%;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) img:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) img:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   height: auto;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) button:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) button:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   font: inherit;
   cursor: pointer;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) a:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) a:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   color: inherit;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) :is(ul, ol):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) :is(ul, ol):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero) :where(a, button, [tabindex], summary, input, select):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):focus-visible,
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser) :where(a, button, [tabindex], summary, input, select):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):focus-visible,
 .care-modal:focus-visible {
   outline: 3px solid var(--brand-text);
   outline-offset: 3px;
@@ -2250,6 +2250,16 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
 @media (min-width: 900px) {
   .page-grid--thirds {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .page-grid--sidebar {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  body:not(.zone-highlight, .block-highlight) .page-grid--sidebar:not(:has(> :last-child .block-instance)) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 body:not(.zone-highlight, .block-highlight) :is(.page-grid, .page-content):not(:has(.block-instance)) {
@@ -5900,6 +5910,188 @@ a.giving-stat__note {
 .profile-edit [id$=_pnlEdit] [id$=_pnlAddress] > .clearfix::before,
 .profile-edit [id$=_pnlEdit] [id$=_pnlAddress] > .clearfix::after {
   display: none;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain]:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-lg);
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] > .row:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)),
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] > .row > [class*=col-]:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)),
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] > .row > [class*=col-] > .fundraiser:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: contents;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] > br {
+  display: none;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] .fundraiser__head:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  order: -5;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] > .fundraiser__support:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  order: -4;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] .fundraiser__intro:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  order: -3;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] .fundraiser > .share:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  order: -2;
+  align-self: flex-start;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] :is([id$=_btnEditProfile], .pull-right, .alert):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  order: -1;
+  align-self: flex-start;
+  float: none;
+  width: auto;
+  margin: 0;
+}
+
+:where(.page) .fundraising-opportunity-participant [id$=_pnlMain] .pull-right:empty {
+  display: none;
+}
+
+:where(.page) .fundraising-opportunity-participant :is(.img-thumbnail, .title-image, [id$=_btnMainPage]):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: none;
+}
+
+.fundraiser {
+  color: var(--text);
+}
+
+.fundraiser__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.fundraiser__head .content-kicker {
+  margin: 0 0 var(--space-2xs);
+}
+
+.fundraiser__avatar {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.fundraiser__name {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.fundraiser__intro p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.fundraiser .share {
+  display: inline-block;
+}
+
+.fundraiser__support {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.fundraiser__support .content-progress {
+  flex: 1 1 16rem;
+}
+
+.fundraiser__support .content-progress__text {
+  font-size: 0.9375rem;
+}
+
+:where(.page) .fundraising-opportunity-participant .nav-pills:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):not(:has(a)) {
+  display: none;
+}
+
+.fundraiser__trip {
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+}
+
+.fundraiser__trip-photo {
+  margin: 0;
+  aspect-ratio: 16/9;
+  background: var(--brand-deep);
+}
+
+.fundraiser__trip-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fundraiser__trip-body {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-sm);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.fundraiser__trip-body > * {
+  margin: 0;
+}
+
+.fundraiser__trip h2 {
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.fundraiser__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fundraiser__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.fundraiser__meta svg {
+  color: var(--brand-text);
+}
+
+.fundraiser__trip-about,
+.fundraiser__trip-about p {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }
 
 /* ============================================================
@@ -9907,6 +10099,107 @@ html.stage-static .deck .nextstep-card {
 
 .on-ink .row-link:hover .row-link__chev {
   color: var(--brand);
+}
+
+.row-links--grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-sm);
+}
+
+.row-link__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.row-link__note {
+  margin-left: 0.35em;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--brand-text);
+}
+
+.row-link__label .content-progress {
+  margin-top: 0.35rem;
+}
+
+.content-progress {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.content-progress__text {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.content-page .content-progress__text {
+  font-size: 0.8125rem;
+}
+
+.content-progress__text strong {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.content-progress__bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+}
+
+.content-progress__bar::before {
+  content: "";
+  display: block;
+  width: var(--progress, 0%);
+  max-width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+}
+
+.content-photo--wide {
+  aspect-ratio: 16/9;
+}
+
+.content-page .trip__summary {
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.trip__details > :first-child {
+  margin-top: 0;
+}
+
+.content-page .trip__note {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.trip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.trip__actions:empty {
+  display: none;
+}
+
+.trip__back {
+  text-align: center;
 }
 
 .text-cta {

@@ -20,25 +20,23 @@
                       and the vision as the tagline
     Each section opens with a short .content-standfirst under its divider.
     Subnav: a sticky in-page nav (.content-subnav) after the intro links to
-    Global and Local; add a link there for any new big section.
-      Global outreach the opening paragraph, then Uganda, Philippines and
-                      Other locations (photo beside text: left, right, left).
-                      Uganda and Philippines each open a modal with the
-                      partner's photo and bio (PLACEHOLDER); Other locations
-                      has none (partners we can't name)
-      Short-term opportunities  a bento grid of trip photos, upcoming trips,
-                      past trips (all PLACEHOLDER; replaces Teams and Trips;
-                      past trips HIDDEN: showPastTrips)
+    Local and Global; add a link there for any new big section.
       Local outreach  a short intro (TODO: new copy coming), pray for and
                       support those VRL has sent out (PLACEHOLDER, HIDDEN:
                       showPrayForSent), then photos (PLACEHOLDER) and a Care
                       cross-link beside an aside of the partners by focus
-    The partner modals (<dialog>) sit at the end of the article.
+      Global outreach the same shape as Local: photos (PLACEHOLDER) and two
+                      tiles to the subpages beside an aside of where we
+                      serve (links to each partner on Global Partners)
+    The detail lives on two subpages (child pages of this one):
+      Global Partners       OutreachGlobalPartners.lava (Uganda, Philippines,
+                            other locations, the partner pop-ups)
+      Global Opportunities  OutreachGlobalOpportunities.lava (trips to join,
+                            trips to support)
 
     Styles: Styles/_content.scss (content-feature, content-verse,
-    content-standfirst, content-split, content-bento, content-events,
-    content-gallery, content-placeholder, content-subhead, content-modal,
-    content-columns, content-mosaic, content-tile, content-crosslink,
+    content-standfirst, content-placeholder, content-subhead, content-columns,
+    content-mosaic, content-tiles, content-tile, content-crosslink,
     content-aside, row-links, row-link). The theme's styles
     live in the theme's SCSS, so there's no {% stylesheet %} block here.
 {% endcomment %}
@@ -46,8 +44,10 @@
   Hidden sections: kept in this file but not shown until there's content.
   Set to true to show.
 {%- endcomment -%}
-{%- assign showPastTrips = false -%}
 {%- assign showPrayForSent = false -%}
+{%- assign partnersUrl = '/ministries/outreach/global-partners' -%}
+{%- assign opportunitiesUrl = '/ministries/outreach/global-opportunities' -%}
+{%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
 {%- assign extIcon = '<svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>' -%}
 
 <article class="content-page outreach" itemscope itemtype="https://schema.org/Article">
@@ -67,118 +67,10 @@
   <!-- In-page nav: sticks under the header; underlines the section being read -->
   <nav class="content-subnav" aria-label="On this page" data-toc="scope">
     <ol class="content-subnav__list">
-      <li><a class="content-subnav__link" href="#global">Global outreach</a></li>
       <li><a class="content-subnav__link" href="#local">Local outreach</a></li>
+      <li><a class="content-subnav__link" href="#global">Global outreach</a></li>
     </ol>
   </nav>
-
-  <!-- ===== GLOBAL ===== -->
-  <div class="sermons-divider" id="global"><h2>Global outreach</h2></div>
-
-  <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>. In each country we come alongside a local leader to make disciples who make disciples, in their church, their community and beyond.</p>
-
-  <!-- Partners: Uganda and Philippines open a modal (photo + bio, at the end of the article) -->
-  <section class="content-split content-split--reverse" id="partners" aria-labelledby="out-uganda">
-    <div class="content-split__text">
-      <p class="content-kicker">Fort Portal</p>
-      <h2 id="out-uganda">Uganda</h2>
-      <p>We partner with Ronald and Muzina Kizito and Living Spring Church to care for widows and orphans, plant churches and make disciples through a relational process.</p>
-      <p><button type="button" class="btn btn--outline" data-modal-open="partner-uganda" aria-haspopup="dialog">Meet Ronald &amp; Muzina</button></p>
-    </div>
-    <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Fort Portal, Uganda</span></figure>
-    </div>
-  </section>
-
-  <section class="content-split" aria-labelledby="out-philippines">
-    <div class="content-split__text">
-      <p class="content-kicker">Baguio</p>
-      <h2 id="out-philippines">Philippines</h2>
-      <p>We partner with John and Hannah Bagalawis and Covenant City Church to reach the community, connect people relationally, find opportunities to serve and create disciple-making movements.</p>
-      <p><button type="button" class="btn btn--outline" data-modal-open="partner-philippines" aria-haspopup="dialog">Meet John &amp; Hannah</button></p>
-    </div>
-    <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Baguio, Philippines</span></figure>
-    </div>
-  </section>
-
-  <section class="content-split content-split--reverse" aria-labelledby="out-other">
-    <div class="content-split__text">
-      <p class="content-kicker">Around the world</p>
-      <h2 id="out-other">Other locations</h2>
-      <p>We also work alongside indigenous leaders in other areas, leading movements that are reaching many for Christ. Because of the sensitive nature of that work, we only share the details face to face.</p>
-    </div>
-    <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: no faces or places (sensitive work)</span></figure>
-    </div>
-  </section>
-
-  <!-- ===== SHORT-TERM OPPORTUNITIES (replaces Teams and Trips). PLACEHOLDER throughout ===== -->
-  <div class="sermons-divider" id="short-term"><h2>Short-term opportunities</h2></div>
-
-  <p class="content-standfirst">Short-term trips are part of how we make disciples: <strong>grow in your faith, serve alongside our partners</strong> and build relationships that last.</p>
-
-  {%- comment -%} PLACEHOLDER: trip photos. Swap each figure's <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
-  <div class="content-bento">
-    <figure class="content-photo content-photo--placeholder"><span>Photo: trip team, wide</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: serving</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: worship</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: kids</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: building</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: the whole team</span></figure>
-  </div>
-
-  <section aria-labelledby="out-upcoming">
-    <h3 class="content-subhead" id="out-upcoming">Upcoming trips</h3>
-    {%- comment -%}
-      PLACEHOLDER: upcoming trips. ROCK: trips as events on the calendar (an
-      "Outreach trips" audience); these rows then list them as the Students
-      tile does on the Location page (content-events), each linking to its
-      event page: details, and Apply through the event's registration.
-    {%- endcomment %}
-    <ul class="content-events content-events--grid" aria-label="Upcoming trips (placeholder)">
-      <li class="content-event">
-        <div class="content-event__thumb content-photo--placeholder"></div>
-        <div class="content-event__body">
-          <p class="content-event__label">Placeholder</p>
-          <h4 class="content-event__title">Trip name</h4>
-          <p class="content-event__meta">Dates · details and Apply on the trip's page</p>
-        </div>
-      </li>
-      <li class="content-event">
-        <div class="content-event__thumb content-photo--placeholder"></div>
-        <div class="content-event__body">
-          <p class="content-event__label">Placeholder</p>
-          <h4 class="content-event__title">Trip name</h4>
-          <p class="content-event__meta">Dates · details and Apply on the trip's page</p>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  {%- if showPastTrips %}
-  <section aria-labelledby="out-past">
-    <h3 class="content-subhead" id="out-past">Past trips</h3>
-    {%- comment -%}
-      PLACEHOLDER: past trips, each card linking to that trip's videos and
-      report (pages to come). Swap a card's figure for its photo and add the link.
-    {%- endcomment %}
-    <ul class="content-gallery content-gallery--swipe" aria-label="Past trips (placeholder)">
-      <li class="content-gallery__item">
-        <figure class="content-photo content-photo--placeholder"><span>Past trip photo</span></figure>
-        <h3>Placeholder: trip name, year (video and report)</h3>
-      </li>
-      <li class="content-gallery__item">
-        <figure class="content-photo content-photo--placeholder"><span>Past trip photo</span></figure>
-        <h3>Placeholder: trip name, year (video and report)</h3>
-      </li>
-      <li class="content-gallery__item">
-        <figure class="content-photo content-photo--placeholder"><span>Past trip photo</span></figure>
-        <h3>Placeholder: trip name, year (video and report)</h3>
-      </li>
-    </ul>
-  </section>
-  {%- endif %}
 
   <!-- ===== LOCAL ===== -->
   <div class="sermons-divider" id="local"><h2>Local outreach</h2></div>
@@ -249,32 +141,52 @@
     </aside>
   </div>
 
+  <!-- ===== GLOBAL: a summary; the detail is on the two subpages ===== -->
+  <div class="sermons-divider" id="global"><h2>Global outreach</h2></div>
+
+  <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>, coming alongside local leaders to make disciples who make disciples.</p>
+
+  <!-- Global: photos and the two subpages, with where we serve as an aside (as Local) -->
+  <div class="content-columns">
+    <div class="content-columns__main">
+      {%- comment -%} PLACEHOLDER: global outreach photos. Swap each <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
+      <div class="content-mosaic">
+        <figure class="content-photo content-photo--placeholder"><span>Photo: with our partners overseas</span></figure>
+        <figure class="content-photo content-photo--placeholder"><span>Photo: Fort Portal, Uganda</span></figure>
+        <figure class="content-photo content-photo--placeholder"><span>Photo: Baguio, Philippines</span></figure>
+      </div>
+
+      <ul class="content-tiles" aria-label="Global outreach">
+        <li class="content-tile">
+          <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-users"/></svg></span>
+          <h3>Global partners</h3>
+          <p class="content-kicker">Who we serve with</p>
+          <p>The leaders and churches we partner with in Uganda, the Philippines and beyond.</p>
+          <div class="content-tile__actions">
+            <a class="btn btn--outline" href="{{ partnersUrl }}">Meet our partners</a>
+          </div>
+        </li>
+        <li class="content-tile">
+          <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-map-pin"/></svg></span>
+          <h3>Global opportunities</h3>
+          <p class="content-kicker">Go or send</p>
+          <p>Join an upcoming short-term trip, or support a team that's going.</p>
+          <div class="content-tile__actions">
+            <a class="btn btn--primary" href="{{ opportunitiesUrl }}">Find a trip</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <aside class="content-aside" aria-labelledby="out-where">
+      <h2 id="out-where">Where we serve</h2>
+      <div class="row-links">
+        <a class="row-link" href="{{ partnersUrl }}#uganda"><span class="row-link__label">Uganda: Fort Portal</span><span class="row-link__chev">{{ chevron }}</span></a>
+        <a class="row-link" href="{{ partnersUrl }}#philippines"><span class="row-link__label">Philippines: Baguio</span><span class="row-link__chev">{{ chevron }}</span></a>
+        <a class="row-link" href="{{ partnersUrl }}#other-locations"><span class="row-link__label">Other locations</span><span class="row-link__chev">{{ chevron }}</span></a>
+      </div>
+    </aside>
   </div>
 
-  <!-- Partner modals: photo + bio (PLACEHOLDER until the Outreach team sends them) -->
-  <dialog class="content-modal" id="partner-uganda" aria-labelledby="partner-uganda-title">
-    <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: Ronald and Muzina Kizito</span></figure>
-    <div class="content-modal__body">
-      <p class="content-kicker">Living Spring Church · Fort Portal, Uganda</p>
-      <h2 id="partner-uganda-title">Ronald &amp; Muzina Kizito</h2>
-      <div class="content-placeholder">
-        <p class="content-placeholder__label">Placeholder</p>
-        <p>A short bio of Ronald and Muzina (to come from the Outreach team).</p>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog class="content-modal" id="partner-philippines" aria-labelledby="partner-philippines-title">
-    <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: John and Hannah Bagalawis</span></figure>
-    <div class="content-modal__body">
-      <p class="content-kicker">Covenant City Church · Baguio, Philippines</p>
-      <h2 id="partner-philippines-title">John &amp; Hannah Bagalawis</h2>
-      <div class="content-placeholder">
-        <p class="content-placeholder__label">Placeholder</p>
-        <p>A short bio of John and Hannah (to come from the Outreach team).</p>
-      </div>
-    </div>
-  </dialog>
+  </div>
 </article>

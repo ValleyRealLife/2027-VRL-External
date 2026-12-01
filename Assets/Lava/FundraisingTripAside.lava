@@ -1,0 +1,79 @@
+{% comment %}
+    FUNDRAISING TRIP ASIDE — the trip, beside a team member's page (the stock
+    Fundraising Participant block in Main): ministries/outreach/opportunity/
+    {GroupId}/team/{GroupMemberId}, layout InnerSidebar (Layouts/InnerSidebar.aspx).
+
+    Block:                    an HTML block in the Sidebar zone
+    Block content:            {% include '~~/Assets/Lava/FundraisingTripAside.lava' %}
+    Enabled Lava Commands:    RockEntity
+
+    The trip photo, title, dates, place, its description (OpportunitySummary,
+    else OpportunityDetails) and a plain link back to the trip page. Shows
+    nothing for a trip that isn't public (the participant block says why).
+
+    Styles: Styles/_fundraising.scss (.fundraiser__trip).
+{% endcomment %}
+{%- assign tripGroupTypeId = 31 -%}
+{%- assign tripBaseUrl = '/ministries/outreach/opportunity' -%}
+{%- assign arrow = '<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg>' -%}
+
+{%- assign groupId = 'Global' | PageParameter:'GroupId' | AsInteger | Default:0 -%}
+{%- assign trip = null -%}
+{%- if groupId > 0 -%}
+{%- group id:'{{ groupId }}' securityenabled:'false' -%}
+  {%- assign isPublic = group | Attribute:'ShowPublic','RawValue' | Downcase -%}
+  {%- if group.GroupTypeId == tripGroupTypeId and group.IsActive and group.IsArchived == false and isPublic == 'true' %}{% assign trip = group %}{% endif -%}
+{%- endgroup -%}
+{%- endif -%}
+
+{%- if trip %}
+{%- assign tripTitle = trip | Attribute:'OpportunityTitle' | Trim | Default:trip.Name -%}
+{%- assign tripPlace = trip | Attribute:'OpportunityLocation' | Trim -%}
+{%- assign tripPhoto = trip | Attribute:'OpportunityPhoto','RawValue' | Trim -%}
+{%- assign tripAbout = trip | Attribute:'OpportunitySummary' | Trim -%}
+{%- assign tripDetails = '' -%}
+{%- if tripAbout == '' %}{% assign tripDetails = trip | Attribute:'OpportunityDetails' | Trim %}{% endif -%}
+
+{%- comment -%} Dates: "Mar 2 – 14, 2027", "Feb 26 – Mar 8, 2027", or across years in full {%- endcomment -%}
+{%- assign range = trip | Attribute:'OpportunityDateRange','RawValue' | Split:',' -%}
+{%- assign rangeStart = range[0] | Default:'' | Trim -%}
+{%- assign rangeEnd = range[1] | Default:'' | Trim -%}
+{%- assign tripDates = '' -%}
+{%- if rangeStart != '' and rangeEnd != '' -%}
+  {%- assign sY = rangeStart | Date:'yyyy' -%}{%- assign eY = rangeEnd | Date:'yyyy' -%}
+  {%- assign sM = rangeStart | Date:'MMM' -%}{%- assign eM = rangeEnd | Date:'MMM' -%}
+  {%- if sY != eY -%}
+    {%- capture tripDates %}{{ rangeStart | Date:'MMM d, yyyy' }} – {{ rangeEnd | Date:'MMM d, yyyy' }}{% endcapture -%}
+  {%- elsif sM != eM -%}
+    {%- capture tripDates %}{{ rangeStart | Date:'MMM d' }} – {{ rangeEnd | Date:'MMM d, yyyy' }}{% endcapture -%}
+  {%- else -%}
+    {%- capture tripDates %}{{ rangeStart | Date:'MMM d' }} – {{ rangeEnd | Date:'d, yyyy' }}{% endcapture -%}
+  {%- endif -%}
+{%- elsif rangeStart != '' -%}
+  {%- assign tripDates = rangeStart | Date:'MMM d, yyyy' -%}
+{%- endif %}
+
+<aside class="fundraiser fundraiser__trip" aria-labelledby="fundraiser-trip-title">
+  {%- if tripPhoto != '' %}
+  <figure class="fundraiser__trip-photo">
+    <img src="/GetImage.ashx?guid={{ tripPhoto }}&amp;w=800" alt="" loading="lazy">
+  </figure>
+  {%- endif %}
+  <div class="fundraiser__trip-body">
+    <p class="content-kicker">The trip</p>
+    <h2 id="fundraiser-trip-title">{{ tripTitle }}</h2>
+    {%- if tripDates != '' or tripPlace != '' %}
+    <ul class="fundraiser__meta" role="list">
+      {%- if tripDates != '' %}<li><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg> {{ tripDates }}</li>{% endif %}
+      {%- if tripPlace != '' %}<li><svg width="14" height="14" aria-hidden="true"><use href="#i-map-pin"/></svg> {{ tripPlace }}</li>{% endif %}
+    </ul>
+    {%- endif %}
+    {%- if tripAbout != '' %}
+    <p class="fundraiser__trip-about">{{ tripAbout | NewlineToBr }}</p>
+    {%- elsif tripDetails != '' %}
+    <div class="fundraiser__trip-about">{{ tripDetails }}</div>
+    {%- endif %}
+    <a class="text-cta" href="{{ tripBaseUrl }}/{{ trip.Id }}">View the trip {{ arrow }}</a>
+  </div>
+</aside>
+{%- endif %}

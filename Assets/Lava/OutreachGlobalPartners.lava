@@ -1,0 +1,107 @@
+{% comment %}
+    OUTREACH: GLOBAL PARTNERS — a child page of Outreach (route
+    `ministries/outreach/global-partners`, InnerDefault, the page header shows
+    the title). Linked from Outreach's Global section (tile and "Where we
+    serve": #uganda, #philippines, #other-locations).
+
+    Block:                    an HTML block in the Main zone
+    Block content:            {% include '~~/Assets/Lava/OutreachGlobalPartners.lava' %}
+    Enabled Lava Commands:    none
+
+    Sections:
+      Intro           a standfirst: community development that leads to
+                      church planting
+      Partners        Uganda, Philippines and Other locations (photo beside
+                      text: left, right, left). Uganda and Philippines each
+                      open a pop-up with the partner's photo and bio
+                      (PLACEHOLDER); Other locations has none (partners we
+                      can't name)
+      Cross-link      to Global Opportunities
+    The partner pop-ups (<dialog>) sit at the end of the article.
+
+    Styles: Styles/_content.scss (content-standfirst, content-split,
+    content-kicker, content-photo, content-placeholder, content-modal,
+    content-tile, content-crosslink).
+{% endcomment %}
+{%- assign opportunitiesUrl = '/ministries/outreach/global-opportunities' -%}
+
+<article class="content-page outreach" itemscope itemtype="https://schema.org/Article">
+  <meta itemprop="headline" content="Global Partners">
+  <div class="content-toc-scope" itemprop="articleBody">
+
+  <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>. In each country we come alongside a local leader to make disciples who make disciples, in their church, their community and beyond.</p>
+
+  <!-- Partners: Uganda and Philippines open a pop-up (photo + bio, at the end of the article) -->
+  <section class="content-split content-split--reverse" id="uganda" aria-labelledby="out-uganda">
+    <div class="content-split__text">
+      <p class="content-kicker">Fort Portal</p>
+      <h2 id="out-uganda">Uganda</h2>
+      <p>We partner with Ronald and Muzina Kizito and Living Spring Church to care for widows and orphans, plant churches and make disciples through a relational process.</p>
+      <p><button type="button" class="btn btn--outline" data-modal-open="partner-uganda" aria-haspopup="dialog">Meet Ronald &amp; Muzina</button></p>
+    </div>
+    <div class="content-split__media">
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Fort Portal, Uganda</span></figure>
+    </div>
+  </section>
+
+  <section class="content-split" id="philippines" aria-labelledby="out-philippines">
+    <div class="content-split__text">
+      <p class="content-kicker">Baguio</p>
+      <h2 id="out-philippines">Philippines</h2>
+      <p>We partner with John and Hannah Bagalawis and Covenant City Church to reach the community, connect people relationally, find opportunities to serve and create disciple-making movements.</p>
+      <p><button type="button" class="btn btn--outline" data-modal-open="partner-philippines" aria-haspopup="dialog">Meet John &amp; Hannah</button></p>
+    </div>
+    <div class="content-split__media">
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Baguio, Philippines</span></figure>
+    </div>
+  </section>
+
+  <section class="content-split content-split--reverse" id="other-locations" aria-labelledby="out-other">
+    <div class="content-split__text">
+      <p class="content-kicker">Around the world</p>
+      <h2 id="out-other">Other locations</h2>
+      <p>We also work alongside indigenous leaders in other areas, leading movements that are reaching many for Christ. Because of the sensitive nature of that work, we only share the details face to face.</p>
+    </div>
+    <div class="content-split__media">
+      <figure class="content-photo content-photo--placeholder"><span>Photo: no faces or places (sensitive work)</span></figure>
+    </div>
+  </section>
+
+  <section class="content-tile content-crosslink" aria-labelledby="out-go">
+    <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-map-pin"/></svg></span>
+    <div>
+      <h3 id="out-go">Go or send</h3>
+      <p>Join a short-term trip to serve alongside our partners, or support a team that's going.</p>
+    </div>
+    <a class="btn btn--primary" href="{{ opportunitiesUrl }}">Find a trip</a>
+  </section>
+
+  </div>
+
+  <!-- Partner pop-ups: photo + bio (PLACEHOLDER until the Outreach team sends them) -->
+  <dialog class="content-modal" id="partner-uganda" aria-labelledby="partner-uganda-title">
+    <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <figure class="content-photo content-photo--placeholder"><span>Photo: Ronald and Muzina Kizito</span></figure>
+    <div class="content-modal__body">
+      <p class="content-kicker">Living Spring Church · Fort Portal, Uganda</p>
+      <h2 id="partner-uganda-title">Ronald &amp; Muzina Kizito</h2>
+      <div class="content-placeholder">
+        <p class="content-placeholder__label">Placeholder</p>
+        <p>A short bio of Ronald and Muzina (to come from the Outreach team).</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="content-modal" id="partner-philippines" aria-labelledby="partner-philippines-title">
+    <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <figure class="content-photo content-photo--placeholder"><span>Photo: John and Hannah Bagalawis</span></figure>
+    <div class="content-modal__body">
+      <p class="content-kicker">Covenant City Church · Baguio, Philippines</p>
+      <h2 id="partner-philippines-title">John &amp; Hannah Bagalawis</h2>
+      <div class="content-placeholder">
+        <p class="content-placeholder__label">Placeholder</p>
+        <p>A short bio of John and Hannah (to come from the Outreach team).</p>
+      </div>
+    </div>
+  </dialog>
+</article>
