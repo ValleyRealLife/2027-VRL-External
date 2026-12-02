@@ -11,17 +11,17 @@
                             checked
 
   The lead line under "VRL Students" is the page's Description (Page
-  Properties). The button jumps to the first weekly night (MSM) on this page.
-  No video yet: a labelled green placeholder stands in. When the video is in
-  Rock, delete heroPlaceholder and set heroMediaId to its media element id.
+  Properties). The button jumps to the Events section (the two weekly nights).
+  No video yet: a photo stands in (heroImageGuid). When the video is in
+  Rock, delete heroImageGuid and set heroMediaId to its media element id.
 
   The page content under it: Assets/Lava/Students.lava (Main zone).
 {%- endcomment -%}
 {%- assign heroTheme = 'students' -%}
 {%- assign heroTitle = 'VRL Students' -%}
 {%- assign heroKicker = 'Middle school & high school' -%}
-{%- assign heroPlaceholder = 'Video: VRL Students' -%}
+{%- assign heroImageGuid = '0dc6fa78-bbf4-40e4-b0d5-c73753781282' -%}
 {%- capture heroActions -%}
-  <a class="btn btn--primary" href="#msm">Find your night</a>
+  <a class="btn btn--primary" href="#events">Find your night</a>
 {%- endcapture -%}
 {% include '~~/Assets/Lava/Partials/VideoHero.lava' %}

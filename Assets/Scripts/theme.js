@@ -34,6 +34,23 @@
   var utilbar = document.querySelector('.utilbar');
   var stage = document.getElementById('stage');   // homepage hero stage; absent elsewhere
 
+  // --- Slots: a later block's section placed inside the page's content ------------
+  // A block that can't sit inside the page's content block (a Content Component,
+  // e.g. ParentResources.lava) marks its section data-slot-for="<name>"; the
+  // page's Lava leaves <div data-slot="<name>" hidden></div> where it belongs.
+  // Its children (divider, list) move into that spot, so they're in the page's
+  // flow, under its sticky subnav (which is set up further down). The block's
+  // own wrapper stays where it is, so Rock's block editing still works. No
+  // slot on the page (or no JavaScript): the section stays after the content.
+  document.querySelectorAll('[data-slot]').forEach(function (slot) {
+    var source = document.querySelector('[data-slot-for="' + slot.getAttribute('data-slot') + '"]');
+    if (source) {
+      while (source.firstElementChild) slot.parentNode.insertBefore(source.firstElementChild, slot);
+      source.parentNode.removeChild(source);
+    }
+    slot.parentNode.removeChild(slot);
+  });
+
   // --- 0. Global alert ----------------------------------------------------------
   // The banner (Site.Master) starts hidden. Show it when the Alert zone holds
   // text (an inactive / expired HTML block renders nothing) and this message

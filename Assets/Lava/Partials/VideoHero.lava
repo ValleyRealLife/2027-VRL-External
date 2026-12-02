@@ -23,6 +23,8 @@
       heroEmbedHtml  OR ready-made embed markup (a player that needs its own
                      iframe attributes or script, such as the Resi live
                      player); wins over the other two
+      heroImageGuid  OR a photo (a Rock image Guid) in the video's place until
+                     the page has a video; the three above win
       heroPlaceholder OR a label for a green gradient stand-in until the page
                      has a video (e.g. 'Video: Outreach'); the others win
       heroLive       true: a pulsing "Live now" line above the title (pair
@@ -52,6 +54,7 @@
 {%- assign heroEmbedUrl = heroEmbedUrl | Default:'' | Trim -%}
 {%- assign heroMediaId = heroMediaId | Default:0 | AsInteger -%}
 {%- assign heroEmbedHtml = heroEmbedHtml | Default:'' | Trim -%}
+{%- assign heroImageGuid = heroImageGuid | Default:'' | Trim -%}
 {%- assign heroPlaceholder = heroPlaceholder | Default:'' | Trim -%}
 {%- assign heroLive = heroLive | Default:false -%}
 {%- assign heroTheme = heroTheme | Default:'' | Trim | Downcase -%}
@@ -84,7 +87,7 @@
       </div>
       {%- endif %}
     </div>
-    {%- if heroEmbedHtml != '' or heroMediaId > 0 or heroEmbedUrl != '' or heroPlaceholder != '' %}
+    {%- if heroEmbedHtml != '' or heroMediaId > 0 or heroEmbedUrl != '' or heroImageGuid != '' or heroPlaceholder != '' %}
     <div class="video-hero__media">
       {%- if heroEmbedHtml != '' %}
       {{ heroEmbedHtml }}
@@ -92,6 +95,8 @@
       {[ mediaplayer media:'{{ heroMediaId }}' autoresumeindays:'14' combineplaystatisticsindays:'14' ]}{[ endmediaplayer ]}
       {%- elsif heroEmbedUrl != '' %}
       <iframe src="{{ heroEmbedUrl }}" title="{{ heroTitle | Escape }} video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+      {%- elsif heroImageGuid != '' %}
+      <img class="video-hero__image" src="/GetImage.ashx?guid={{ heroImageGuid }}&amp;w=1600" alt="">
       {%- else %}
       <div class="video-hero__placeholder"><span>{{ heroPlaceholder }}</span></div>
       {%- endif %}

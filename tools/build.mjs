@@ -9,6 +9,8 @@
 // those icon fonts. A plain sass compile regenerates theme.css from
 // theme.scss, where that region is empty, so every build silently deleted the
 // icons until someone re-saved the theme in Rock's admin.
+// Rock v19 no longer writes these at all (it adds them at serve time, which
+// doesn't happen for this theme): see the ROCK v19 note in Styles/theme.scss.
 //
 // This script compiles to a temp file, then writes theme.css with the TOP
 // region carried over from the existing theme.css (Rock's fingerprinted

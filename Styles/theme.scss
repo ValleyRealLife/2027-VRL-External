@@ -8,6 +8,16 @@
 // in the admin fields editor. Never hand-edit theme.css; edit this file (or the
 // partials it loads) and rebuild.
 //
+// ROCK v19: Rock no longer writes these regions into theme.css. Its upgrade
+// stripped them from the file on disk (ThemeOverrideBuilder.RemoveOverrides),
+// and it now adds them when serving theme.css (Rock.Web.CssProcessor). That
+// runtime step does NOT run for this theme (served as-is: no ?v= on its
+// @imports, likely the spaces in the folder name), so tools/build.mjs still
+// writes the icon @imports into the Top region itself. Without them Rock's
+// admin controls on the site lose their icons (seen 2026-12-01 after the v19
+// upgrade). If Rock starts processing this file, it strips our region and adds
+// its own: harmless.
+//
 // MARKER STRINGS ARE A ROCK CONSTANT — DO NOT REWORD THEM.
 // Rock v18's Rock.Cms.ThemeOverrideBuilder holds them as exact literals:
 //   TopOverrideStartMarker    "/* CSS Overrides Top Start */"

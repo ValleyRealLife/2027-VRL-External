@@ -165,6 +165,13 @@ $frost: oklch(from var(--bg) l c h / 0.82);
 // on a phone, three, then four, then five as the column widens
 .staff-team { container-type: inline-size; }
 .staff-team + .staff-team { margin-top: calc(var(--space-3xl) * 2); }   // 8rem between one section's last row and the next title
+
+// A ministry's contact section (Partials/MinistryContact.lava, the vrlministrycontact
+// shortcode) inside a content page: its divider, standfirst and cards keep the
+// page's flow spacing (.content-toc-scope > * + *), the divider's pull-up included
+.ministry-contact > * + * { margin-top: var(--flow-gap, var(--space-2xl)); }
+.ministry-contact > .staff-team { margin-top: var(--space-xl); }   // the cut-outs' headroom already spaces the cards
+.ministry-contact .staff-grid { margin-top: 0; }
 .staff-grid {
   --cols: 2; --gap-x: var(--space-md);
   display: flex; flex-wrap: wrap; justify-content: center;

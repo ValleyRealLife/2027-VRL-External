@@ -56,7 +56,9 @@
 //   .content-gallery    image cards that link somewhere (--swipe on phones)
 //   .content-social     social links as pills
 //   .content-columns    main content beside an aside (2:1); --stretch makes
-//                       the two the same height (two cards side by side)
+//                       the two the same height (two cards side by side);
+//                       --side-tile: photos + a cross-link under them, a
+//                       tile beside both
 //   .content-place      a location card: map, name, address, times, actions
 //   .content-aside      a quiet light panel for a side note (e.g. watching
 //                       online, beside a place); __group labels a set of
@@ -185,6 +187,15 @@
   letter-spacing: var(--tracking-widest); text-transform: uppercase;
   color: var(--brand);
 }
+// --action: a title and a button over the photo in place of the verse
+// (Students' Next steps: <figcaption class="content-banner__text"><h3>…</h3><a class="btn btn--primary">)
+.content-banner--action .content-banner__text { align-items: flex-start; gap: var(--space-md); }
+.content-banner--action .content-banner__text :is(h2, h3) {
+  margin: 0; max-width: 14ch;
+  font-size: clamp(2rem, 6vw, 4.5rem); font-weight: 800; line-height: 1;
+  letter-spacing: var(--tracking-tight); text-transform: uppercase; text-wrap: balance;
+  color: var(--on-ink);
+}
 @media (min-width: #{$bp-sm}) {
   .content-banner { aspect-ratio: 16 / 9; }
   .content-banner__text { padding: var(--space-xl); }
@@ -193,6 +204,7 @@
   .content-banner { aspect-ratio: 3 / 1; }
   .content-banner__text { padding: var(--space-xl) var(--space-2xl); background: linear-gradient(to top right, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0) 70%); }
   .content-banner__text p { max-width: 24ch; font-size: clamp(2.25rem, 3.6vw, 3.25rem); }   // two lines, low and left, clear of faces
+  .content-banner--action .content-banner__text :is(h2, h3) { max-width: 24ch; font-size: clamp(2.25rem, 3.6vw, 3.25rem); }
 }
 @media (min-width: #{$bp-md}) {
   .content-photo--square-right,
@@ -950,6 +962,14 @@
 // too shallow at two-thirds width) and a crosslink stacks, its button at the
 // bottom.
 .content-columns--stretch { align-items: stretch; }
+// --side-tile: three children, no wrappers: a wide piece (photos), a tile
+// beside it spanning both rows, and a cross-link under the wide piece
+// (Outreach's Global section). Phones: in source order, the cross-link
+// full width last. The side tile's button sits at its bottom.
+@media (min-width: #{$bp-md}) {
+  .content-columns--side-tile > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+  .content-columns--side-tile > :nth-child(3) { grid-column: 1; grid-row: 2; }
+}
 @media (min-width: #{$bp-md}) {
   .content-columns--stretch > .content-banner { aspect-ratio: 16 / 9; }
   .content-columns--stretch > .content-crosslink { flex-direction: column; align-items: flex-start; }
@@ -1133,6 +1153,10 @@
 
 // Row links in a grid: two or three across as they fit (a team list)
 .row-links--grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-sm); }
+// Parent resources (ParentResources.lava, a Content Component block after the page's
+// content block): a page section of its own, spaced like one (the page above ends
+// with --space-xl of padding)
+.parent-resources { margin-top: calc(clamp(3rem, 8vw, 6rem) - var(--space-xl)); }
 // A person's photo in a row link's icon spot; a small note after the label
 .row-link__avatar { width: 48px; height: 48px; border-radius: var(--radius-circle); object-fit: cover; background: var(--surface); }
 .row-link__note { margin-left: 0.35em; font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-wide); text-transform: uppercase; color: var(--brand-text); }
@@ -1176,6 +1200,8 @@
 .on-ink .text-cta:is(:link, :visited, :hover, :focus) { color: var(--brand); }
 .text-cta svg { flex: none; transition: transform var(--duration) var(--ease-out); }
 .text-cta:hover svg { transform: translateX(3px); }
+// --back: backwards navigation (to the page above): the arrow before the label, pointing and nudging left
+.text-cta--back:hover svg { transform: translateX(-3px); }
 @media (prefers-reduced-motion: reduce) {
   .text-cta:hover svg { transform: none; }
   .row-link, .row-link__chev, .content-event, .content-event__chev { transition: none; }

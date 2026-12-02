@@ -15,7 +15,7 @@
 {% endcomment %}
 {%- assign tripGroupTypeId = 31 -%}
 {%- assign tripBaseUrl = '/ministries/outreach/opportunity' -%}
-{%- assign arrow = '<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg>' -%}
+{%- assign arrow = '<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-left"/></svg>' -%}
 
 {%- assign groupId = 'Global' | PageParameter:'GroupId' | AsInteger | Default:0 -%}
 {%- assign trip = null -%}
@@ -73,7 +73,7 @@
     {%- elsif tripDetails != '' %}
     <div class="fundraiser__trip-about">{{ tripDetails }}</div>
     {%- endif %}
-    <a class="text-cta" href="{{ tripBaseUrl }}/{{ trip.Id }}">View the trip {{ arrow }}</a>
+    <a class="text-cta text-cta--back" href="{{ tripBaseUrl }}/{{ trip.Id }}">{{ arrow }} Back to the trip</a>
   </div>
 </aside>
 {%- endif %}

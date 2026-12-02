@@ -1,0 +1,139 @@
+{%- comment -%}
+    MINISTRY CONTACT — the markup of the Lava shortcode vrlministrycontact: a
+    ministry's email and the staff who serve in it, as the staff page's cards
+    (Styles/_staff.scss). A card opens the person in the staff pop-up
+    (OurStaffDetail.lava, theme.js "Frame pop-up"), as on the staff page.
+
+    Shortcode (CMS Configuration → Lava Shortcodes → Add):
+      Name / Tag Name:        Ministry Contact / vrlministrycontact
+      Tag Type:               Inline
+      Shortcode Markup:       {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/MinistryContact.lava' %}
+      Parameters:             audience = (blank), email = (blank),
+                              title = Get in touch, id = contact
+      Enabled Lava Commands:  Sql
+
+    On a page (inside the page's .content-page article, e.g. at the end of
+    Students.lava):
+        {[ vrlministrycontact audience:'students' email:'students@vrl.church' ]}
+
+    Parameters
+      audience   the ministry: an Audience Type value (defined type 16) by
+                 name, Id or Guid. Staff whose StaffAudience (multi-select,
+                 Audience Type) includes it are shown.
+      email      the ministry's address (optional)
+      title      the section's heading
+      id         the section's anchor (for a subnav link)
+    Nothing at all when there's no email and nobody matches.
+
+    THE STAFF: content channel staffChannelId (385), in the channel's order,
+    then by name, as OurStaff.lava. Each card: StaffPhotoA / StaffPhotoB (the
+    hover swap), the name badge, StaffRole, a colour from the item Id (the
+    same formula as the staff page, so a person keeps their colour).
+
+    The multi-select stores the chosen values' Guids, comma-separated: the
+    query matches the audience's Guid inside that list.
+{%- endcomment -%}
+{%- assign staffChannelId = 385 -%}
+{%- assign audienceTypeId = 16 -%}
+{%- assign audienceKey = 'StaffAudience' -%}
+{%- assign staffDetailUrl = '/about/our-staff' -%}
+{%- assign tones = 'lime,sky,coral,sand' | Split:',' -%}
+
+{%- assign aud = audience | Default:'' | Trim | Downcase -%}
+{%- assign contactEmail = email | Default:'' | Trim -%}
+{%- assign sectionTitle = title | Default:'Get in touch' | Trim -%}
+{%- assign sectionId = id | Default:'contact' | Trim -%}
+
+{%- assign staffRows = null -%}
+{%- if aud != '' -%}
+{%- sql audience:'{{ aud }}' channelid:'{{ staffChannelId }}' audiencetypeid:'{{ audienceTypeId }}' audiencekey:'{{ audienceKey }}' -%}
+    DECLARE @itemEntityTypeId int = (SELECT [Id] FROM [EntityType] WHERE [Name] = 'Rock.Model.ContentChannelItem');
+
+    WITH [aud] AS (
+        SELECT LOWER(CAST(dv.[Guid] AS varchar(36))) AS [AudGuid]
+        FROM [DefinedValue] dv
+        WHERE dv.[DefinedTypeId] = CAST(@audiencetypeid AS int)
+          AND (LOWER(dv.[Value]) = @audience
+               OR CAST(dv.[Id] AS varchar(10)) = @audience
+               OR LOWER(CAST(dv.[Guid] AS varchar(36))) = @audience)
+    ),
+    [items] AS (
+        SELECT i.[Id], i.[Title], i.[Order], i.[ContentChannelId], i.[ContentChannelTypeId]
+        FROM [ContentChannelItem] i
+        WHERE i.[ContentChannelId] = CAST(@channelid AS int)
+    ),
+    -- an item attribute's value: attributes on the channel, or on its channel type
+    [vals] AS (
+        SELECT it.[Id] AS [ItemId], a.[Key], av.[Value]
+        FROM [items] it
+        INNER JOIN [AttributeValue] av ON av.[EntityId] = it.[Id]
+        INNER JOIN [Attribute] a ON a.[Id] = av.[AttributeId]
+        WHERE a.[EntityTypeId] = @itemEntityTypeId
+          AND a.[Key] IN (@audiencekey, 'StaffRole', 'StaffPhotoA', 'StaffPhotoB')
+          AND (
+               (a.[EntityTypeQualifierColumn] = 'ContentChannelId' AND a.[EntityTypeQualifierValue] = CAST(it.[ContentChannelId] AS varchar(10)))
+            OR (a.[EntityTypeQualifierColumn] = 'ContentChannelTypeId' AND a.[EntityTypeQualifierValue] = CAST(it.[ContentChannelTypeId] AS varchar(10)))
+          )
+    )
+    SELECT
+        it.[Id],
+        it.[Title],
+        (SELECT TOP 1 s.[Slug] FROM [ContentChannelItemSlug] s WHERE s.[ContentChannelItemId] = it.[Id] ORDER BY s.[Id]) AS [Slug],
+        (SELECT TOP 1 v.[Value] FROM [vals] v WHERE v.[ItemId] = it.[Id] AND v.[Key] = 'StaffRole') AS [Role],
+        (SELECT TOP 1 v.[Value] FROM [vals] v WHERE v.[ItemId] = it.[Id] AND v.[Key] = 'StaffPhotoA') AS [PhotoA],
+        (SELECT TOP 1 v.[Value] FROM [vals] v WHERE v.[ItemId] = it.[Id] AND v.[Key] = 'StaffPhotoB') AS [PhotoB]
+    FROM [items] it
+    WHERE EXISTS (
+        SELECT 1
+        FROM [vals] v
+        CROSS JOIN [aud]
+        WHERE v.[ItemId] = it.[Id]
+          AND v.[Key] = @audiencekey
+          AND ',' + REPLACE(LOWER(v.[Value]), ' ', '') + ',' LIKE '%,' + [aud].[AudGuid] + ',%'
+    )
+    ORDER BY it.[Order], it.[Title];
+{%- endsql -%}
+{%- assign staffRows = results -%}
+{%- endif -%}
+{%- assign staffCount = staffRows | Size -%}
+
+{%- if staffCount > 0 or contactEmail != '' %}
+<section class="ministry-contact" aria-labelledby="{{ sectionId }}-title">
+  <div class="sermons-divider" id="{{ sectionId }}"><h2 id="{{ sectionId }}-title">{{ sectionTitle }}</h2></div>
+
+  {%- if contactEmail != '' %}
+  <p class="content-standfirst">Questions? Email us at <a href="mailto:{{ contactEmail }}"><strong>{{ contactEmail }}</strong></a>{% if staffCount > 0 %}, or reach out to anyone on our team{% endif %}.</p>
+  {%- endif %}
+
+  {%- if staffCount > 0 %}
+  <div class="staff-team">
+    <ul class="staff-grid">
+      {%- assign lastToneIndex = -1 -%}
+      {%- for row in staffRows -%}
+        {%- assign toneIndex = row.Id | Times:row.Id | Modulo:13 | Modulo:4 -%}
+        {%- if toneIndex == lastToneIndex %}{% assign toneIndex = toneIndex | Plus:1 | Modulo:4 %}{% endif -%}
+        {%- assign lastToneIndex = toneIndex -%}
+        {%- assign tone = tones[toneIndex] -%}
+        {%- assign staffKey = row.Slug | Default:row.Id -%}
+        {%- assign photoA = row.PhotoA | Default:'' | Trim -%}
+        {%- assign photoB = row.PhotoB | Default:'' | Trim | Default:photoA -%}
+        {%- assign firstName = row.Title | Split:' ' | First -%}
+        {%- assign lastName = row.Title | ReplaceFirst:firstName,'' | Trim %}
+      <li class="staff-card" data-card data-tone="{{ tone }}">
+        <div class="staff-card__frame">
+          <div class="staff-photo">
+            {%- if photoA != '' %}
+            <img class="staff-photo__img" src="/GetImage.ashx?guid={{ photoA }}" width="934" height="1280" alt="{{ row.Title | Escape }}" loading="lazy" decoding="async">
+            <img class="staff-photo__img staff-photo__img--alt" src="/GetImage.ashx?guid={{ photoB }}" width="934" height="1280" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            {%- endif %}
+          </div>
+          <h3 class="staff-card__name"><a href="{{ staffDetailUrl }}/{{ staffKey }}?Tone={{ tone }}" data-card-link data-staff-modal="{{ staffKey }}"><span>{{ firstName }}</span> <span>{{ lastName }}</span></a></h3>
+        </div>
+        <p class="staff-card__role">{{ row.Role }}</p>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endif %}
+</section>
+{%- endif %}

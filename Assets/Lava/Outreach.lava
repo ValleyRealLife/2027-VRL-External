@@ -25,9 +25,9 @@
                       support those VRL has sent out (PLACEHOLDER, HIDDEN:
                       showPrayForSent), then photos (PLACEHOLDER) and a Care
                       cross-link beside an aside of the partners by focus
-      Global outreach the same shape as Local: photos (PLACEHOLDER) and two
-                      tiles to the subpages beside an aside of where we
-                      serve (links to each partner on Global Partners)
+      Global outreach the same shape as Local: photos (PLACEHOLDER) with a
+                      Global Opportunities cross-link under them, beside a
+                      Global Partners tile (content-columns--side-tile)
     The detail lives on two subpages (child pages of this one):
       Global Partners       OutreachGlobalPartners.lava (Uganda, Philippines,
                             other locations, the partner pop-ups)
@@ -47,7 +47,6 @@
 {%- assign showPrayForSent = false -%}
 {%- assign partnersUrl = '/ministries/outreach/global-partners' -%}
 {%- assign opportunitiesUrl = '/ministries/outreach/global-opportunities' -%}
-{%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
 {%- assign extIcon = '<svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>' -%}
 
 <article class="content-page outreach" itemscope itemtype="https://schema.org/Article">
@@ -146,46 +145,34 @@
 
   <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>, coming alongside local leaders to make disciples who make disciples.</p>
 
-  <!-- Global: photos and the two subpages, with where we serve as an aside (as Local) -->
-  <div class="content-columns">
-    <div class="content-columns__main">
-      {%- comment -%} PLACEHOLDER: global outreach photos. Swap each <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
-      <div class="content-mosaic">
-        <figure class="content-photo content-photo--placeholder"><span>Photo: with our partners overseas</span></figure>
-        <figure class="content-photo content-photo--placeholder"><span>Photo: Fort Portal, Uganda</span></figure>
-        <figure class="content-photo content-photo--placeholder"><span>Photo: Baguio, Philippines</span></figure>
-      </div>
-
-      <ul class="content-tiles" aria-label="Global outreach">
-        <li class="content-tile">
-          <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-users"/></svg></span>
-          <h3>Global partners</h3>
-          <p class="content-kicker">Who we serve with</p>
-          <p>The leaders and churches we partner with in Uganda, the Philippines and beyond.</p>
-          <div class="content-tile__actions">
-            <a class="btn btn--outline" href="{{ partnersUrl }}">Meet our partners</a>
-          </div>
-        </li>
-        <li class="content-tile">
-          <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-map-pin"/></svg></span>
-          <h3>Global opportunities</h3>
-          <p class="content-kicker">Go or send</p>
-          <p>Join an upcoming short-term trip, or support a team that's going.</p>
-          <div class="content-tile__actions">
-            <a class="btn btn--primary" href="{{ opportunitiesUrl }}">Find a trip</a>
-          </div>
-        </li>
-      </ul>
+  <!-- Global: photos with Global Opportunities under them, Global Partners beside
+       (as Local). Phones: photos, Partners, then Opportunities full width -->
+  <div class="content-columns content-columns--side-tile">
+    {%- comment -%} PLACEHOLDER: global outreach photos. Swap each <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
+    <div class="content-mosaic">
+      <figure class="content-photo content-photo--placeholder"><span>Photo: with our partners overseas</span></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Fort Portal, Uganda</span></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Baguio, Philippines</span></figure>
     </div>
 
-    <aside class="content-aside" aria-labelledby="out-where">
-      <h2 id="out-where">Where we serve</h2>
-      <div class="row-links">
-        <a class="row-link" href="{{ partnersUrl }}#uganda"><span class="row-link__label">Uganda: Fort Portal</span><span class="row-link__chev">{{ chevron }}</span></a>
-        <a class="row-link" href="{{ partnersUrl }}#philippines"><span class="row-link__label">Philippines: Baguio</span><span class="row-link__chev">{{ chevron }}</span></a>
-        <a class="row-link" href="{{ partnersUrl }}#other-locations"><span class="row-link__label">Other locations</span><span class="row-link__chev">{{ chevron }}</span></a>
+    <section class="content-tile" aria-labelledby="out-global-partners">
+      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-users"/></svg></span>
+      <h3 id="out-global-partners">Global partners</h3>
+      <p class="content-kicker">Who we serve with</p>
+      <p>The leaders and churches we partner with in Uganda, the Philippines and beyond.</p>
+      <div class="content-tile__actions">
+        <a class="btn btn--outline" href="{{ partnersUrl }}">Meet our partners</a>
       </div>
-    </aside>
+    </section>
+
+    <section class="content-tile content-crosslink" aria-labelledby="out-global-opps">
+      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-map-pin"/></svg></span>
+      <div>
+        <h3 id="out-global-opps">Global opportunities</h3>
+        <p>Join an upcoming short-term trip, or support a team that's going.</p>
+      </div>
+      <a class="btn btn--primary" href="{{ opportunitiesUrl }}">Support a trip</a>
+    </section>
   </div>
 
   </div>

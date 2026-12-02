@@ -8199,6 +8199,23 @@ html.stage-static .deck .nextstep-card {
   color: var(--brand);
 }
 
+.content-banner--action .content-banner__text {
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.content-banner--action .content-banner__text :is(h2, h3) {
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--on-ink);
+}
+
 @media (min-width: 560px) {
   .content-banner {
     aspect-ratio: 16/9;
@@ -8216,6 +8233,10 @@ html.stage-static .deck .nextstep-card {
     background: linear-gradient(to top right, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.25) 45%, rgba(0, 0, 0, 0) 70%);
   }
   .content-banner__text p {
+    max-width: 24ch;
+    font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  }
+  .content-banner--action .content-banner__text :is(h2, h3) {
     max-width: 24ch;
     font-size: clamp(2.25rem, 3.6vw, 3.25rem);
   }
@@ -9633,6 +9654,17 @@ html.stage-static .deck .nextstep-card {
 }
 
 @media (min-width: 900px) {
+  .content-columns--side-tile > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1/span 2;
+    align-self: stretch;
+  }
+  .content-columns--side-tile > :nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+@media (min-width: 900px) {
   .content-columns--stretch > .content-banner {
     aspect-ratio: 16/9;
   }
@@ -10106,6 +10138,10 @@ html.stage-static .deck .nextstep-card {
   gap: var(--space-sm);
 }
 
+.parent-resources {
+  margin-top: calc(clamp(3rem, 8vw, 6rem) - var(--space-xl));
+}
+
 .row-link__avatar {
   width: 48px;
   height: 48px;
@@ -10240,6 +10276,10 @@ html.stage-static .deck .nextstep-card {
 
 .text-cta:hover svg {
   transform: translateX(3px);
+}
+
+.text-cta--back:hover svg {
+  transform: translateX(-3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10417,6 +10457,14 @@ html.stage-static .deck .nextstep-card {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.video-hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .video-hero__placeholder {
@@ -12090,6 +12138,18 @@ html.is-framed .group-detail__band {
 
 .staff-team + .staff-team {
   margin-top: calc(var(--space-3xl) * 2);
+}
+
+.ministry-contact > * + * {
+  margin-top: var(--flow-gap, var(--space-2xl));
+}
+
+.ministry-contact > .staff-team {
+  margin-top: var(--space-xl);
+}
+
+.ministry-contact .staff-grid {
+  margin-top: 0;
 }
 
 .staff-grid {

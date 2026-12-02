@@ -4,7 +4,7 @@
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/Kids.lava' %}
-    Enabled Lava Commands:    none
+    Enabled Lava Commands:    Sql (the events rail)
 
     Laid out like Renew, Outreach, Care and Life Groups: the hero is
     Assets/Lava/KidsHero.lava in the Feature zone (the homepage Kids colours).
@@ -15,29 +15,107 @@
     Sections:
       Intro           a centred feature: Matthew 19:14 (NIV), the Kids team's
                       welcome, a tagline
-      Subnav          a sticky in-page nav (.content-subnav) to the four
+      Subnav          a sticky in-page nav (.content-subnav) to the five
                       sections below; add a link for any new big section
       Photos          a bento grid (PLACEHOLDER photos)
       First visit     pre-register, the New Family kiosk, check-out (tiles)
-      Kids classes    Early childhood and Elementary (photo beside text)
+      Kids classes    Early childhood, Elementary and Special needs (photo
+                      beside text)
       Playground      the indoor playground beside its hours (an aside)
       Milestones      Child dedication and VRL Kids baptism (photo beside text)
+      Events          upcoming events with the Kids audience (defined value
+                      23), featured ones first (as Students.lava: the events
+                      page's cards in a rail), and a link to the events page
+                      filtered to Kids
       Serve           a crosslink to volunteer with VRL Kids
 
+    SETTINGS below: the Kids audience, how many events the rail shows.
     LINKS: pre-registration is the current site's form until the new site
     has one; kidsContactUrl is where "ask the Kids team" goes until there's a
     Kids team form or address.
     Styles: Styles/_content.scss (content-feature, content-verse,
     content-subnav, content-bento, content-standfirst, content-tiles--thirds,
     content-split, content-columns, content-aside, content-times,
-    content-fineprint, content-crosslink).
+    content-fineprint, content-crosslink, content-event-rail), the events
+    rail and cards (Styles/_home.scss, _events.scss).
 {% endcomment %}
 
 {%- comment -%} ===== LINKS ===== {%- endcomment -%}
 {%- assign preRegisterUrl = 'https://www.vrl.church/familypreregistration' -%}
 {%- assign kidsContactUrl = '/about/contact' -%}
 {%- assign baptismUrl = '/next-steps/baptism' -%}
-{%- assign volunteerUrl = '/next-steps/volunteer' -%}
+{%- assign volunteerUrl = 'https://www.vrl.church/nextgen-ministry-volunteer-application' -%}
+
+{%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
+{%- assign kidsAudienceId = 23 -%}
+{%- assign featuredAudienceId = 150 -%}
+{%- assign calendarId = 1 -%}
+{%- assign maxEvents = 8 -%}
+{%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}
+{%- assign kidsEventsUrl = '/next-steps/events?audience=' | Append:kidsAudienceId -%}
+
+{%- comment -%}
+  Kids events: the next occurrence of each active, approved event on the
+  calendar with the Kids audience, featured (audience 150) first, then
+  soonest. The same query as Students.lava.
+{%- endcomment -%}
+{%- capture visibleOccSql %}{% include '~~/Assets/Lava/Partials/EventVisibleOccurrences.lava' %}{% endcapture -%}
+{% sql return:'kidsEvents' securityenabled:'false' %}
+    WITH {{ visibleOccSql }}
+    SELECT TOP ({{ maxEvents }})
+        o.[Id] AS [OccurrenceId],
+        ei.[Name] AS [EventName],
+        o.[NextStartDateTime],
+        o.[IsNew],
+        ei.[DetailsUrl],
+        ei.[Summary],
+        ei.[Description],
+        bf.[Guid] AS [PhotoGuid],
+        CASE WHEN EXISTS (
+            SELECT 1 FROM [EventItemAudience] f
+            WHERE f.[EventItemId] = ei.[Id] AND f.[DefinedValueId] = {{ featuredAudienceId }}
+        ) THEN 1 ELSE 0 END AS [IsFeatured]
+    FROM [nextOcc] o
+    INNER JOIN [EventItem] ei ON ei.[Id] = o.[EventItemId]
+    LEFT JOIN [BinaryFile] bf ON bf.[Id] = ei.[PhotoId]
+    WHERE o.[rn] = 1
+      AND ei.[IsActive] = 1
+      AND ei.[IsApproved] = 1
+      AND EXISTS (
+          SELECT 1 FROM [EventItemAudience] a
+          WHERE a.[EventItemId] = ei.[Id] AND a.[DefinedValueId] = {{ kidsAudienceId }}
+      )
+      AND EXISTS (
+          SELECT 1 FROM [EventCalendarItem] eci
+          WHERE eci.[EventItemId] = ei.[Id] AND eci.[EventCalendarId] = {{ calendarId }}
+      )
+    ORDER BY [IsFeatured] DESC, o.[NextStartDateTime] ASC
+{% endsql %}
+
+{%- assign eventCardsHtml = '' -%}
+{%- for event in kidsEvents -%}
+    {%- assign cardItemName = event.EventName -%}
+    {%- assign cardItemStart = event.NextStartDateTime -%}
+    {%- assign cardItemTag = '' -%}
+    {%- assign cardItemIsNew = false -%}
+    {%- if event.IsNew == 1 %}{% assign cardItemIsNew = true %}{% endif -%}
+    {%- if event.DetailsUrl and event.DetailsUrl != '' -%}
+        {%- assign cardItemUrl = event.DetailsUrl -%}
+    {%- else -%}
+        {%- capture cardItemUrl %}/events/{{ event.OccurrenceId }}{% endcapture -%}
+    {%- endif -%}
+    {%- assign imageGuid = event.PhotoGuid | Default:fallbackImageGuid -%}
+    {%- capture cardItemImage %}/GetImage.ashx?guid={{ imageGuid }}&w=840&h=360&mode=crop{% endcapture -%}
+    {%- assign cardItemTeaser = event.Summary | StripHtml | Trim -%}
+    {%- if cardItemTeaser == '' %}{% assign cardItemTeaser = event.Description | StripHtml | Trim %}{% endif %}
+    {%- assign cardItemMeta = true -%}
+    {%- assign cardItemFeature = false -%}
+    {%- assign cardItemAudiences = '' -%}
+    {%- assign cardItemShareId = '' -%}
+    {%- capture card %}{% include '~~/Assets/Lava/Partials/EventCard.lava' %}{% endcapture -%}
+    {%- assign eventCardsHtml = eventCardsHtml | Append:card -%}
+{%- endfor -%}
+{%- assign eventCount = kidsEvents | Size -%}
 
 <article class="content-page kids-page" itemscope itemtype="https://schema.org/Article">
   <meta itemprop="headline" content="VRL Kids">
@@ -60,6 +138,7 @@
       <li><a class="content-subnav__link" href="#classes">Classes</a></li>
       <li><a class="content-subnav__link" href="#playground">Playground</a></li>
       <li><a class="content-subnav__link" href="#milestones">Milestones</a></li>
+      <li><a class="content-subnav__link" href="#events">Events</a></li>
     </ol>
   </nav>
 
@@ -131,6 +210,19 @@
     </div>
   </section>
 
+  <section class="content-split" aria-labelledby="kids-special-needs">
+    <div class="content-split__text">
+      <p class="content-kicker">Every child belongs</p>
+      <h2 id="kids-special-needs">Special needs</h2>
+      <p>Every kid is made in God's image, and every kid has a place at VRL Kids. We offer care for children with special needs during our weekend services, so your whole family can worship and grow together.</p>
+      <p>Let us know about your child when you check in, and we'll help them feel safe, known and loved.</p>
+    </div>
+    <div class="content-split__media">
+      {%- comment -%} PLACEHOLDER: a photo for special needs care {%- endcomment %}
+      <figure class="content-photo content-photo--placeholder"><span>Photo: a leader and a kid together in a VRL Kids room</span></figure>
+    </div>
+  </section>
+
   <!-- ===== PLAYGROUND ===== -->
   <div class="sermons-divider" id="playground"><h2>Indoor playground</h2></div>
 
@@ -184,6 +276,32 @@
       {%- comment -%} PLACEHOLDER: a photo of a kid's baptism {%- endcomment %}
       <figure class="content-photo content-photo--placeholder"><span>Photo: a kid's baptism</span></figure>
     </div>
+  </section>
+
+  <!-- ===== EVENTS (Kids audience, featured first) ===== -->
+  <div class="sermons-divider" id="events"><h2>Kids events</h2></div>
+
+  <p class="content-standfirst">Kids camp, egg hunts, trunk or treat and more: <strong>what's coming up</strong> for kids.</p>
+
+  <section class="content-event-rail" aria-label="Upcoming kids events">
+    {%- if eventCount > 0 %}
+    <div class="events__rail-wrap">
+      <button class="events__nav events__nav--prev" type="button" data-rail-prev>
+        <span class="u-visually-hidden">Scroll events left</span>
+        <svg width="22" height="22" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+      </button>
+      <ul class="events__rail" tabindex="0" aria-label="Kids events, scrollable">
+        {{ eventCardsHtml }}
+      </ul>
+      <button class="events__nav events__nav--next" type="button" data-rail-next>
+        <span class="u-visually-hidden">Scroll events right</span>
+        <svg width="22" height="22" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      </button>
+    </div>
+    {%- else %}
+    <p class="content-event-rail__empty">Nothing is on the calendar for kids right now. Check back soon.</p>
+    {%- endif %}
+    <p class="content-event-rail__all"><a class="btn btn--outline" href="{{ kidsEventsUrl }}">See all kids events</a></p>
   </section>
 
   <!-- Serve: volunteer with VRL Kids -->

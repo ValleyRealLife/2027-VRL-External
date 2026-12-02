@@ -12,7 +12,7 @@
     colours). Content from the current site (www.vrl.church/ministries/
     students); the staff photo block is left out for now. MIDWEEK is retired:
     MSM meets Wednesdays and HSM Sundays, and those two nights are the big
-    events, each with its own section. New copy fills the pattern: see
+    events, in the Events section. New copy fills the pattern: see
     Resources/PageContent/Students-notes.md for what's new and needs approval.
 
     Sections:
@@ -20,23 +20,31 @@
                       (What to Expect), a tagline
       Subnav          a sticky in-page nav (.content-subnav) to the sections
                       below; add a link for any new big section
-      Photos          a bento grid (the current page's worship photo, the
-                      rest PLACEHOLDER)
-      Middle school   MSM beside its night's card (from its event: logo, next
-                      date, link; Partials/EventPromo.lava), MSM Life Groups
-      High school     the same for HSM (photo left)
-      Events          upcoming events with the Students audience, featured
+      Photos          4 random Photo Gallery photos with the keyword
+                      students (the vrlimagebento shortcode)
+      Events          one section: a standfirst about student events, MSM
+                      beside its night's card (from its event: logo, next
+                      date, link; Partials/EventPromo.lava), the same for
+                      HSM (photo left), then "Coming up for students":
+                      upcoming events with the Students audience, featured
                       ones first (as the events page's cards, in a rail),
-                      and a link to the events page filtered to Students.
-                      MSM and HSM are left out: they have their own sections
-      Next steps      the Students team's welcome, then student baptism and
-                      serving with VRL Students (tiles)
+                      and a text link to all the church's events.
+                      (the rail leaves MSM and HSM out: they're above it)
+      Next steps      the Students team's welcome, then student baptism over
+                      a photo (2/3, content-banner--action) beside serving
+                      with VRL Students (1/3), as Baptism.lava
+      Parents         the Parent resources Content Component block (after
+                      this block) moved in here by theme.js "Slots"
+      Contact         students@vrl.church and the staff with the Students
+                      audience, as the staff page's cards (the
+                      vrlministrycontact shortcode)
 
     SETTINGS below: the two nights' occurrence ids, the Students audience
     (defined type 16), how many events the rail shows.
     Styles: Styles/_content.scss (content-feature, content-verse,
-    content-subnav, content-bento, content-standfirst, content-split,
-    content-split__subhead, content-promo, content-event-rail, content-tiles), the events rail
+    content-subnav, content-standfirst, content-split,
+    content-split__subhead, content-promo, content-event-rail, content-columns--stretch,
+    content-banner, content-crosslink), the events rail
     and cards (Styles/_home.scss, _events.scss).
 {% endcomment %}
 
@@ -48,9 +56,10 @@
 {%- assign calendarId = 1 -%}
 {%- assign maxEvents = 8 -%}
 {%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}
-{%- assign studentEventsUrl = '/next-steps/events?audience=' | Append:studentsAudienceId -%}
+{%- assign allEventsUrl = '/next-steps/events' -%}
 {%- assign studentsContactUrl = '/about/contact' -%}
-{%- assign volunteerUrl = '/next-steps/volunteer' -%}
+{%- assign volunteerUrl = 'https://www.vrl.church/nextgen-ministry-volunteer-application' -%}
+{%- assign baptismImageGuid = '7952c867-3bfe-418f-baf1-48824d25b26c' -%}
 
 {%- comment -%} The two nights, as cards (empty when an event isn't scheduled) {%- endcomment -%}
 {%- assign promoOccurrenceId = msmOccurrenceId -%}
@@ -146,35 +155,26 @@
   <!-- In-page nav: sticks under the header; underlines the section being read -->
   <nav class="content-subnav" aria-label="On this page" data-toc="scope">
     <ol class="content-subnav__list">
-      <li><a class="content-subnav__link" href="#msm">Middle school</a></li>
-      <li><a class="content-subnav__link" href="#hsm">High school</a></li>
       <li><a class="content-subnav__link" href="#events">Events</a></li>
       <li><a class="content-subnav__link" href="#next-steps">Next steps</a></li>
+      <li><a class="content-subnav__link" href="#parent-resources">Parents</a></li>
+      <li><a class="content-subnav__link" href="#contact">Contact</a></li>
     </ol>
   </nav>
 
-  {%- comment -%} PLACEHOLDER: student photos (the first is the current page's). Swap each figure's <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
-  <div class="content-bento">
-    <figure class="content-photo content-photo--placeholder"><span>Photo: Students worshipping in front of the stage at a student night</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: games night</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: a small group</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: camp</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: friends laughing</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: a leader and a student</span></figure>
-  </div>
+  {%- comment -%} Photos: 4 random Photo Gallery photos with the keyword students (the vrlimagebento shortcode, Partials/ImageBentoPhotos.lava) {%- endcomment %}
+  {[ vrlimagebento count:'4' keyword:'students' ]}
 
-  <!-- ===== MIDDLE SCHOOL ===== -->
-  <div class="sermons-divider" id="msm"><h2>Middle school</h2></div>
+  <!-- ===== EVENTS: the two weekly nights (MSM, HSM), then the Students audience's events (featured first) ===== -->
+  <div class="sermons-divider" id="events"><h2>Student events</h2></div>
 
-  <p class="content-standfirst"><strong>Wednesday nights</strong> are for 6th to 8th graders: fun, a challenge to live like Jesus, and friends who've got your back.</p>
+  <p class="content-standfirst">A night for every grade, <strong>Wednesdays for middle school and Sundays for high school</strong>, plus camps, trips and big nights all year.</p>
 
-  <section class="content-split" aria-labelledby="stu-msm">
+  <section class="content-split" id="msm" aria-labelledby="stu-msm">
     <div class="content-split__text">
       <p class="content-kicker">Grades 6–8 · Wednesdays, 6:30–8:00pm</p>
       <h2 id="stu-msm">Middle School Ministries</h2>
-      <p>Middle school is a crazy, fun age with a ton of things constantly changing. At MSM, our goal is to create an environment where every student feels like they belong, and our heart's desire is to see students grow in their relationship with Jesus and with each other.</p>
-      <h3 class="content-split__subhead">MSM Life Groups</h3>
-      <p>Find a place to develop friendships, belong and grow closer to God. Life Groups meet on Sundays at VRL during the school year, and registration is required.</p>
+      <p>Middle school is a crazy, fun age, with a ton of things changing all the time. MSM is a place to belong and to grow closer to Jesus and each other.</p>
     </div>
     {%- if msmCard != '' %}
     <div class="content-split__media">
@@ -183,18 +183,11 @@
     {%- endif %}
   </section>
 
-  <!-- ===== HIGH SCHOOL ===== -->
-  <div class="sermons-divider" id="hsm"><h2>High school</h2></div>
-
-  <p class="content-standfirst"><strong>Sunday nights</strong> are for 9th to 12th graders: the perfect place to find where you belong.</p>
-
-  <section class="content-split content-split--reverse" aria-labelledby="stu-hsm">
+  <section class="content-split content-split--reverse" id="hsm" aria-labelledby="stu-hsm">
     <div class="content-split__text">
       <p class="content-kicker">Grades 9–12 · Sundays, 6:00–8:00pm</p>
       <h2 id="stu-hsm">High School Ministries</h2>
-      <p>HSM is the perfect place to find where you belong. We're striving to help every high school student in the Valley see and accept Jesus, through Sunday nights, Life Groups and regular events.</p>
-      <h3 class="content-split__subhead">HSM Life Groups</h3>
-      <p>Be known and loved in groups that study Scripture and grow in our relationships with God and our friends. HSM Life Groups run on Sunday evenings during the school year, and registration is required.</p>
+      <p>HSM is the perfect place to find where you belong. We're striving to help every high school student in the Valley see and accept Jesus, through Sunday nights and regular events.</p>
     </div>
     {%- if hsmCard != '' %}
     <div class="content-split__media">
@@ -203,12 +196,8 @@
     {%- endif %}
   </section>
 
-  <!-- ===== EVENTS (Students audience, featured first) ===== -->
-  <div class="sermons-divider" id="events"><h2>Student events</h2></div>
-
-  <p class="content-standfirst">Camps, trips and big nights: <strong>what's coming up</strong> for students.</p>
-
-  <section class="content-event-rail" aria-label="Upcoming student events">
+  <section class="content-event-rail" aria-labelledby="stu-coming-up">
+    <h3 class="content-subhead" id="stu-coming-up">Coming up for students</h3>
     {%- if eventCount > 0 %}
     <div class="events__rail-wrap">
       <button class="events__nav events__nav--prev" type="button" data-rail-prev>
@@ -226,7 +215,7 @@
     {%- else %}
     <p class="content-event-rail__empty">Nothing else is on the calendar for students right now. Check back soon.</p>
     {%- endif %}
-    <p class="content-event-rail__all"><a class="btn btn--outline" href="{{ studentEventsUrl }}">See all student events</a></p>
+    <p class="content-event-rail__all"><a class="text-cta" href="{{ allEventsUrl }}">View all church events <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
   </section>
 
   <!-- ===== NEXT STEPS ===== -->
@@ -234,26 +223,31 @@
 
   <p class="content-standfirst">Our Students team is committed to helping raise up <strong>a generation of Kingdom workers</strong>, and we're here to partner with your family in any way we can.</p>
 
-  <ul class="content-tiles" aria-label="Next steps with VRL Students">
-    <li class="content-tile">
-      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-message"/></svg></span>
-      <h3>Student baptism</h3>
-      <p class="content-kicker">Taking the step</p>
-      <p>Is your student thinking about baptism? Reach out to our team to set up a time to talk through the details and answer any questions you might have.</p>
-      <div class="content-tile__actions">
-        <a class="btn btn--outline" href="{{ studentsContactUrl }}">Ask about student baptism</a>
-      </div>
-    </li>
-    <li class="content-tile">
+  <!-- Student baptism over a photo (2/3) beside serving with VRL Students (1/3), as Baptism.lava -->
+  <div class="content-columns content-columns--stretch">
+    <figure class="content-banner content-banner--action">
+      <img src="/GetImage.ashx?guid={{ baptismImageGuid }}&amp;w=1600" srcset="/GetImage.ashx?guid={{ baptismImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ baptismImageGuid }}&amp;w=1600 1600w" sizes="(min-width: 1300px) 800px, (min-width: 900px) 66vw, 100vw" alt="">
+      <figcaption class="content-banner__text">
+        <h3>Student baptism</h3>
+        <a class="btn btn--primary" href="{{ studentsContactUrl }}">Ask about student baptism</a>
+      </figcaption>
+    </figure>
+
+    <section class="content-tile content-crosslink" aria-labelledby="stu-serve">
       <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-heart"/></svg></span>
-      <h3>Serve with VRL Students</h3>
-      <p class="content-kicker">Volunteer</p>
-      <p>We're building a team of people who are excited to reach the next generation for Jesus, one student at a time. Volunteer and make a difference.</p>
-      <div class="content-tile__actions">
-        <a class="btn btn--outline" href="{{ volunteerUrl }}">Volunteer with VRL Students</a>
+      <div>
+        <h3 id="stu-serve">Serve with VRL Students</h3>
+        <p>We're building a team of people who are excited to reach the next generation for Jesus, one student at a time. Volunteer and make a difference.</p>
       </div>
-    </li>
-  </ul>
+      <a class="btn btn--outline" href="{{ volunteerUrl }}">Volunteer with VRL Students</a>
+    </section>
+  </div>
+
+  <!-- ===== PARENT RESOURCES: the Content Component block after this one (ParentResources.lava) moves in here (theme.js "Slots") ===== -->
+  <div data-slot="parent-resources" hidden></div>
+
+  <!-- ===== CONTACT: the Students email and staff (the vrlministrycontact shortcode, Partials/MinistryContact.lava) ===== -->
+  {[ vrlministrycontact audience:'{{ studentsAudienceId }}' email:'students@vrl.church' ]}
 
   </div>
 </article>

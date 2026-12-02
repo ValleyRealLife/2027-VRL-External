@@ -1,0 +1,57 @@
+{% comment %}
+    PARENT RESOURCES — a Content Component template: a list of downloads
+    (PDFs) that staff add, swap and remove from the page itself (the block's
+    pencil in edit mode). One block per page (Students, later Kids), and each
+    block keeps its own items, so the lists stay separate.
+
+    Content Component Template (Admin Tools → Settings → Defined Types →
+    Content Component Templates → Add):
+      Value:                  Parent Resources   (the attribute category below must match)
+      Display Lava:           {% include '~~/Assets/Lava/ParentResources.lava' %}
+
+    Attribute category (Admin Tools → Settings → Attribute Categories,
+    entity type Content Channel Item → Add): "Parent Resources", the same
+    name as the template.
+
+    Item attribute (CMS Configuration → Content Channel Types → Content
+    Component → Item Attributes), Category "Parent Resources":
+      File           ResourceFile        File, on a binary file type All Users can view
+                                         (otherwise the public can't open the downloads)
+
+    Each item: Title = the link text ("Cell Phone Agreement"), File = the
+    PDF. Its Content isn't used. Swapping a PDF: edit the item, upload the
+    new file, Save; the title and order stay. Items without a file are
+    skipped. Order: the block's item order.
+
+    Block setting: Allow Multiple Content Items on.
+
+    The block sits after the page's own content block, so it brings its own
+    content-page wrapper and a "Parent resources" divider (anchor
+    #parent-resources). A page that wants it inside its content (and its
+    subnav) leaves <div data-slot="parent-resources" hidden></div> there:
+    theme.js "Slots" moves the divider and the list into that spot
+    (Students.lava does, after Next steps).
+
+    Styles: the design system's row links (Styles/_content.scss: row-links,
+    row-links--grid, row-link; .parent-resources for the space above).
+{% endcomment %}
+{%- assign fileIcon = '<svg width="20" height="20" aria-hidden="true"><use href="#i-file-text"/></svg>' -%}
+{%- assign downloadIcon = '<svg width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg>' -%}
+{%- assign resourceCount = 0 -%}
+{%- for item in Items -%}
+  {%- assign fileGuid = item | Attribute:'ResourceFile','RawValue' | Trim -%}
+  {%- if fileGuid != '' %}{% assign resourceCount = resourceCount | Plus:1 %}{% endif -%}
+{%- endfor -%}
+{%- if resourceCount > 0 %}
+<section class="content-page parent-resources" aria-labelledby="parent-resources-title" data-slot-for="parent-resources">
+  <div class="sermons-divider" id="parent-resources"><h2 id="parent-resources-title">Parent resources</h2></div>
+  <nav class="row-links row-links--grid" aria-label="Parent resources">
+  {%- for item in Items -%}
+  {%- assign fileGuid = item | Attribute:'ResourceFile','RawValue' | Trim -%}
+  {%- if fileGuid != '' %}
+  <a class="row-link" href="/GetFile.ashx?guid={{ fileGuid }}"><span class="row-link__icon">{{ fileIcon }}</span><span class="row-link__label">{{ item.Title }}</span><span class="row-link__chev">{{ downloadIcon }}</span></a>
+  {%- endif -%}
+  {%- endfor %}
+  </nav>
+</section>
+{%- endif %}

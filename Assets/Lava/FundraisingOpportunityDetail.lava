@@ -56,6 +56,7 @@
 {%- assign showApply = true -%}
 {%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
 {%- assign arrow = '<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg>' -%}
+{%- assign arrowBack = '<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-left"/></svg>' -%}
 {%- assign todayKey = 'Now' | Date:'yyyyMMdd' | AsInteger -%}
 
 {%- assign groupId = 'Global' | PageParameter:'GroupId' | AsInteger | Default:0 -%}
@@ -223,7 +224,7 @@ GROUP BY gm.Id;
   </div>
   {%- endif %}
 
-  <p class="trip__back"><a class="text-cta" href="{{ tripsUrl }}">All trips {{ arrow }}</a></p>
+  <p class="trip__back"><a class="text-cta text-cta--back" href="{{ tripsUrl }}">{{ arrowBack }} Back to all trips</a></p>
 
   </div>
 </article>
@@ -231,6 +232,6 @@ GROUP BY gm.Id;
 {{ 'Trip not found' | SetPageTitle }}
 <article class="content-page outreach trip">
   <p class="content-standfirst">We couldn't find that trip. It may have ended, or the link may be wrong.</p>
-  <p class="trip__back"><a class="text-cta" href="{{ tripsUrl }}">See upcoming trips {{ arrow }}</a></p>
+  <p class="trip__back"><a class="text-cta text-cta--back" href="{{ tripsUrl }}">{{ arrowBack }} Back to all trips</a></p>
 </article>
 {%- endif %}
