@@ -13,8 +13,8 @@
   The lead line under the wordmark is the page's Description (Page
   Properties). The button is pre-registration (the current site's form until
   the new site has one; also linked from the page and the Location page).
-  No video yet: a labelled green placeholder stands in. When the video is in
-  Rock, delete heroPlaceholder and set heroMediaId to its media element id.
+  No video yet: a photo stands in (heroImageGuid). When the video is in
+  Rock, delete heroImageGuid and set heroMediaId to its media element id.
 
   The page content under it: Assets/Lava/Kids.lava (Main zone).
 {%- endcomment -%}
@@ -22,7 +22,7 @@
 {%- assign heroTitle = 'VRL Kids' -%}
 {%- assign heroKicker = 'Birth through 5th grade' -%}
 {%- capture heroTitleHtml -%}<img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids">{%- endcapture -%}
-{%- assign heroPlaceholder = 'Video: VRL Kids' -%}
+{%- assign heroImageGuid = '6745cd44-e1fa-4600-ac8a-4fb45ecc1d63' -%}
 {%- capture heroActions -%}
   <a class="btn btn--primary" href="https://www.vrl.church/familypreregistration">Pre-register your kids</a>
 {%- endcapture -%}

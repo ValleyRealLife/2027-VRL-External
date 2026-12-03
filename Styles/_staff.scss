@@ -170,7 +170,9 @@ $frost: oklch(from var(--bg) l c h / 0.82);
 // shortcode) inside a content page: its divider, standfirst and cards keep the
 // page's flow spacing (.content-toc-scope > * + *), the divider's pull-up included
 .ministry-contact > * + * { margin-top: var(--flow-gap, var(--space-2xl)); }
-.ministry-contact > .staff-team { margin-top: var(--space-xl); }   // the cut-outs' headroom already spaces the cards
+.ministry-contact > .staff-team { margin-top: var(--space-xl); }
+// No email line: clear the divider's pull-up, so the photos don't crowd the heading
+.ministry-contact > .sermons-divider + .staff-team { margin-top: var(--flow-gap, var(--space-2xl)); }   // the cut-outs' headroom already spaces the cards
 .ministry-contact .staff-grid { margin-top: 0; }
 .staff-grid {
   --cols: 2; --gap-x: var(--space-md);

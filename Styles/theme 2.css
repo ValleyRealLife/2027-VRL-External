@@ -1,10 +1,5 @@
 @charset "UTF-8";
-/* CSS Overrides Top Start */
-@import url('/Styles/styles-v2/icons/fontawesome-icon.css?v=4232385967');
-@import url('/Styles/styles-v2/icons/fontawesome-regular.css?v=1522323547');
-@import url('/Styles/styles-v2/icons/fontawesome-solid.css?v=4137481333');
-@import url('/Styles/styles-v2/icons/tabler-icon.css?v=225734114');
-/* CSS Overrides Top End */
+
 @import "../../../Styles/summernote/summernote.min.css";
 @import "../../../Styles/styles-v2/core.css";
 :root {
@@ -13637,5 +13632,4 @@ body:has(.photo-gallery) {
   font-size: 1.125rem;
 }
 
-/* CSS Overrides Bottom Start */
-/* CSS Overrides Bottom End */
+
