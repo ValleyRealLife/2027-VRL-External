@@ -101,7 +101,7 @@
       </div>
 
       <div class="content-place__actions">
-        <a class="btn btn--primary" href="/care/request-help" data-care-trigger>Request care</a>
+        <a class="btn btn--primary" href="/forms/lookup?WorkflowTypeId=426" data-care-trigger>Request care</a>
       </div>
 
       <div class="content-visit">

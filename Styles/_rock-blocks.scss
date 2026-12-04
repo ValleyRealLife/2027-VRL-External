@@ -21,7 +21,8 @@ $in: ':where(.page .block-instance, .group-detail__form > .block-instance, .volu
 $ok: ':where(#{$not-admin})';
 
 // The panel: My Account's tile card. The heading becomes a tile title.
-#{$in} .panel-block#{$ok} {
+// .panel-default too: hand-built HTML block forms (/forms/lookup) use it.
+#{$in} :is(.panel-block, .panel-default)#{$ok} {
   margin: 0;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
@@ -29,20 +30,20 @@ $ok: ':where(#{$not-admin})';
   box-shadow: var(--shadow-sm);
   color: var(--text);
 }
-#{$in} .panel-block > .panel-heading#{$ok} {
+#{$in} :is(.panel-block, .panel-default) > .panel-heading#{$ok} {
   padding: $tile-pad $tile-pad 0;
   border: 0;
   background: none;
 }
-#{$in} .panel-block > .panel-heading .panel-title#{$ok} {
+#{$in} :is(.panel-block, .panel-default) > .panel-heading .panel-title#{$ok} {
   display: inline-flex; align-items: center; gap: 0.5em;
   margin: 0;
   font-size: 0.8125rem; font-weight: 800; line-height: 1.3;
   letter-spacing: var(--tracking-wider); text-transform: uppercase;
   color: var(--text);
 }
-#{$in} .panel-block > .panel-heading .panel-title i#{$ok} { color: var(--brand-text); }
-#{$in} .panel-block > .panel-body#{$ok} { padding: $tile-pad; }
+#{$in} :is(.panel-block, .panel-default) > .panel-heading .panel-title i#{$ok} { color: var(--brand-text); }
+#{$in} :is(.panel-block, .panel-default) > .panel-body#{$ok} { padding: $tile-pad; }
 
 // Fieldset legends: section titles over a hairline, like the profile form's
 // (small caps, as the tile titles)
@@ -74,6 +75,9 @@ $ok: ':where(#{$not-admin})';
   background: var(--surface); color: var(--text-secondary);
 }
 #{$in} .input-group :is(.form-control, select.form-control)#{$ok} { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+// The add-on after the field (Rock's date picker: the calendar on the right)
+#{$in} .input-group > :is(.form-control, select.form-control):first-child#{$ok} { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+#{$in} .input-group > .input-group-addon:last-child#{$ok} { border: 1px solid var(--border); border-left: 0; border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 #{$in} .date-parts-picker#{$ok} { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
 #{$in} .date-parts-picker .separator#{$ok} { color: var(--text-muted); }
 #{$in} input:is([type="radio"], [type="checkbox"])#{$ok} { accent-color: var(--brand); }
@@ -101,7 +105,7 @@ $ok: ':where(#{$not-admin})';
   margin-top: var(--space-lg); padding-top: var(--space-md);
   border-top: 1px solid var(--border-subtle);
 }
-#{$in} .actions .btn#{$ok} {
+#{$in} :is(.actions .btn, .prayer-request-entry form > .btn)#{$ok} {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0.75rem 1.75rem;
   border-width: 1.5px;
@@ -125,6 +129,20 @@ $ok: ':where(#{$not-admin})';
 // from the workflow type), so the panel heading would only repeat it
 #{$in}.workflow-entry .panel-block > .panel-heading#{$ok} { display: none; }
 
+// Prayer Request Entry (Obsidian; /ministries/care/request-prayer, also in
+// the care pop-up): the page title (or the pop-up's) names the form, so no
+// "Add Prayer Request" panel header; Save Request is a lone submit button
+// (no .actions row), sized as the .actions buttons above; the character
+// count is a quiet number, not a grey badge.
+#{$in}.prayer-request-entry .panel-block > .panel-header#{$ok} { display: none; }
+#{$in}.prayer-request-entry form > .btn#{$ok} { margin-top: var(--space-md); }
+#{$in}.prayer-request-entry .badge#{$ok} {
+  padding: 0; background: none;
+  font-size: 0.75rem; font-style: normal; font-weight: 700;
+  color: var(--text-muted);
+}
+@media (max-width: #{$bp-sm - 1px}) { #{$in}.prayer-request-entry form > .btn#{$ok} { width: 100%; } }
+
 // ---------------------------------------------------------------------------
 // Rock's admin footer (#cms-admin-footer: the edit toolbar people with edit
 // rights see) is hidden on a page shown INSIDE one of the site's pop-ups
@@ -132,3 +150,16 @@ $ok: ':where(#{$not-admin})';
 // the bottom of the pop-up. Open the page on its own to edit it.
 // ---------------------------------------------------------------------------
 html.is-framed #cms-admin-footer { display: none !important; }
+
+// A normal page (InnerDefault …) shown in a pop-up shows only its content:
+// the pop-up has its own title and close button, so the site's alert,
+// utility bar, header, footer, the page head and breadcrumbs go. The page
+// still works on its own at its URL (e.g. /ministries/care/request-prayer,
+// the care pop-up's "Pray for me").
+html.is-framed :is(.site-alert, #utilbar, #siteHeader, .site-footer, .page-head, .breadcrumb-container) { display: none !important; }
+// The frame is the card: white, and a block's panel loses its own card
+// (border, shadow) so it isn't a box inside a box.
+html.is-framed body.site-body { background: var(--bg-elevated); }
+html.is-framed body.site-body main.page { padding-block: var(--space-sm); }
+html.is-framed #{$in} :is(.panel-block, .panel-default)#{$ok} { border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.is-framed #{$in} :is(.panel-block, .panel-default) > :is(.panel-body, .panel-heading)#{$ok} { padding-inline: 0; }

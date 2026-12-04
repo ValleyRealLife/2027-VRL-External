@@ -12,9 +12,11 @@
 // Rock v19 no longer writes these at all (it adds them at serve time, which
 // doesn't happen for this theme): see the ROCK v19 note in Styles/theme.scss.
 //
-// This script compiles to a temp file, then writes theme.css with the TOP
-// region carried over from the existing theme.css (Rock's fingerprinted
-// version, if present) or, when that is empty, seeded from theme.json.
+// This script compiles to a temp file, then writes the icon @imports (from
+// theme.json's availableIconSets) just ABOVE the Top region, not inside it:
+// Rock v19 strips everything between its markers from theme.css on disk
+// (seen 2026-12-03 15:08, after a build: the site lost Font Awesome), and
+// leaves the rest of the file alone. The Top region is written empty.
 //
 // The BOTTOM region (theme.json variable values + admin custom CSS) is
 // deliberately NOT carried over: during development the SCSS tokens are the
@@ -36,6 +38,7 @@ const OUT = 'Styles/theme.css';
 const TMP = 'Styles/.theme.build.css';
 const TOP_START = '/* CSS Overrides Top Start */';
 const TOP_END = '/* CSS Overrides Top End */';
+const ICONS_NOTE = "/* Icon sets (tools/build.mjs): outside Rock's override regions, which Rock v19 strips */";
 
 // The files Rock imports for each icon set (from a Rock-written theme.css).
 // Seeded without Rock's ?v= fingerprint; Rock adds it on its next rewrite.
@@ -64,9 +67,7 @@ function seedFromThemeJson() {
 }
 
 function build() {
-  const previous = existsSync(at(OUT)) ? topRegion(readFileSync(at(OUT), 'utf8')) : null;
-  const keep = previous && previous.includes('@import') ? previous : seedFromThemeJson();
-  const source = previous && previous.includes('@import') ? 'kept from existing theme.css' : 'seeded from theme.json';
+  const imports = seedFromThemeJson();
 
   const sass = process.env.SASS_BIN || 'sass';
   const r = spawnSync(sass, ['--no-source-map', '--style=expanded', SRC, TMP], {
@@ -84,13 +85,9 @@ function build() {
     console.log(`FAIL compiled CSS has no "${TOP_START}" … "${TOP_END}" region; check the markers in ${SRC}`);
     return false;
   }
-  css = css.replace(`${TOP_START}\n${TOP_END}`, `${TOP_START}\n${keep}\n${TOP_END}`);
-  if (!css.includes(keep)) {
-    console.log('FAIL could not write the icon imports into the Top region (markers not adjacent in compiled output)');
-    return false;
-  }
+  css = css.replace(TOP_START, `${ICONS_NOTE}\n${imports}\n${TOP_START}`);
   writeFileSync(at(OUT), css);
-  console.log(`built ${OUT} (icon imports ${source})`);
+  console.log(`built ${OUT} (icon imports from theme.json, above the Top region)`);
   return true;
 }
 

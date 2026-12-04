@@ -12,11 +12,12 @@
 // stripped them from the file on disk (ThemeOverrideBuilder.RemoveOverrides),
 // and it now adds them when serving theme.css (Rock.Web.CssProcessor). That
 // runtime step does NOT run for this theme (served as-is: no ?v= on its
-// @imports, likely the spaces in the folder name), so tools/build.mjs still
-// writes the icon @imports into the Top region itself. Without them Rock's
-// admin controls on the site lose their icons (seen 2026-12-01 after the v19
-// upgrade). If Rock starts processing this file, it strips our region and adds
-// its own: harmless.
+// @imports, likely the spaces in the folder name), so tools/build.mjs writes
+// the icon @imports itself, just ABOVE the Top region: Rock v19 also strips
+// the regions from the file on disk again later (2026-12-03, after a build),
+// and leaves the rest alone. Without them Rock's admin controls and any
+// block's fa icons go blank (seen 2026-12-01 and 2026-12-03). If Rock starts
+// processing this file and adds its own, the duplicates are harmless.
 //
 // MARKER STRINGS ARE A ROCK CONSTANT — DO NOT REWORD THEM.
 // Rock v18's Rock.Cms.ThemeOverrideBuilder holds them as exact literals:

@@ -112,24 +112,30 @@ for (const m of compiled.matchAll(/@import\b[^;]*;/g)) {
 }
 if (!importFailures) pass('every @import in compiled theme.css precedes the first style rule');
 
-// --- 4. icon sets present in the compiled Top region ----------------------------
-// Rock writes one @import per theme.json icon set into the Top region, and its
-// admin UI needs them. A bare sass compile wipes that region; tools/build.mjs
-// carries it over. Fail loudly if it is ever missing again.
+// --- 4. icon sets imported, outside Rock's Top region ---------------------------
+// One @import per theme.json icon set; Rock's admin UI and our blocks need
+// them. tools/build.mjs writes them just above the Top region, because Rock
+// v19 strips that region from theme.css on disk. Fail loudly if they're
+// missing, or back inside the region.
 
 const ICON_SET_MARKER = { fontawesome: 'fontawesome-icon.css', tabler: 'tabler-icon.css' };
 const topStart = compiled.indexOf('/* CSS Overrides Top Start */');
 const topEnd = compiled.indexOf('/* CSS Overrides Top End */');
 const topRegion = topStart !== -1 && topEnd > topStart ? compiled.slice(topStart, topEnd) : '';
+const aboveTop = topStart !== -1 ? compiled.slice(0, topStart) : '';
 let iconFailures = 0;
 for (const set of themeJson.availableIconSets ?? []) {
   const marker = ICON_SET_MARKER[set];
-  if (marker && !topRegion.includes(marker)) {
-    fail(`theme.css: icon set "${set}" (${marker}) missing from the Top override region — build with \`npm run build\`, not a bare sass call`);
+  if (marker && !aboveTop.includes(marker)) {
+    fail(`theme.css: icon set "${set}" (${marker}) not imported above the Top override region — build with \`npm run build\`, not a bare sass call`);
+    iconFailures++;
+  }
+  if (marker && topRegion.includes(marker)) {
+    fail(`theme.css: icon set "${set}" (${marker}) is inside the Top override region, which Rock v19 strips`);
     iconFailures++;
   }
 }
-if (!iconFailures) pass(`icon set import(s) present in theme.css Top region: ${(themeJson.availableIconSets ?? []).join(', ')}`);
+if (!iconFailures) pass(`icon set import(s) above the Top region: ${(themeJson.availableIconSets ?? []).join(', ')}`);
 
 // --- 5. Rock's HTML editor stylesheet ------------------------------------------
 // Rock's admin "Edit HTML" dialog (Summernote) renders inside the public page

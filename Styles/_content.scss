@@ -196,6 +196,9 @@
   letter-spacing: var(--tracking-tight); text-transform: uppercase; text-wrap: balance;
   color: var(--on-ink);
 }
+// A button and a text link side by side (Kids' baptism: ask, the study)
+.content-banner__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); }
+.content-banner .text-cta:is(:link, :visited, :hover, :focus) { color: var(--on-ink); }
 @media (min-width: #{$bp-sm}) {
   .content-banner { aspect-ratio: 16 / 9; }
   .content-banner__text { padding: var(--space-xl); }

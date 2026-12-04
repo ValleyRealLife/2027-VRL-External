@@ -24,8 +24,10 @@
                       tiles), then Early childhood, Elementary and Special
                       needs (photo beside text)
       Playground      the indoor playground beside its hours (an aside)
-      Next steps      Child dedication and VRL Kids baptism (photo beside
-                      text). Dedication: when event item dedicationEventItemId
+      Next steps      Child dedication (photo beside text), then VRL Kids
+                      baptism over a photo (2/3: ask by email, the Big Splash
+                      study) beside serving with VRL Kids (1/3), as
+                      Students.lava. Dedication: when event item dedicationEventItemId
                       has a next occurrence, the button is "Sign up for child
                       dedication" (its event page, where registration is);
                       otherwise "Ask about dedication" emails dedicationEmail
@@ -34,15 +36,13 @@
                       page's cards in a rail), and a link to the events page
                       filtered to Kids. No Kids events: no section and no
                       subnav link
-      Serve           a crosslink to volunteer with VRL Kids
       Contact         kids@vrl.church and the staff with the Kids audience
                       (the vrlministrycontact shortcode)
 
     SETTINGS below: the Kids audience, how many events the rail shows.
     PHOTOS below: the section photos' Guids (Rock files).
     LINKS: pre-registration is the current site's form until the new site
-    has one; kidsContactUrl is where "ask the Kids team" goes until there's a
-    Kids team form or address.
+    has one; dedication and baptism questions go by email.
     Styles: Styles/_content.scss (content-feature, content-verse,
     content-subnav, content-bento, content-standfirst, content-tiles--thirds,
     content-split, content-columns, content-aside, content-times,
@@ -52,10 +52,10 @@
 
 {%- comment -%} ===== LINKS ===== {%- endcomment -%}
 {%- assign preRegisterUrl = 'https://www.vrl.church/familypreregistration' -%}
-{%- assign kidsContactUrl = '/about/contact' -%}
-{%- assign dedicationEmail = 'mbonesteal@vrl.church' -%}
+{%- assign dedicationEmail = 'mbonesteel@vrl.church' -%}
+{%- assign baptismAskUrl = 'mailto:kids@vrl.church?subject=Baptism%20inquiry' -%}
 {%- assign dedicationEventItemId = 145 -%}
-{%- assign volunteerUrl = 'https://www.vrl.church/nextgen-ministry-volunteer-application' -%}
+{%- assign volunteerUrl = '/forms/nextgen-volunteer-application' -%}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
 {%- assign kidsAudienceId = 23 -%}
@@ -70,6 +70,7 @@
 {%- assign elementaryImageGuid = '61554d41-b9bf-490e-8723-034885c144a5' -%}
 {%- assign specialNeedsImageGuid = '39e38e7a-c539-4917-a0ea-363f1b082fe8' -%}
 {%- assign dedicationImageGuid = '044ee9dd-a5a4-4dc5-827d-2a4236ebea7c' -%}
+{%- assign kidsBaptismImageGuid = '' -%}{%- comment -%} PLACEHOLDER: a kid's baptism photo for the banner (blank: the banner is deep green) {%- endcomment -%}
 {%- assign playgroundImageGuid = 'aaeba22a-5e4a-4109-8485-7d679a239188' -%}
 {%- assign bigSplashUrl = '~/Content/Docs/BigSplash.pdf' | ResolveRockUrl -%}
 
@@ -296,18 +297,30 @@
     </div>
   </section>
 
-  <section class="content-split content-split--reverse" aria-labelledby="kids-baptism">
-    <div class="content-split__text">
-      <p class="content-kicker">For kids</p>
-      <h2 id="kids-baptism">VRL Kids baptism</h2>
-      <p>Is your kid interested in getting baptized, or do they have questions? We have a <a href="{{ bigSplashUrl }}">study</a> that parents and kids can go through together to help figure out if your child is ready to take that next step.</p>
-      <p><a class="btn btn--outline" href="{{ kidsContactUrl }}">Ask about kids baptism</a></p>
-    </div>
-    <div class="content-split__media">
-      {%- comment -%} PLACEHOLDER: a photo of a kid's baptism {%- endcomment %}
-      <figure class="content-photo content-photo--placeholder"><span>Photo: a kid's baptism</span></figure>
-    </div>
-  </section>
+  <!-- Kids baptism over a photo (2/3) beside serving with VRL Kids (1/3), as Students.lava -->
+  <div class="content-columns content-columns--stretch">
+    <figure class="content-banner content-banner--action">
+      {%- if kidsBaptismImageGuid != '' %}
+      <img src="/GetImage.ashx?guid={{ kidsBaptismImageGuid }}&amp;w=1600" srcset="/GetImage.ashx?guid={{ kidsBaptismImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ kidsBaptismImageGuid }}&amp;w=1600 1600w" sizes="(min-width: 1300px) 800px, (min-width: 900px) 66vw, 100vw" alt="">
+      {%- endif %}
+      <figcaption class="content-banner__text">
+        <h3 id="kids-baptism">VRL Kids baptism</h3>
+        <div class="content-banner__actions">
+          <a class="btn btn--primary" href="{{ baptismAskUrl }}">Ask about kids baptism</a>
+          <a class="text-cta" href="{{ bigSplashUrl }}">Get the Big Splash study <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </figcaption>
+    </figure>
+
+    <section class="content-tile content-crosslink" aria-labelledby="kids-serve">
+      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-heart"/></svg></span>
+      <div>
+        <h3 id="kids-serve">Serve with VRL Kids</h3>
+        <p>We're building a team of people who are excited to reach the next generation for Jesus, one kid at a time. Volunteer and make a difference.</p>
+      </div>
+      <a class="btn btn--outline" href="{{ volunteerUrl }}">Volunteer with VRL Kids</a>
+    </section>
+  </div>
 
   <!-- ===== EVENTS (Kids audience, featured first; none: no section) ===== -->
   {%- if eventCount > 0 %}
@@ -332,16 +345,6 @@
     <p class="content-event-rail__all"><a class="btn btn--outline" href="{{ kidsEventsUrl }}">See all kids events</a></p>
   </section>
   {%- endif %}
-
-  <!-- Serve: volunteer with VRL Kids -->
-  <section class="content-tile content-crosslink" aria-labelledby="kids-serve">
-    <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-heart"/></svg></span>
-    <div>
-      <h2 id="kids-serve">Serve with VRL Kids</h2>
-      <p>We're building a team of people who are excited to reach the next generation for Jesus, one kid at a time. Volunteer and make a difference.</p>
-    </div>
-    <a class="btn btn--primary" href="{{ volunteerUrl }}">Volunteer with VRL Kids</a>
-  </section>
 
   <!-- ===== CONTACT: the staff with the Kids audience (the vrlministrycontact shortcode, Partials/MinistryContact.lava) ===== -->
   {[ vrlministrycontact audience:'{{ kidsAudienceId }}' email:'kids@vrl.church' ]}

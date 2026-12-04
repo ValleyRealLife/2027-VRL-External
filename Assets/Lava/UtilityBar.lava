@@ -79,12 +79,12 @@
         <h2 id="care-title">How can we help?</h2>
         <p>Someone from our care team reads every request. Tell us which you need and we'll take it from there.</p>
         <div class="care-modal__options">
-            <a class="care-option" href="/care/request-help" data-care-frame="/care/request-help" data-care-title="Request help">
+            <a class="care-option" href="/forms/lookup?WorkflowTypeId=426" data-care-frame="/forms/lookup?WorkflowTypeId=426" data-care-title="Request help">
                 <span class="care-option__icon" aria-hidden="true"><svg width="30" height="30"><use href="#i-lifebuoy"/></svg></span>
                 <strong>Request help</strong>
                 <span>Meals, finances, a hospital visit, or a hard season you're walking through.</span>
             </a>
-            <a class="care-option" href="/care/prayer" data-care-frame="/care/prayer" data-care-title="Pray for me">
+            <a class="care-option" href="/ministries/care/request-prayer" data-care-frame="/ministries/care/request-prayer" data-care-title="Pray for me">
                 <span class="care-option__icon" aria-hidden="true"><svg width="30" height="30"><use href="#i-heart"/></svg></span>
                 <strong>Pray for me</strong>
                 <span>Send a request to our prayer team. Share as much or as little as you want.</span>

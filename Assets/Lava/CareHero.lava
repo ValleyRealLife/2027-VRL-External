@@ -19,6 +19,6 @@
 {%- endcomment -%}
 {%- assign heroPlaceholder = 'Video: Care' -%}
 {%- capture heroActions -%}
-  <a class="btn btn--primary" href="/care/request-help" data-care-trigger>Request care</a>
+  <a class="btn btn--primary" href="/forms/lookup?WorkflowTypeId=426" data-care-trigger>Request care</a>
 {%- endcapture -%}
 {% include '~~/Assets/Lava/Partials/VideoHero.lava' %}
