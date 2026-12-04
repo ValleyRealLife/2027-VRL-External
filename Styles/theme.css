@@ -9578,6 +9578,10 @@ html.stage-static .deck .nextstep-card {
   color: var(--text-muted);
 }
 
+.content-times dd > span {
+  white-space: nowrap;
+}
+
 .content-times dd {
   margin: 0.15rem 0 0;
   font-size: 1.25rem;
@@ -9593,6 +9597,91 @@ html.stage-static .deck .nextstep-card {
 
 .content-aside .content-times + .content-fineprint {
   margin-top: var(--space-md);
+}
+
+.content-times dd.content-times__status {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+
+.content-times__status::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.content-times__status[data-status=open] {
+  color: var(--brand-text);
+}
+
+.content-times__status[data-status=open]::before {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-glow-soft);
+}
+
+.content-times__head {
+  margin: var(--space-lg) 0 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.content-times--list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: var(--space-2xs) var(--space-lg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-xs);
+}
+
+.content-times__head + .content-times--list {
+  margin-top: var(--space-xs);
+}
+
+.content-times--list > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-md);
+  padding: var(--space-xs) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.content-times--list > div + div {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.content-times--list dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
+.content-times--list dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--text);
 }
 
 .content-mosaic {

@@ -51,7 +51,7 @@
 //   .content-faq        questions that open in place (<details>)
 //   .content-split      a photo beside the text (--reverse: photo left)
 //   .content-verse      a scripture pull quote on the light page
-//   .content-times      meeting times as small cards
+//   .content-times      meeting times as small cards (--list: rows in one card; __status, __head)
 //   .content-mosaic     three photos, one large and two small
 //   .content-gallery    image cards that link somewhere (--swipe on phones)
 //   .content-social     social links as pills
@@ -889,10 +889,45 @@
   box-shadow: var(--shadow-xs);
 }
 .content-times dt { font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-widest); text-transform: uppercase; color: var(--text-muted); }
+// A time range (a <span> each) never breaks inside; a day's two ranges wrap at the &
+.content-times dd > span { white-space: nowrap; }
 .content-times dd { margin: 0.15rem 0 0; font-size: 1.25rem; font-weight: 800; letter-spacing: var(--tracking-tight); color: var(--text); }
 // In an aside (a third of the width): one per row
 .content-aside .content-times { grid-template-columns: minmax(0, 1fr); margin-top: var(--space-md); }
 .content-aside .content-times + .content-fineprint { margin-top: var(--space-md); }
+// A status under a time (the Kids playground's "Open now until 1:00pm"): a dot,
+// green while open; grey for opens at…, closed for the day, closed today
+.content-times dd.content-times__status {
+  display: flex; align-items: center; gap: 0.45em;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0;
+  color: var(--text-secondary);
+}
+.content-times__status::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--text-muted); }
+.content-times__status[data-status="open"] { color: var(--brand-text); }
+.content-times__status[data-status="open"]::before { background: var(--brand); box-shadow: 0 0 0 3px var(--brand-glow-soft); }
+// --list: several times in one quieter card, a row each (the playground's
+// Normal hours, under today's), with a small heading (.content-times__head)
+.content-times__head {
+  margin: var(--space-lg) 0 0;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-widest); text-transform: uppercase;
+  color: var(--text-muted);
+}
+.content-times--list {
+  grid-template-columns: minmax(0, 1fr); gap: 0;
+  padding: var(--space-2xs) var(--space-lg);
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+  background: var(--bg-elevated); box-shadow: var(--shadow-xs);
+}
+.content-times__head + .content-times--list { margin-top: var(--space-xs); }
+.content-times--list > div {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-md);
+  padding: var(--space-xs) 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.content-times--list > div + div { border-top: 1px solid var(--border-subtle); }
+.content-times--list dt { font-size: 0.875rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+.content-times--list dd { margin: 0; font-size: 0.875rem; font-weight: 700; letter-spacing: 0; color: var(--text); }
 
 // ---------------------------------------------------------------------------
 // Mosaic: three photos, one large beside two stacked (phones: the large one

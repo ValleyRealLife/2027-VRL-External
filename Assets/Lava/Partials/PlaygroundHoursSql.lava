@@ -1,0 +1,115 @@
+{% comment %}
+    PLAYGROUND HOURS SQL — the indoor playground's hours, read from Rock
+    schedules. It OUTPUTS CTE text (as EventVisibleOccurrences.lava); capture
+    it, then start a {% sql %} with  WITH {{ playgroundHoursSql }}  and select
+    from [f] (Rock's include doesn't hand variables set in here back):
+      {%- capture playgroundHoursSql %}{% include '~~/Assets/Lava/Partials/PlaygroundHoursSql.lava' %}{% endcapture -%}
+    Used by Kids.lava ("Playground hours": today's, then the normal week),
+    and PageNav.lava and Footer.lava ("Today's hours"; their blocks have the
+    Sql command).
+
+    THE SCHEDULES: the active schedules in the schedule category
+    playgroundScheduleCategoryId (863). One schedule per set of hours: a
+    start time, an end time and the weekdays it repeats on. Rock stores that
+    as iCal (DTSTART, DTEND, RRULE BYDAY), which this reads. A schedule
+    counts from its start date until its end date (both optional), so next
+    season's hours can be set up ahead of time. A one-off schedule counts
+    for its own weekday; Daily counts for every day.
+
+    EXCEPTIONS: a schedule's exclusion dates (iCal EXDATE). They don't change
+    the normal week; a schedule excluded today drops out of today's hours
+    (ExcludedToday = 1), so excluding every schedule that would run today
+    closes the playground for the day.
+
+    [f]: one row per weekday a schedule runs on (Sunday first)
+      DayNum         0 (Sunday) … 6 (Saturday)
+      DayName        Sunday …
+      StartHm        the start, HHmm (for ordering)
+      StartMin       minutes after midnight the session starts
+      EndMin         … and ends (NULL without an end; midnight is 1440)
+      StartText      9:00am
+      EndText        1:00pm
+      Span           9:00am&ndash;1:00pm, or 5:30&ndash;8:00pm when both
+                     ends share am/pm (HTML)
+      ExcludedToday  1 when today is one of its exclusion dates
+
+    "Today" is Rock's clock (the organization's time zone), written in as a
+    literal: the SQL server's GETDATE() runs on UTC.
+{% endcomment %}
+{%- assign playgroundScheduleCategoryId = playgroundScheduleCategoryId | Default:863 -%}
+{%- assign rockToday = 'Now' | Date:'yyyy-MM-dd' -%}
+{%- assign rockTodayIcal = 'Now' | Date:'yyyyMMdd' -%}
+    [s] AS (
+        -- the iCal unfolded (long lines continue on the next with a leading space)
+        SELECT sc.[Id], u.[Ical],
+               CHARINDEX(':', u.[Ical], CHARINDEX('DTSTART', u.[Ical])) AS [StartAt],
+               CASE WHEN CHARINDEX('DTEND', u.[Ical]) > 0
+                    THEN CHARINDEX(':', u.[Ical], CHARINDEX('DTEND', u.[Ical])) END AS [EndAt],
+               CASE WHEN CHARINDEX('BYDAY=', u.[Ical]) > 0
+                    THEN SUBSTRING(u.[Ical], CHARINDEX('BYDAY=', u.[Ical]) + 6, 40) END AS [ByDayTail]
+        FROM [Schedule] sc
+        CROSS APPLY (SELECT REPLACE(REPLACE(sc.[iCalendarContent], CHAR(13) + CHAR(10) + ' ', ''), CHAR(10) + ' ', '') AS [Ical]) u
+        WHERE sc.[CategoryId] = {{ playgroundScheduleCategoryId }}
+          AND sc.[IsActive] = 1
+          AND sc.[iCalendarContent] LIKE '%DTSTART%'
+          AND (sc.[EffectiveStartDate] IS NULL OR sc.[EffectiveStartDate] <= '{{ rockToday }}')
+          AND (sc.[EffectiveEndDate] IS NULL OR sc.[EffectiveEndDate] >= '{{ rockToday }}')
+    ),
+    -- schedules with today among their exclusion dates: an EXDATE line holding today's date
+    [ex] AS (
+        SELECT DISTINCT s.[Id]
+        FROM [s]
+        CROSS APPLY (SELECT CAST('<l>' + REPLACE(REPLACE(REPLACE(s.[Ical], '&', '&amp;'), '<', '&lt;'), CHAR(10), '</l><l>') + '</l>' AS xml) AS [X]) t
+        CROSS APPLY t.[X].nodes('/l') n ([l])
+        WHERE n.[l].value('.', 'nvarchar(max)') LIKE 'EXDATE%{{ rockTodayIcal }}%'
+    ),
+    -- DTSTART:20261203T090000 → the date, and the time as HHmm
+    [p] AS (
+        SELECT s.[Id], s.[Ical],
+               TRY_CONVERT(date, SUBSTRING(s.[Ical], s.[StartAt] + 1, 8), 112) AS [StartDate],
+               SUBSTRING(s.[Ical], s.[StartAt] + 10, 4) AS [StartHm],
+               CASE WHEN s.[EndAt] IS NOT NULL THEN SUBSTRING(s.[Ical], s.[EndAt] + 10, 4) END AS [EndHm],
+               -- the BYDAY list (SU,MO,TU,TH), up to the next ; or line break
+               CASE WHEN s.[ByDayTail] IS NOT NULL
+                    THEN LEFT(s.[ByDayTail], PATINDEX('%[;' + CHAR(13) + CHAR(10) + ']%', s.[ByDayTail] + ';') - 1) END AS [ByDay]
+        FROM [s]
+    ),
+    [d] AS (
+        SELECT * FROM (VALUES (0, 'SU', 'Sunday'), (1, 'MO', 'Monday'), (2, 'TU', 'Tuesday'), (3, 'WE', 'Wednesday'),
+                              (4, 'TH', 'Thursday'), (5, 'FR', 'Friday'), (6, 'SA', 'Saturday')) v ([DayNum], [Code], [DayName])
+    ),
+    [sess] AS (
+        SELECT d.[DayNum], d.[DayName], p.[StartHm], p.[EndHm],
+               CAST(LEFT(p.[StartHm], 2) AS int) AS [StartH],
+               CAST(LEFT(p.[EndHm], 2) AS int) AS [EndH],
+               CASE WHEN EXISTS (SELECT 1 FROM [ex] WHERE ex.[Id] = p.[Id]) THEN 1 ELSE 0 END AS [ExcludedToday]
+        FROM [p]
+        CROSS JOIN [d]
+        WHERE p.[StartHm] LIKE '[0-2][0-9][0-5][0-9]'
+          AND (p.[EndHm] IS NULL OR p.[EndHm] LIKE '[0-2][0-9][0-5][0-9]')
+          AND (
+               (p.[ByDay] IS NOT NULL AND ',' + p.[ByDay] + ',' LIKE '%,' + d.[Code] + ',%')
+            OR (p.[ByDay] IS NULL AND p.[Ical] LIKE '%FREQ=DAILY%')
+            OR (p.[ByDay] IS NULL AND p.[Ical] NOT LIKE '%FREQ=DAILY%' AND DATENAME(weekday, p.[StartDate]) = d.[DayName])
+          )
+    ),
+    [t] AS (
+        SELECT x.*,
+               CAST((x.[StartH] + 11) % 12 + 1 AS varchar(2)) + ':' + RIGHT(x.[StartHm], 2) AS [StartClock],
+               CASE WHEN x.[StartH] < 12 THEN 'am' ELSE 'pm' END AS [StartMer],
+               CAST((x.[EndH] + 11) % 12 + 1 AS varchar(2)) + ':' + RIGHT(x.[EndHm], 2) AS [EndClock],
+               CASE WHEN x.[EndH] < 12 THEN 'am' ELSE 'pm' END AS [EndMer]
+        FROM [sess] x
+    ),
+    [f] AS (
+        SELECT t.[DayNum], t.[DayName], t.[StartHm], t.[ExcludedToday],
+               t.[StartH] * 60 + CAST(RIGHT(t.[StartHm], 2) AS int) AS [StartMin],
+               CASE WHEN t.[EndHm] = '0000' THEN 1440
+                    WHEN t.[EndHm] IS NOT NULL THEN t.[EndH] * 60 + CAST(RIGHT(t.[EndHm], 2) AS int) END AS [EndMin],
+               t.[StartClock] + t.[StartMer] AS [StartText],
+               t.[EndClock] + t.[EndMer] AS [EndText],
+               t.[StartClock]
+               + CASE WHEN t.[EndHm] IS NULL OR t.[StartMer] <> t.[EndMer] THEN t.[StartMer] ELSE '' END
+               + CASE WHEN t.[EndHm] IS NULL THEN '' ELSE '&ndash;' + t.[EndClock] + t.[EndMer] END AS [Span]
+        FROM [t]
+    )
