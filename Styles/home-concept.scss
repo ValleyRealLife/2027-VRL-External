@@ -23,6 +23,11 @@ $grain-soft: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg
 $kids-field:
   radial-gradient(70% 65% at 82% 28%, var(--v-green-300) 0%, transparent 62%),
   linear-gradient(104deg, var(--v-green-800) 0%, var(--v-green-700) 26%, var(--v-green-600) 52%, var(--v-green-500) 78%, var(--v-green-400) 100%);
+// The Kids field turned upright (concept 1's stacked card): light at the top
+// behind the photos, darkest at the bottom behind the text and button
+$kids-field-down:
+  radial-gradient(75% 40% at 50% 14%, var(--v-green-300) 0%, transparent 70%),
+  linear-gradient(180deg, var(--v-green-400) 0%, var(--v-green-500) 22%, var(--v-green-600) 40%, var(--v-green-700) 58%, var(--v-green-800) 80%);
 $students-field:
   radial-gradient(60% 45% at 82% 14%, oklch(0.31 0.012 135) 0%, transparent 70%),
   radial-gradient(55% 40% at 8% 88%, oklch(0.25 0.012 135) 0%, transparent 70%),
@@ -34,6 +39,13 @@ $students-field:
 
 // The page itself: no runway, sections in normal flow
 .home:has(.hc-switch) { overflow-x: clip; }
+
+// No smooth scrolling at the page level here: GSAP's ScrollTrigger jumps the
+// page to measure on a refresh (window resize, load), and with the theme's
+// scroll-behavior: smooth that jump animated and every trigger was measured
+// off by the scroll position. !important: something sets it inline on <html>.
+// In-page links still glide (home-concept.js). Without the script: the theme's.
+html.hc-js { scroll-behavior: auto !important; }
 
 // Review switcher: bottom-left pill (concept only), clear of Rock's admin
 // bar (#cms-admin-footer) along the bottom
@@ -98,9 +110,10 @@ $students-field:
 
 // A dark pill button for bright fields (the Kids green)
 :where(.btn).btn--ink { background: var(--ink); color: var(--on-ink); border-color: transparent; }
-// hover: ink to the deep brand green (not to white: too big a jump on the green field)
-:where(.btn).btn--ink:is(:hover, :focus) { background: var(--brand-deep); color: var(--on-ink); text-decoration: none; box-shadow: var(--shadow-md); }
-[data-card]:hover :where(.btn).btn--ink { background: var(--brand-deep); color: var(--on-ink); box-shadow: var(--shadow-md); }
+// hover: ink to a deep green (not to white: too big a jump on the green
+// field; v-green-900, not brand-deep, which is the Kids card's own bottom)
+:where(.btn).btn--ink:is(:hover, :focus) { background: var(--v-green-900); color: var(--on-ink); text-decoration: none; box-shadow: var(--shadow-md); }
+[data-card]:hover :where(.btn).btn--ink { background: var(--v-green-900); color: var(--on-ink); box-shadow: var(--shadow-md); }
 [data-card]:hover :where(.btn).btn--primary { background: var(--brand-bright); box-shadow: var(--shadow-glow); }
 
 // Background video: muted, looping, no controls; the poster until it plays
@@ -191,10 +204,15 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
   color: #fff;
   isolation: isolate;
 }
-// The frame: home-concept.js insets it (and rounds it) as the hero scrolls
+// The frame: as the hero scrolls away, home-concept.js takes --hca-settle
+// 0 → 1 and the frame pulls in from the sides and rounds its bottom corners
+// (the sizes live here, so they follow the screen width; no JS measuring)
 .hca-hero__frame {
+  --hca-settle: 0;
+  --hca-inset: calc(clamp(12px, 3vw, 40px) * var(--hca-settle));
+  --hca-round: calc(32px * var(--hca-settle));
   position: absolute; inset: 0; z-index: -1;
-  clip-path: inset(0 var(--hca-inset, 0px) 0 var(--hca-inset, 0px) round 0 0 var(--hca-round, 0px) var(--hca-round, 0px));
+  clip-path: inset(0 var(--hca-inset) 0 var(--hca-inset) round 0 0 var(--hca-round) var(--hca-round));
   will-change: clip-path;
 }
 .hca-hero__scrim {
@@ -312,6 +330,32 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 .hca-step:is(:hover, :focus-within) img { scale: 1.06; }
 .hca-step:is(:hover, :focus-within) p { max-height: 5em; margin-top: 0.5rem; opacity: 1; }
 .hca-step:hover .hca-step__go svg { translate: 4px 0; }
+// Desktop: the row is a slight fan, a shallow arc (the middle card highest,
+// the outer ones a little lower and tipped out from their bottom edge),
+// drawn in a touch with a little overlap. As it scrolls in, --hca-fan goes
+// 0 → 1 (home-concept.js): the cards ease apart into their slots, the fan
+// opens a little more, and they grow from 94% to full size. Its own
+// `transform`, so the hover lift and the entrance (`translate`) still work.
+// No script or reduced motion: the finished fan, still.
+@media (min-width: 900px) {
+  .hca-steps__grid { --hca-fan: 1; }
+  .hc-js .hca-steps__grid { --hca-fan: 0; }
+  .hca-step {
+    --arc: 0px; --tilt: 0deg; --pull: 0px;
+    transform-origin: 50% 100%;
+    transform:
+      translate(calc(var(--pull) * (1 - var(--hca-fan))), calc(var(--arc) * (0.75 + 0.25 * var(--hca-fan))))
+      rotate(calc(var(--tilt) * (0.7 + 0.3 * var(--hca-fan))))
+      scale(calc(0.94 + 0.06 * var(--hca-fan)));
+  }
+  .hca-step:nth-child(1) { --arc: 22px; --tilt: -3.5deg; --pull: 22px; z-index: 1; }
+  .hca-step:nth-child(2) { --arc: 6px;  --tilt: -1.5deg; --pull: 10px; z-index: 2; }
+  .hca-step:nth-child(3) { z-index: 3; }
+  .hca-step:nth-child(4) { --arc: 6px;  --tilt: 1.5deg;  --pull: -10px; z-index: 2; }
+  .hca-step:nth-child(5) { --arc: 22px; --tilt: 3.5deg;  --pull: -22px; z-index: 1; }
+  .hca-step:is(:hover, :focus-within) { z-index: 5; }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) { .hc-js .hca-steps__grid { --hca-fan: 1; } }
 @media (max-width: 899px) {
   .hca-steps__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hca-step:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
@@ -328,15 +372,16 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 }
 .hca-family__head > p:last-child { margin-top: var(--space-md); font-size: clamp(1rem, 1.6vw, 1.1875rem); font-weight: 500; color: var(--text-secondary); text-wrap: balance; }
 .hca-family__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
-// The card: copy top-left, the button at the bottom-left, the photos on
-// the right (phones: copy, photos, button)
+// The card: a vertical stack, and the two mirror each other. Kids leads
+// with its photos (photos, eyebrow, title, text, button); Students ends
+// with them before the button (eyebrow, title, text, photos, button). The
+// button sits at the bottom of each, so side by side they line up.
 .hca-ministry {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  grid-template-areas: "copy art" "action art";
-  min-height: clamp(32rem, 46vw, 38rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "copy" "art" "action";
   border-radius: $a-radius;
   box-shadow: var(--shadow-card);
   color: #fff;
@@ -344,27 +389,32 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 }
 .hca-ministry:hover { translate: 0 -6px; box-shadow: var(--shadow-xl); }
 .hca-ministry::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
-.hca-ministry--kids::before { background: $grain-soft, $kids-field; background-blend-mode: soft-light, normal; }
+.hca-ministry--kids::before { background: $grain-soft, $kids-field-down; background-blend-mode: soft-light, normal; }
+// the scribbles: full strength up top with the photos, easing off behind the text
 .hca-ministry--kids::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.45;
-  background: url("../Assets/Images/KidsTexture.webp?v=2") left center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(to left, #000 30%, oklch(0 0 0 / 0.3) 70%); mask-image: linear-gradient(to left, #000 30%, oklch(0 0 0 / 0.3) 70%);
+  background: url("../Assets/Images/KidsTexture.webp?v=2") center top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, oklch(0 0 0 / 0.25) 75%); mask-image: linear-gradient(to bottom, #000 35%, oklch(0 0 0 / 0.25) 75%);
 }
 .hca-ministry--students::before { background: $grain-light, $students-field; }
 $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 .hca-ministry__copy {
   grid-area: copy;
   position: relative; z-index: 2;
-  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm);
-  padding: $a-card-pad var(--space-sm) var(--space-lg) $a-card-pad;   // the photos' margin is the gap on the right
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-sm);
+  padding: $a-card-pad $a-card-pad var(--space-sm);
+  text-align: center;
 }
-.hca-ministry__action { grid-area: action; position: relative; z-index: 2; margin: 0; padding: 0 $a-card-pad $a-card-pad; }
+.hca-ministry__copy > p:not([class]) { max-width: 36ch; }
+.hca-ministry__action { grid-area: action; position: relative; z-index: 2; margin: 0; padding: 0 $a-card-pad $a-card-pad; text-align: center; }
 .hca-ministry__ages { font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: oklch(1 0 0 / 0.85); }
 .hca-ministry h3 { margin: 0; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 900; line-height: 0.95; text-transform: uppercase; }
 .hca-ministry h3 a { color: #fff; text-decoration: none; }
-.hca-ministry h3 img { width: min(17rem, 100%); }
+.hca-ministry h3 img { width: min(17rem, 100%); margin-inline: auto; }
 .hca-ministry__copy > p:not([class]) { font-size: 1rem; line-height: 1.55; color: oklch(1 0 0 / 0.9); }
 .hca-ministry__status {
+  grid-area: status; justify-self: center; position: relative; z-index: 2;
+  margin: $a-card-pad $a-card-pad 0;
   display: inline-flex; align-items: center; gap: 0.55rem;
   padding: 0.4rem 0.8rem 0.4rem 0.7rem; border-radius: var(--radius-pill);
   background: oklch(0 0 0 / 0.18);
@@ -372,15 +422,30 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 }
 .hca-ministry__status .hc-dot { box-shadow: 0 0 0 4px oklch(1 0 0 / 0.2); background: #fff; }
 .hca-ministry__status[data-status="open"] .hc-dot { background: var(--v-green-300); }
-.hca-ministry__art { grid-area: art; position: relative; z-index: 1; margin: clamp(0.75rem, 1.2vw, 1rem); pointer-events: none; }
+// on the light top of the Kids card: a deeper green pill, so the white text holds
+.hca-ministry--kids .hca-ministry__status { background: oklch(from var(--v-green-950) l c h / 0.6); }
+.hca-ministry__art {
+  grid-area: art; position: relative; z-index: 1;
+  min-height: clamp(16rem, 72vw, 24rem);
+  margin: 0 $a-card-pad var(--space-lg);
+  pointer-events: none;
+}
+// Kids: the playground's status on top, then photos, eyebrow, title, text, button
+.hca-ministry--kids { grid-template-areas: "status" "art" "copy" "action"; grid-template-rows: auto auto 1fr auto; }
+.hca-ministry--kids .hca-ministry__art { margin: var(--space-md) $a-card-pad 0; }
+// Desktop: the Kids band keeps its proportions, so the circles (sized by
+// its height) scale with the card's width instead of crowding a narrow one
+@media (min-width: 900px) { .hca-ministry--kids .hca-ministry__art { min-height: 0; aspect-ratio: 1.3; } }
+.hca-ministry--kids .hca-ministry__copy { padding-top: var(--space-lg); padding-bottom: var(--space-lg); }
 
 // Kids: Photo Gallery photos (keyword kids) in circles, inside a dashed
 // wheel with a gap, as the live homepage's Kids photos. The wheels turn
 // with the scroll and the circles float like balloons (home-concept.js).
 .hca-bubble { position: absolute; display: block; aspect-ratio: 1; }
-.hca-bubble--1 { width: 100%; top: 0; right: -2%; }
-.hca-bubble--2 { width: 70%; top: 50%; left: -28%; }   // out into the empty space under the copy
-.hca-bubble--3 { width: 52%; bottom: 0; right: 0; }
+// sized by the band's height, so the three always fit it
+.hca-bubble--1 { height: 72%; top: 0; right: 0; }
+.hca-bubble--2 { height: 46%; top: 4%; left: 0; }
+.hca-bubble--3 { height: 40%; bottom: 0; left: 24%; }
 .hca-bubble__wheel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
 // pathLength 100: dash + gap divide 100 for a clean seam (20 dashes big, 16 small)
 .hca-bubble__wheel circle {
@@ -415,9 +480,9 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
   width: 4.5rem; height: 1.3rem; translate: -50% 0; rotate: -4deg;
   background: oklch(from var(--brand) l c h / 0.78);
 }
-.hca-print--1 { width: 80%; top: 1%; left: 0; }
-.hca-print--2 { --r: 5deg; width: 70%; top: 30%; right: 0; }
-.hca-print--3 { --r: -2deg; width: 66%; bottom: 0; left: 4%; }
+.hca-print--1 { width: 40%; top: 7%; left: 2%; }
+.hca-print--2 { --r: 5deg; width: 38%; top: 0; right: 4%; }
+.hca-print--3 { --r: -2deg; width: 36%; bottom: 0; left: 31%; }
 @media (prefers-reduced-motion: no-preference) {
   .hca-ministry:hover .hca-print--1 { translate: -6px -8px; --r: -8deg; }
   .hca-ministry:hover .hca-print--2 { translate: 6px -10px; --r: 7deg; }
@@ -425,35 +490,24 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 }
 @media (prefers-reduced-motion: reduce) { .hca-print { transition: none; } }
 
-// Too narrow side by side: one card per row (the photos get the room)
-@media (max-width: 1099px) { .hca-family__grid { grid-template-columns: 1fr; } }
-
 @media (max-width: 899px) {
-  .hca-ministry {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas: "copy" "art" "action";
-    min-height: 0;
-  }
-  .hca-ministry__copy { padding: $a-card-pad $a-card-pad var(--space-sm); }
-  .hca-ministry__art { height: clamp(16rem, 72vw, 22rem); margin: 0 $a-card-pad var(--space-lg); }
-  // sized by height here, so they fit the band
-  .hca-bubble--1 { width: auto; height: 72%; top: 0; right: 0; }
-  .hca-bubble--2 { width: auto; height: 46%; top: 4%; left: 0; }
-  .hca-bubble--3 { width: auto; height: 40%; bottom: 0; right: auto; left: 24%; }
-  .hca-print--1 { width: 40%; top: 7%; left: 2%; }
-  .hca-print--2 { width: 38%; top: 0; right: 4%; }
-  .hca-print--3 { width: 36%; bottom: 0; left: 31%; }
+  .hca-family__grid { grid-template-columns: 1fr; }
 }
 
 // --- 4. Messages: an inset dark frame ------------------------------------
-.hca-messages { padding-inline: clamp(0.5rem, 1.5vw, 1.25rem); }
+// The hero's frame in reverse: framed (inset, rounded) as it comes up the
+// screen, full width by the time it docks under the bar, which turns dark
+// over it. home-concept.js takes --hca-msg-open 0 → 1 with the scroll.
+// No script or reduced motion: 1, full width, still.
 .hca-messages__frame {
+  --hca-msg-open: 1;
   position: relative; overflow: hidden; isolation: isolate;
-  border-radius: $a-radius;
   background: var(--ink-deep);
   padding-block: clamp(3rem, 7vw, 6rem);
   color: var(--on-ink);
+  clip-path: inset(0 calc(clamp(0.5rem, 1.5vw, 1.25rem) * (1 - var(--hca-msg-open)))
+                   round calc(#{$a-radius} * (1 - var(--hca-msg-open))));
+  will-change: clip-path;
 }
 .hca-messages__bg { position: absolute; inset: -10%; z-index: -1; }
 .hca-messages__bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(60px) saturate(1.3); opacity: 0.45; }

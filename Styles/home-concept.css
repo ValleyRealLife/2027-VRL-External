@@ -2,6 +2,10 @@
   overflow-x: clip;
 }
 
+html.hc-js {
+  scroll-behavior: auto !important;
+}
+
 .hc-switch {
   position: fixed;
   left: 16px;
@@ -141,14 +145,14 @@
 }
 
 :where(.btn).btn--ink:is(:hover, :focus) {
-  background: var(--brand-deep);
+  background: var(--v-green-900);
   color: var(--on-ink);
   text-decoration: none;
   box-shadow: var(--shadow-md);
 }
 
 [data-card]:hover :where(.btn).btn--ink {
-  background: var(--brand-deep);
+  background: var(--v-green-900);
   color: var(--on-ink);
   box-shadow: var(--shadow-md);
 }
@@ -335,10 +339,13 @@
 }
 
 .hca-hero__frame {
+  --hca-settle: 0;
+  --hca-inset: calc(clamp(12px, 3vw, 40px) * var(--hca-settle));
+  --hca-round: calc(32px * var(--hca-settle));
   position: absolute;
   inset: 0;
   z-index: -1;
-  clip-path: inset(0 var(--hca-inset, 0px) 0 var(--hca-inset, 0px) round 0 0 var(--hca-round, 0px) var(--hca-round, 0px));
+  clip-path: inset(0 var(--hca-inset) 0 var(--hca-inset) round 0 0 var(--hca-round) var(--hca-round));
   will-change: clip-path;
 }
 
@@ -625,6 +632,56 @@
   translate: 4px 0;
 }
 
+@media (min-width: 900px) {
+  .hca-steps__grid {
+    --hca-fan: 1;
+  }
+  .hc-js .hca-steps__grid {
+    --hca-fan: 0;
+  }
+  .hca-step {
+    --arc: 0px;
+    --tilt: 0deg;
+    --pull: 0px;
+    transform-origin: 50% 100%;
+    transform: translate(calc(var(--pull) * (1 - var(--hca-fan))), calc(var(--arc) * (0.75 + 0.25 * var(--hca-fan)))) rotate(calc(var(--tilt) * (0.7 + 0.3 * var(--hca-fan)))) scale(calc(0.94 + 0.06 * var(--hca-fan)));
+  }
+  .hca-step:nth-child(1) {
+    --arc: 22px;
+    --tilt: -3.5deg;
+    --pull: 22px;
+    z-index: 1;
+  }
+  .hca-step:nth-child(2) {
+    --arc: 6px;
+    --tilt: -1.5deg;
+    --pull: 10px;
+    z-index: 2;
+  }
+  .hca-step:nth-child(3) {
+    z-index: 3;
+  }
+  .hca-step:nth-child(4) {
+    --arc: 6px;
+    --tilt: 1.5deg;
+    --pull: -10px;
+    z-index: 2;
+  }
+  .hca-step:nth-child(5) {
+    --arc: 22px;
+    --tilt: 3.5deg;
+    --pull: -22px;
+    z-index: 1;
+  }
+  .hca-step:is(:hover, :focus-within) {
+    z-index: 5;
+  }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+  .hc-js .hca-steps__grid {
+    --hca-fan: 1;
+  }
+}
 @media (max-width: 899px) {
   .hca-steps__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -674,10 +731,9 @@
 .hca-ministry {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  grid-template-areas: "copy art" "action art";
-  min-height: clamp(32rem, 46vw, 38rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "copy" "art" "action";
   border-radius: clamp(1.25rem, 2.4vw, 2rem);
   box-shadow: var(--shadow-card);
   color: #fff;
@@ -698,7 +754,7 @@
 }
 
 .hca-ministry--kids::before {
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0.55 0 0 0 0.22  0.55 0 0 0 0.22  0.55 0 0 0 0.22  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"), radial-gradient(70% 65% at 82% 28%, var(--v-green-300) 0%, transparent 62%), linear-gradient(104deg, var(--v-green-800) 0%, var(--v-green-700) 26%, var(--v-green-600) 52%, var(--v-green-500) 78%, var(--v-green-400) 100%);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0.55 0 0 0 0.22  0.55 0 0 0 0.22  0.55 0 0 0 0.22  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"), radial-gradient(75% 40% at 50% 14%, var(--v-green-300) 0%, transparent 70%), linear-gradient(180deg, var(--v-green-400) 0%, var(--v-green-500) 22%, var(--v-green-600) 40%, var(--v-green-700) 58%, var(--v-green-800) 80%);
   background-blend-mode: soft-light, normal;
 }
 
@@ -709,9 +765,9 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0.45;
-  background: url("../Assets/Images/KidsTexture.webp?v=2") left center/cover no-repeat;
-  -webkit-mask-image: linear-gradient(to left, #000 30%, oklch(0% 0 0deg / 0.3) 70%);
-  mask-image: linear-gradient(to left, #000 30%, oklch(0% 0 0deg / 0.3) 70%);
+  background: url("../Assets/Images/KidsTexture.webp?v=2") center top/cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, oklch(0% 0 0deg / 0.25) 75%);
+  mask-image: linear-gradient(to bottom, #000 35%, oklch(0% 0 0deg / 0.25) 75%);
 }
 
 .hca-ministry--students::before {
@@ -724,9 +780,14 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-sm);
-  padding: clamp(1.5rem, 3vw, 2.5rem) var(--space-sm) var(--space-lg) clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) var(--space-sm);
+  text-align: center;
+}
+
+.hca-ministry__copy > p:not([class]) {
+  max-width: 36ch;
 }
 
 .hca-ministry__action {
@@ -735,6 +796,7 @@
   z-index: 2;
   margin: 0;
   padding: 0 clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  text-align: center;
 }
 
 .hca-ministry__ages {
@@ -760,6 +822,7 @@
 
 .hca-ministry h3 img {
   width: min(17rem, 100%);
+  margin-inline: auto;
 }
 
 .hca-ministry__copy > p:not([class]) {
@@ -769,6 +832,11 @@
 }
 
 .hca-ministry__status {
+  grid-area: status;
+  justify-self: center;
+  position: relative;
+  z-index: 2;
+  margin: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) 0;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -788,12 +856,37 @@
   background: var(--v-green-300);
 }
 
+.hca-ministry--kids .hca-ministry__status {
+  background: oklch(from var(--v-green-950) l c h/0.6);
+}
+
 .hca-ministry__art {
   grid-area: art;
   position: relative;
   z-index: 1;
-  margin: clamp(0.75rem, 1.2vw, 1rem);
+  min-height: clamp(16rem, 72vw, 24rem);
+  margin: 0 clamp(1.5rem, 3vw, 2.5rem) var(--space-lg);
   pointer-events: none;
+}
+
+.hca-ministry--kids {
+  grid-template-areas: "status" "art" "copy" "action";
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.hca-ministry--kids .hca-ministry__art {
+  margin: var(--space-md) clamp(1.5rem, 3vw, 2.5rem) 0;
+}
+
+@media (min-width: 900px) {
+  .hca-ministry--kids .hca-ministry__art {
+    min-height: 0;
+    aspect-ratio: 1.3;
+  }
+}
+.hca-ministry--kids .hca-ministry__copy {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
 }
 
 .hca-bubble {
@@ -803,21 +896,21 @@
 }
 
 .hca-bubble--1 {
-  width: 100%;
+  height: 72%;
   top: 0;
-  right: -2%;
+  right: 0;
 }
 
 .hca-bubble--2 {
-  width: 70%;
-  top: 50%;
-  left: -28%;
+  height: 46%;
+  top: 4%;
+  left: 0;
 }
 
 .hca-bubble--3 {
-  width: 52%;
+  height: 40%;
   bottom: 0;
-  right: 0;
+  left: 24%;
 }
 
 .hca-bubble__wheel {
@@ -894,23 +987,23 @@
 }
 
 .hca-print--1 {
-  width: 80%;
-  top: 1%;
-  left: 0;
+  width: 40%;
+  top: 7%;
+  left: 2%;
 }
 
 .hca-print--2 {
   --r: 5deg;
-  width: 70%;
-  top: 30%;
-  right: 0;
+  width: 38%;
+  top: 0;
+  right: 4%;
 }
 
 .hca-print--3 {
   --r: -2deg;
-  width: 66%;
+  width: 36%;
   bottom: 0;
-  left: 4%;
+  left: 31%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -932,72 +1025,21 @@
     transition: none;
   }
 }
-@media (max-width: 1099px) {
+@media (max-width: 899px) {
   .hca-family__grid {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 899px) {
-  .hca-ministry {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas: "copy" "art" "action";
-    min-height: 0;
-  }
-  .hca-ministry__copy {
-    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem) var(--space-sm);
-  }
-  .hca-ministry__art {
-    height: clamp(16rem, 72vw, 22rem);
-    margin: 0 clamp(1.5rem, 3vw, 2.5rem) var(--space-lg);
-  }
-  .hca-bubble--1 {
-    width: auto;
-    height: 72%;
-    top: 0;
-    right: 0;
-  }
-  .hca-bubble--2 {
-    width: auto;
-    height: 46%;
-    top: 4%;
-    left: 0;
-  }
-  .hca-bubble--3 {
-    width: auto;
-    height: 40%;
-    bottom: 0;
-    right: auto;
-    left: 24%;
-  }
-  .hca-print--1 {
-    width: 40%;
-    top: 7%;
-    left: 2%;
-  }
-  .hca-print--2 {
-    width: 38%;
-    top: 0;
-    right: 4%;
-  }
-  .hca-print--3 {
-    width: 36%;
-    bottom: 0;
-    left: 31%;
-  }
-}
-.hca-messages {
-  padding-inline: clamp(0.5rem, 1.5vw, 1.25rem);
-}
-
 .hca-messages__frame {
+  --hca-msg-open: 1;
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  border-radius: clamp(1.25rem, 2.4vw, 2rem);
   background: var(--ink-deep);
   padding-block: clamp(3rem, 7vw, 6rem);
   color: var(--on-ink);
+  clip-path: inset(0 calc(clamp(0.5rem, 1.5vw, 1.25rem) * (1 - var(--hca-msg-open))) round calc(clamp(1.25rem, 2.4vw, 2rem) * (1 - var(--hca-msg-open))));
+  will-change: clip-path;
 }
 
 .hca-messages__bg {

@@ -9,7 +9,9 @@
  *
  *   Shared   background videos, the header over dark sections, entrances,
  *            the message player, photo swaps, live countdowns
- *   A        the hero video settling into its frame; the Kids photos'
+ *   A        the hero video settling into its frame (and Messages
+ *            opening out of one); the Next Steps fan;
+ *            the Kids photos'
  *            turning wheels and helium float
  *   B        prints drifting at their own pace
  *   C        rows that show their photo by the pointer; the jump list
@@ -27,7 +29,28 @@ window.VRLHomeConcept = { version: '1' };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var header = document.querySelector('.site-header');
   var hasGsap = !!(window.gsap && window.ScrollTrigger);
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  /* ---------- In-page links glide ----------
+     The concept pages turn the theme's smooth scrolling off at the page
+     level (home-concept.scss, html.hc-js): a ScrollTrigger refresh (window
+     resize, the load event) jumps the page to measure, and with smooth
+     scrolling that jump animated, so every trigger was measured off by the
+     scroll position (after a resize while scrolled down, the frames, the fan
+     and the wheels sat at their end state). Links to a spot on the page
+     still scroll smoothly, here. */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    var link = e.target.closest && e.target.closest('a[href^="#"]');
+    var id = link && link.getAttribute('href').slice(1);
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    if (history.pushState) history.pushState(null, '', '#' + id);
+  });
 
   /* ---------- Background videos [data-hc-video] ----------
      The source suits the screen (Small on phones, Large from 900px). Plays
@@ -360,19 +383,76 @@ window.VRLHomeConcept = { version: '1' };
     });
   }
 
+  /* ---------- A: the Next Steps fan opens as it scrolls in (desktop) ----------
+     --hca-fan 0 → 1 on the row, scrubbed from the row entering the screen
+     until its top is a third of the way down; the CSS turns it into each
+     card's spread, tilt and size. Phones keep their grid. */
+  var fanRow = document.querySelector('[data-hca-fan], .hca-steps__grid');
+  if (fanRow && hasGsap && !reduced) {
+    gsap.matchMedia().add('(min-width: 900px)', function () {
+      gsap.fromTo(fanRow, { '--hca-fan': 0 }, {
+        '--hca-fan': 1, ease: 'none',
+        scrollTrigger: { trigger: fanRow, start: 'top bottom', end: 'top 35%', scrub: 0.6 }
+      });
+      return function () { fanRow.style.removeProperty('--hca-fan'); };
+    });
+  }
+
+  /* ---------- A: Messages opens out to full width ----------
+     The hero's frame in reverse: inset and rounded as the section comes up
+     the screen, full width (square corners) by the time its top reaches
+     the bottom of the header, which turns dark over it at that point.
+     Scrubbed; closes again going back up. */
+  /* One 0 → 1 value; the CSS turns it into the inset and corners (sizes
+     there, so they follow the width, and nothing for a refresh to reset:
+     tweening the px values themselves left the frame stuck at full width
+     after a ScrollTrigger refresh while scrolled past it). */
+  var msgFrame = document.querySelector('.hca-messages__frame');
+  if (msgFrame && hasGsap && !reduced) {
+    gsap.fromTo(msgFrame, { '--hca-msg-open': 0 }, {
+      '--hca-msg-open': 1, ease: 'none',
+      scrollTrigger: {
+        trigger: msgFrame, start: 'top 80%',
+        end: function () { return 'top ' + (header ? Math.round(header.getBoundingClientRect().bottom) : 0) + 'px'; },
+        scrub: 0.6
+      }
+    });
+  }
+
   /* ---------- A: the hero video settles into its frame ----------
      Scrubbed with the scroll: the frame pulls in from the sides and its
-     bottom corners round, the copy lifts and fades. Reverses going up. */
+     bottom corners round (--hca-settle 0 → 1; the CSS holds the sizes, as
+     Messages, above). The copy: on desktop it lifts and fades with the
+     hero; on phones, where it sits low and the buttons are still on screen
+     well into the scroll, each piece (tag, headline, times, buttons) fades
+     only as it slides up under the header. Reverses going up. */
   var frame = document.querySelector('[data-hca-frame]');
   if (frame && hasGsap && !reduced) {
     var hero = frame.closest('section');
     var copy = hero.querySelector('[data-hca-copy]');
-    var inset = function () { return Math.round(Math.min(40, Math.max(12, window.innerWidth * 0.03))); };
-    gsap.timeline({
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6, invalidateOnRefresh: true }
-    })
-      .fromTo(frame, { '--hca-inset': '0px', '--hca-round': '0px' },
-        { '--hca-inset': function () { return inset() + 'px'; }, '--hca-round': '32px', ease: 'none' }, 0)
-      .to(copy, { y: -60, autoAlpha: 0.15, ease: 'none' }, 0);
+    var headerBottom = function () { return header ? Math.round(header.getBoundingClientRect().bottom) : 0; };
+    gsap.fromTo(frame, { '--hca-settle': 0 }, {
+      '--hca-settle': 1, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6 }
+    });
+    gsap.matchMedia().add({ wide: '(min-width: 900px)', narrow: '(max-width: 899px)' }, function (ctx) {
+      if (ctx.conditions.wide) {
+        gsap.to(copy, {
+          y: -60, autoAlpha: 0.15, ease: 'none',
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6 }
+        });
+      } else {
+        copy.querySelectorAll('.hca-hero__next, .hca-hero__title, .hca-times, .hca-hero__actions').forEach(function (el) {
+          gsap.to(el, {
+            autoAlpha: 0, ease: 'none',
+            scrollTrigger: {
+              trigger: el, scrub: true,
+              start: function () { return 'top ' + (headerBottom() + 40) + 'px'; },
+              end: function () { return 'bottom ' + headerBottom() + 'px'; }
+            }
+          });
+        });
+      }
+    });
   }
 })();

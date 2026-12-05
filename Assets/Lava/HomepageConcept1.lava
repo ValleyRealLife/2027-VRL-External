@@ -82,7 +82,7 @@
       <h2 id="hca-steps-title">Next steps</h2>
       <p>What's your next right step?</p>
     </div>
-    <ul class="hca-steps__grid" data-hc-stagger>
+    <ul class="hca-steps__grid" data-hc-stagger data-hca-fan>
       {%- for step in steps %}
       <li class="hca-step" data-card style="--hc-i: {{ forloop.index0 }}">
         <img src="/GetImage.ashx?guid={{ step.Image }}&amp;w=720" alt="" loading="lazy" decoding="async" />
@@ -121,8 +121,9 @@
           <p class="hca-ministry__ages">Birth through 5th grade</p>
           <h3 id="hca-kids-title"><a href="/ministries/kids" data-card-link><img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids" /></a></h3>
           <p>Safe, simple check-in and a team that can't wait to meet your family.</p>
-          <p class="hca-ministry__status" data-status="{{ playground.Status }}"><span class="hc-dot" aria-hidden="true"></span>Playground: {{ playground.Text }}</p>
         </div>
+        {%- comment -%} Shown at the top of the card (grid-area status); read after the text {%- endcomment %}
+        <p class="hca-ministry__status" data-status="{{ playground.Status }}"><span class="hc-dot" aria-hidden="true"></span>Playground: {{ playground.Text }}</p>
         <div class="hca-ministry__art" aria-hidden="true">
           {%- comment -%} Photo Gallery, keyword kids: circles inside a dashed wheel that turns with the scroll, floating like balloons {%- endcomment -%}
           {%- for p in kidsPhotos %}

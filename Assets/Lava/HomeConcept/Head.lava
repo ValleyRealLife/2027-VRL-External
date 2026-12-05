@@ -2,7 +2,9 @@
     CONCEPT HEAD — first thing in each HomepageConceptN.lava: the concepts'
     stylesheet, the motion-ready class (taken off again if home-concept.js
     never runs), and this concept remembered as the last one viewed (the
-    old /home-concept page reopens it). Needs hcCurrent (1–4).
+    old /home-concept page reopens it). Needs hcCurrent (1–4). The stylesheet's
+    ?v= is the render time (its own: variables set here don't reach
+    Switcher.lava, which stamps the script itself).
 {% endcomment %}
 {%- assign hcVersion = 'Now' | Date:'yyyyMMddHHmm' -%}
 <script>
