@@ -1,0 +1,241 @@
+{% comment %}
+    HOMEPAGE CONCEPT 2 of 4 — /home-concept-2 (Homepage layout), HTML
+    block in the Main zone:
+      Block content:          {% include '~~/Assets/Lava/HomepageConcept2.lava' %}
+      Enabled Lava Commands:  RockEntity, Sql
+      Cache Duration:         0 while iterating
+    One page per concept (one concept's queries per request); the review
+    pill links the four (HomeConcept/Head.lava first, Switcher.lava last).
+
+    CONCEPT B · PEOPLE — "Real People, Real Life", literally: the hero is
+    the headline with real photos from the Photo Gallery (keyword worship)
+    scattered around it like prints on a table. They drop in, drift at
+    their own pace as you scroll, and every few seconds one swaps for
+    another photo. Prints are the thread: the step cards, the Kids and
+    Students pages, the message and the events are all prints, and green
+    tape labels each section. Light and warm, with the one dark band
+    (Messages) the design system keeps.
+
+    SECTIONS (hcb-*), each self-contained:
+      1 Hero          Sql          service times, photos (keyword worship)
+      2 Next steps    —            Data/NextSteps.lava
+      3 Family        Sql          photos (keywords kids, students)
+      4 Messages      RockEntity   Data/Messages.lava + the player
+      5 Events        Sql          Data/Events.lava
+    The photo keyword for the hero is heroKeyword below: a dedicated one
+    (e.g. homepage) can replace worship later.
+{% endcomment %}
+{%- assign hcCurrent = 2 -%}
+{% include '~~/Assets/Lava/HomeConcept/Head.lava' %}
+
+{%- comment -%} ======================= SECTION 1: HERO ======================= {%- endcomment -%}
+{%- assign heroKeyword = 'worship' -%}
+{%- capture serviceJson %}{% include '~~/Assets/Lava/HomeConcept/Data/ServiceTimes.lava' %}{% endcapture -%}
+{%- assign services = serviceJson | Trim | FromJSON -%}
+{%- assign photoKeyword = heroKeyword %}{% assign photoCount = 20 -%}
+{%- capture photosJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign photos = photosJson | Trim | FromJSON -%}
+{%- assign svcNext = null -%}{%- assign seasonName = '' -%}
+{%- for r in services -%}
+    {%- if r.Kind == 'next' %}{% assign svcNext = r %}{% endif -%}
+    {%- if r.Kind == 'season' and seasonName == '' %}{% assign seasonName = r.Season %}{% endif -%}
+{%- endfor -%}
+{%- assign poolJson = '' -%}
+{%- for p in photos offset:8 -%}
+    {%- capture poolJson %}{{ poolJson }}{% unless forloop.first %},{% endunless %}"/GetImage.ashx?guid={{ p.Guid }}&w=520"{% endcapture -%}
+{%- endfor %}
+<section class="hcb-hero" aria-labelledby="hcb-title">
+  <div class="hcb-hero__prints" data-hc-swap data-hc-swap-pool='[{{ poolJson }}]' aria-hidden="true">
+    {%- for p in photos limit:8 %}
+    <figure class="hcb-print hcb-print--{{ forloop.index }}" data-hc-speed="{% cycle '0.35', '0.7', '0.2', '0.5', '0.8', '0.3', '0.6', '0.45' %}">
+      <div class="hcb-print__photo" data-hc-swap-tile><img src="/GetImage.ashx?guid={{ p.Guid }}&amp;w=520" alt="" decoding="async" /></div>
+    </figure>
+    {%- endfor %}
+  </div>
+
+  <div class="container hcb-hero__inner">
+    <p class="hcb-tape">Valley Real Life</p>
+    <h1 id="hcb-title" class="hcb-hero__title"><span>Real People</span><span class="u-visually-hidden"> </span><span>Real Life</span></h1>
+    <div class="hcb-ticket">
+      {%- if svcNext %}
+      <p class="hcb-ticket__next">
+        {%- if svcNext.IsLive == 1 %}<span class="hc-dot hc-dot--live" aria-hidden="true"></span>Happening now · <a href="/watch/live">Watch live</a>
+        {%- else %}{% assign seeWhen = svcNext.When %}{% if svcNext.DaysAway < 2 %}{% assign seeWhen = seeWhen | Downcase %}{% endif %}<span class="hc-dot" aria-hidden="true"></span>See you {{ seeWhen }} at {{ svcNext.Time }}{% endif %}
+      </p>
+      {%- endif %}
+      <dl class="hcb-ticket__times">
+        {%- for r in services %}{% if r.Kind == 'week' %}
+        <div><dt>{{ r.Day }}</dt><dd>{{ r.Times | Escape }}</dd></div>
+        {%- endif %}{% endfor %}
+        {%- if seasonName != '' %}
+        <div class="hcb-ticket__season"><dt>{{ seasonName }}</dt><dd>
+          {%- for r in services %}{% if r.Kind == 'season' %}<span>{{ r.ShortDay }} · {{ r.Times | Escape }}</span>{% endif %}{% endfor -%}
+        </dd></div>
+        {%- endif %}
+      </dl>
+    </div>
+    <p class="hcb-hero__actions">
+      <a class="btn btn--primary btn--lg" href="/discover-vrl">Discover VRL</a>
+      <a class="hcb-link" href="#hcb-steps">Find your next step <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </p>
+  </div>
+
+  <button class="hcb-motion" type="button" data-hc-swap-toggle aria-pressed="false">
+    <svg class="hc-video-toggle__pause" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+    <svg class="hc-video-toggle__play" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5Z"/></svg>
+    <span data-hc-swap-label>Pause photos</span>
+  </button>
+</section>
+
+{%- comment -%} ===================== SECTION 2: NEXT STEPS ===================== {%- endcomment -%}
+{%- capture stepsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/NextSteps.lava' %}{% endcapture -%}
+{%- assign steps = stepsJson | Trim | FromJSON %}
+<section class="hcb-steps" id="hcb-steps" aria-labelledby="hcb-steps-title">
+  <div class="container">
+    <header class="hcb-head" data-hc-reveal>
+      <p class="hcb-tape">Next steps</p>
+      <h2 id="hcb-steps-title">What's your next right step?</h2>
+    </header>
+  </div>
+  <ul class="hcb-steps__row" data-hc-stagger tabindex="0" aria-label="Next steps">
+    {%- for step in steps %}
+    <li class="hcb-polaroid" data-card style="--hc-i: {{ forloop.index0 }}">
+      <div class="hcb-polaroid__photo"><img src="/GetImage.ashx?guid={{ step.Image }}&amp;w=640" alt="" loading="lazy" decoding="async" /></div>
+      <h3><a href="{{ step.Url }}" data-card-link>{{ step.Title }}</a></h3>
+      <span class="hcb-polaroid__go" aria-hidden="true">{{ step.Action }}<svg width="14" height="14"><use href="#i-arrow-right"/></svg></span>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+{%- comment -%} ======================= SECTION 3: FAMILY ======================= {%- endcomment -%}
+{%- assign photoKeyword = 'kids' %}{% assign photoCount = 3 -%}
+{%- capture kidsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign kidsPhotos = kidsJson | Trim | FromJSON -%}
+{%- assign photoKeyword = 'students' %}{% assign photoCount = 3 -%}
+{%- capture studentsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign studentPhotos = studentsJson | Trim | FromJSON %}
+<section class="hcb-family" aria-labelledby="hcb-family-title">
+  <div class="container">
+    <header class="hcb-head hcb-head--center" data-hc-reveal>
+      <p class="hcb-tape">Family ministry</p>
+      <h2 id="hcb-family-title">Your kids belong here</h2>
+      <p>Birth through high school: two ministries, one family.</p>
+    </header>
+
+    <div class="hcb-family__pages">
+      <article class="hcb-page hcb-page--kids" data-card data-hc-reveal aria-labelledby="hcb-kids-title">
+        <div class="hcb-page__prints" aria-hidden="true">
+          {%- for p in kidsPhotos %}<span class="hcb-dot-print hcb-dot-print--{{ forloop.index }}"><img src="/GetImage.ashx?guid={{ p.Guid }}&amp;w=420&amp;h=420&amp;mode=crop" alt="" loading="lazy" /></span>{% endfor -%}
+        </div>
+        <div class="hcb-page__copy">
+          <p class="hcb-page__ages">Birth through 5th grade</p>
+          <h3 id="hcb-kids-title"><a href="/ministries/kids" data-card-link><img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids" /></a></h3>
+          <p>Safe, simple check-in and a team that can't wait to meet your family.</p>
+          <span class="btn btn--ink">Meet VRL Kids</span>
+        </div>
+      </article>
+
+      <article class="hcb-page hcb-page--students on-ink" data-card data-hc-reveal style="--hc-i: 1" aria-labelledby="hcb-students-title">
+        <div class="hcb-page__prints" aria-hidden="true">
+          {%- for p in studentPhotos %}<span class="hcb-square-print hcb-square-print--{{ forloop.index }}"><img src="/GetImage.ashx?guid={{ p.Guid }}&amp;w=420&amp;h=480&amp;mode=crop" alt="" loading="lazy" /></span>{% endfor -%}
+        </div>
+        <div class="hcb-page__copy">
+          <p class="hcb-page__ages">Middle school &amp; high school</p>
+          <h3 id="hcb-students-title"><a href="/ministries/students" data-card-link>VRL Students</a></h3>
+          <p>A place to belong, grow in Jesus and find out church is anything but boring.</p>
+          <span class="btn btn--primary">Meet VRL Students</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+{%- comment -%} ====================== SECTION 4: MESSAGES ====================== {%- endcomment -%}
+{%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+{%- assign msg = messagesJson | Trim | FromJSON %}
+<section class="hcb-messages on-ink" data-hc-dark aria-labelledby="hcb-messages-title">
+  <div class="container">
+    <header class="hcb-head">
+      <p class="hcb-tape">{% if msg.IsLive %}Live now{% else %}Messages{% endif %}</p>
+      <h2 id="hcb-messages-title">{% if msg.IsLive %}We're live{% elsif msg.HasMessage %}Catch Sunday's message{% else %}Messages{% endif %}</h2>
+    </header>
+    {%- if msg.IsLive %}
+    <div class="hcb-messages__feature">
+      <div class="hcb-print-lg hcb-print-lg--live">
+        <div class="hcb-print-lg__photo"><iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen="true" title="Valley Real Life live stream"
+          src="https://control.resi.io/webplayer/video.html?id={{ msg.ResiId }}&iframe=1&autoplay=1&mute=1&controls=1&showUnmuteButton=1"></iframe></div>
+      </div>
+      <div class="hcb-messages__body">
+        <p class="hcb-messages__desc">Join us from wherever you are.</p>
+        <p><a class="btn btn--primary" href="{{ msg.LiveUrl }}">Watch on the live page</a></p>
+      </div>
+    </div>
+    {%- elsif msg.HasMessage %}
+    <div class="hcb-messages__feature" data-hc-reveal>
+      <button class="hcb-print-lg" type="button" data-hc-watch>
+        <span class="hcb-print-lg__photo">{% if msg.Thumb != '' %}<img src="{{ msg.Thumb }}" alt="" loading="lazy" />{% endif %}<span class="hc-play" aria-hidden="true"><svg width="24" height="24"><use href="#i-play"/></svg></span></span>
+        <span class="hcb-print-lg__caption">{{ msg.ShortDate }}{% if msg.Speaker != '' %} · {{ msg.Speaker }}{% endif %}</span>
+        <span class="u-visually-hidden">Play {{ msg.Title | Escape }}</span>
+      </button>
+      <div class="hcb-messages__body">
+        {%- if msg.SeriesTitle != '' %}<a class="series-tag" href="{{ msg.SeriesUrl }}"><span>Series</span> {{ msg.SeriesTitle }}</a>{% endif %}
+        <h3 class="hcb-messages__title">{{ msg.Title }}</h3>
+        {%- if msg.Description != '' %}<p class="hcb-messages__desc">{{ msg.Description }}</p>{% endif %}
+        <p class="hcb-messages__actions">
+          <button class="btn btn--primary" type="button" data-hc-watch>Watch now</button>
+          <a class="btn btn--ghost" href="{{ msg.ArchiveUrl }}">All messages</a>
+        </p>
+      </div>
+    </div>
+    {%- else %}
+    <p class="hcb-messages__desc">New messages are on their way. Check back soon.</p>
+    {%- endif %}
+
+    {%- assign railCount = msg.Rail | Size %}
+    {%- if railCount > 0 %}
+    <h3 class="hcb-series__title">Recent series</h3>
+    <ul class="hcb-series" data-hc-stagger tabindex="0" aria-label="Recent series, scrollable">
+      {%- for s in msg.Rail %}
+      <li style="--hc-i: {{ forloop.index0 }}"><a class="hcb-series__print" href="{{ s.Url }}"><img src="/GetImage.ashx?guid={{ s.Image }}&amp;w=480&amp;h=270&amp;mode=crop" width="480" height="270" alt="{{ s.Title | Escape }}" loading="lazy" /></a></li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </div>
+  {% include '~~/Assets/Lava/HomeConcept/Player.lava' %}
+</section>
+
+{%- comment -%} ======================= SECTION 5: EVENTS ======================= {%- endcomment -%}
+{%- assign eventsMax = 6 -%}
+{%- capture eventsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Events.lava' %}{% endcapture -%}
+{%- assign events = eventsJson | Trim | FromJSON -%}
+{%- assign eventCount = events | Size %}
+<section class="hcb-events" aria-labelledby="hcb-events-title">
+  <div class="container">
+    <header class="hcb-head hcb-head--split" data-hc-reveal>
+      <div>
+        <p class="hcb-tape">What's happening</p>
+        <h2 id="hcb-events-title">Find your place to connect</h2>
+      </div>
+      <a class="btn btn--outline" href="/next-steps/events">All events</a>
+    </header>
+    {%- if eventCount == 0 %}
+    <p class="hcb-events__empty">There are no upcoming events right now. Check back soon.</p>
+    {%- else %}
+    <ul class="hcb-events__board" data-count="{{ eventCount }}" data-hc-stagger>
+      {%- for e in events %}
+      {%- assign teaser = e.Teaser | StripHtml | HtmlDecode | Trim | Truncate:110 %}
+      <li class="hcb-event" data-card style="--hc-i: {{ forloop.index0 }}">
+        <p class="hcb-event__tape">{{ e.Start | Date:'ddd' }} <strong>{{ e.Start | Date:'MMM d' }}</strong></p>
+        <div class="hcb-event__photo"><img src="/GetImage.ashx?guid={{ e.Photo }}&amp;w=720&amp;h=405&amp;mode=crop" alt="" loading="lazy" /></div>
+        <h3><a href="{{ e.Url }}" data-card-link>{{ e.Name }}</a>{% if e.IsNew == 1 %} <span class="hc-new">New</span>{% endif %}</h3>
+        <p class="hcb-event__meta">{{ e.Start | Date:'h:mmtt' | Downcase }}{% if e.Affinity != null and e.Affinity != '' %} · {{ e.Affinity }}{% endif %}</p>
+        {%- if teaser != '' %}<p class="hcb-event__teaser">{{ teaser }}</p>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </div>
+</section>
+
+{% include '~~/Assets/Lava/HomeConcept/Switcher.lava' %}

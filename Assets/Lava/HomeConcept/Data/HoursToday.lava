@@ -1,0 +1,55 @@
+{% comment %}
+    TODAY'S HOURS (data) — open / closed right now for a schedule category
+    of opening hours (the playground's 863, the office's 864), as JSON. The
+    same rules as the Kids page aside (Kids.lava): exclusion dates close a
+    session for the day. Capture it:
+
+      {%- assign hoursCategoryId = 863 -%}
+      {%- capture hoursJson %}{% include '~~/Assets/Lava/HomeConcept/Data/HoursToday.lava' %}{% endcapture -%}
+      {%- assign hours = hoursJson | Trim | FromJSON -%}
+
+    Needs the Sql Lava command.
+      hours.Status   open | later (opens later today) | done (closed for the
+                     day) | closed (no hours today)
+      hours.Text     'Open now until 1:00pm', 'Opens at 5:30pm', 'Closed for
+                     the day', 'Closed today'
+      hours.Hours    today's sessions, '9:00am–1:00pm & 5:30–8:00pm' (plain
+                     text: Escape it), or ''
+{% endcomment %}
+{%- assign playgroundScheduleCategoryId = hoursCategoryId | Default:863 | AsInteger -%}
+{%- capture hoursTodaySql %}{% include '~~/Assets/Lava/Partials/PlaygroundHoursSql.lava' %}{% endcapture -%}
+{%- assign hoursTodayName = 'Now' | Date:'dddd' -%}
+{%- sql return:'hoursTodayRows' securityenabled:'false' -%}
+    WITH {{ hoursTodaySql }}
+    SELECT REPLACE(f.[Span], '&ndash;', NCHAR(8211)) AS [Span], f.[StartMin], f.[EndMin], f.[StartText], f.[EndText]
+    FROM [f]
+    WHERE f.[DayName] = '{{ hoursTodayName }}' AND f.[ExcludedToday] = 0
+    ORDER BY f.[StartHm];
+{%- endsql -%}
+{%- assign hoursNowMin = 'Now' | Date:'H' | AsInteger | Times:60 -%}
+{%- assign hoursNowMinute = 'Now' | Date:'m' | AsInteger -%}
+{%- assign hoursNowMin = hoursNowMin | Plus:hoursNowMinute -%}
+{%- assign hoursText = '' -%}
+{%- assign hoursStatus = 'closed' -%}
+{%- assign hoursStatusText = 'Closed today' -%}
+{%- for session in hoursTodayRows -%}
+    {%- if forloop.first -%}
+        {%- assign hoursText = session.Span -%}
+        {%- assign hoursStatus = 'done' -%}
+        {%- assign hoursStatusText = 'Closed for the day' -%}
+    {%- else -%}
+        {%- assign hoursText = hoursText | Append:' & ' | Append:session.Span -%}
+    {%- endif -%}
+    {%- assign sessionStart = session.StartMin | AsInteger -%}
+    {%- assign sessionEnd = session.EndMin | AsInteger -%}
+    {%- if hoursStatus == 'done' -%}
+        {%- if hoursNowMin < sessionStart -%}
+            {%- assign hoursStatus = 'later' -%}
+            {%- assign hoursStatusText = 'Opens at ' | Append:session.StartText -%}
+        {%- elseif session.EndMin and hoursNowMin < sessionEnd -%}
+            {%- assign hoursStatus = 'open' -%}
+            {%- assign hoursStatusText = 'Open now until ' | Append:session.EndText -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endfor -%}
+{"Status":{{ hoursStatus | ToJSON }},"Text":{{ hoursStatusText | ToJSON }},"Hours":{{ hoursText | ToJSON }}}

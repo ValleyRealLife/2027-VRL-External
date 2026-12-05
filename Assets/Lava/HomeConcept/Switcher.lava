@@ -1,0 +1,15 @@
+{% comment %}
+    CONCEPT SWITCHER — last thing in each HomepageConceptN.lava: the review
+    pill (links to the four concept pages, this one current) and the
+    concepts' script. Needs hcCurrent (1–4); hcVersion comes from Head.lava.
+{% endcomment %}
+<!-- Review switcher (concepts only) -->
+<nav class="hc-switch" aria-label="Homepage concepts">
+  <span class="hc-switch__label">Concept</span>
+  <a href="/home-concept-1"{% if hcCurrent == 1 %} aria-current="page"{% endif %}><b>A</b> Video</a>
+  <a href="/home-concept-2"{% if hcCurrent == 2 %} aria-current="page"{% endif %}><b>B</b> People</a>
+  <a href="/home-concept-3"{% if hcCurrent == 3 %} aria-current="page"{% endif %}><b>C</b> Chapters</a>
+  <a href="/home-concept-4"{% if hcCurrent == 4 %} aria-current="page"{% endif %}><b>D</b> Live</a>
+</nav>
+
+<script defer src="{{ '~~/Assets/Scripts/home-concept.js' | ResolveRockUrl }}?v={{ hcVersion }}"></script>

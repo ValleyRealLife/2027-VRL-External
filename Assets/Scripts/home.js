@@ -126,6 +126,7 @@ window.VRLHome = { version: '1.5' };
      depends on stopping at an exact point in the scroll. */
   mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', function () {
     var stage = document.getElementById('stage');
+    if (!stage || !deck || !hero) return;   /* a page on this layout without the stage (the homepage concepts) */
     var cards = gsap.utils.toArray('#deck .nextstep-card');
     var mid = (cards.length - 1) / 2;
     var FAN_SCALE = 0.6;
@@ -207,6 +208,7 @@ window.VRLHome = { version: '1.5' };
 
   /* ---------- Desktop: the fan spreads into a loose row ---------- */
   mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', function () {
+    if (!deck || !hero) return;   /* no stage on this page */
     var cards = gsap.utils.toArray('#deck .nextstep-card');
     var mid = (cards.length - 1) / 2;   /* centre slot, whatever the card count */
     /* The landed row is loose, not ruled: each card a little high or low,

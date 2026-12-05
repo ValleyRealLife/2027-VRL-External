@@ -1,0 +1,68 @@
+{% comment %}
+    HOMEPAGE CONCEPTS — INDEX (the original /home-concept page). Each concept
+    now has its own page, so a request runs one concept's queries:
+
+      /home-concept-1   A Video      Assets/Lava/HomepageConcept1.lava
+      /home-concept-2   B People     Assets/Lava/HomepageConcept2.lava
+      /home-concept-3   C Chapters   Assets/Lava/HomepageConcept3.lava
+      /home-concept-4   D Live       Assets/Lava/HomepageConcept4.lava
+
+    This page runs no queries: it forwards to the concept viewed last (or 1;
+    old ?option=a|b|c|d links go to their page) and lists the four for
+    browsers without JavaScript.
+
+    ?debug=data shows the raw data the concepts read (service times and
+    seasons, the latest message, events, photos, the video, playground and
+    office hours), for checking the Rock schedules. It runs every query, so
+    only on request. Block: RockEntity, Sql (for the debug view).
+
+    Shared by the concepts: HomeConcept/Head.lava (stylesheet), Switcher.lava
+    (the pill + script), Player.lava (the message pop-up), Data/*.lava (the
+    data as JSON). Styles: Styles/home-concept.scss → home-concept.css.
+    Script: Assets/Scripts/home-concept.js.
+{% endcomment %}
+{%- if PageParameter.debug == 'data' %}
+<link rel="stylesheet" href="{{ '~~/Styles/home-concept.css' | ResolveRockUrl }}" />
+{%- capture serviceJson %}{% include '~~/Assets/Lava/HomeConcept/Data/ServiceTimes.lava' %}{% endcapture -%}
+{%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+{%- capture eventsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Events.lava' %}{% endcapture -%}
+{%- assign photoKeyword = 'worship' %}{% assign photoCount = 4 -%}
+{%- capture photosJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign videoMediaId = 734 -%}
+{%- capture videoJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Video.lava' %}{% endcapture -%}
+{%- assign hoursCategoryId = 863 -%}
+{%- capture hoursJson %}{% include '~~/Assets/Lava/HomeConcept/Data/HoursToday.lava' %}{% endcapture -%}
+{%- assign hoursCategoryId = 864 -%}
+{%- capture officeJson %}{% include '~~/Assets/Lava/HomeConcept/Data/HoursToday.lava' %}{% endcapture -%}
+{%- assign services = serviceJson | Trim | FromJSON -%}
+<pre id="hc-debug" style="white-space:pre-wrap;padding:200px 20px 40px;font-size:12px">
+SERVICES {{ serviceJson | Escape }}
+PARSED {% for r in services %}[{{ r.Kind }} | {{ r.Day }} | {{ r.Times | Escape }} | {{ r.Season }} | {{ r.Time }} | live {{ r.IsLive }} | away {{ r.DaysAway }}] {% endfor %}
+MESSAGES {{ messagesJson | Escape }}
+EVENTS {{ eventsJson | Truncate:1500 | Escape }}
+PHOTOS {{ photosJson | Escape }}
+VIDEO {{ videoJson | Escape }}
+PLAYGROUND {{ hoursJson | Escape }}
+OFFICE {{ officeJson | Escape }}
+</pre>
+{%- else %}
+{%- assign hcOption = PageParameter.option | Default:'' | Downcase | Trim -%}
+{%- case hcOption %}{% when 'b' %}{% assign hcGo = 2 %}{% when 'c' %}{% assign hcGo = 3 %}{% when 'd' %}{% assign hcGo = 4 %}{% when 'a' %}{% assign hcGo = 1 %}{% else %}{% assign hcGo = 0 %}{% endcase %}
+<script>
+  (function () {
+    var go = {{ hcGo }};
+    if (!go) { try { go = parseInt(localStorage.getItem('vrl-home-concept'), 10); } catch (e) {} }
+    if (!(go >= 1 && go <= 4)) go = 1;
+    location.replace('/home-concept-' + go + location.hash);
+  })();
+</script>
+<section class="container" style="padding: calc(var(--header-h) + 4rem) var(--gutter) 6rem; min-height: 70vh;">
+  <h1 style="font-size: 2rem; font-weight: 900; text-transform: uppercase;">Homepage concepts</h1>
+  <ul style="margin-top: 1.5rem; display: grid; gap: 0.75rem; font-weight: 700;">
+    <li><a href="/home-concept-1">A · Video</a></li>
+    <li><a href="/home-concept-2">B · People</a></li>
+    <li><a href="/home-concept-3">C · Chapters</a></li>
+    <li><a href="/home-concept-4">D · Live</a></li>
+  </ul>
+</section>
+{%- endif %}

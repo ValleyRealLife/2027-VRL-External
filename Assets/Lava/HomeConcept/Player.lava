@@ -1,0 +1,22 @@
+{% comment %}
+    MESSAGE PLAYER — the latest message in Rock's media player, in a pop-up
+    over the page. Any [data-hc-watch] button opens it (home-concept.js);
+    closing pauses it. Include it where msg (Data/Messages.lava) is set; it
+    renders nothing without a video. The player is laid out up front,
+    hidden, so Rock's player sizes itself (as home.js does on the homepage).
+{% endcomment %}
+{%- if msg.MediaId > 0 and msg.IsLive == false %}
+<div class="hc-player" id="hc-player" role="dialog" aria-modal="true" aria-label="Watch: {{ msg.Title | Escape }}" aria-hidden="true" data-open="false">
+  <div class="hc-player__scrim" data-hc-watch-close></div>
+  <div class="hc-player__box">
+    <div class="hc-player__frame">
+      {[ mediaplayer media:'{{ msg.MediaId }}' autoresumeindays:'14' combineplaystatisticsindays:'14' hidecontrolsstopped:'true' controls:'play-large,play,progress,current-time,duration,mute,volume,settings,airplay,fullscreen' ]}{[ endmediaplayer ]}
+    </div>
+    <p class="hc-player__caption"><strong>{{ msg.Title }}</strong>{% if msg.Speaker != '' %} · {{ msg.Speaker }}{% endif %}</p>
+    <button class="hc-player__close" type="button" data-hc-watch-close>
+      <span class="u-visually-hidden">Close the player</span>
+      <svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+</div>
+{%- endif %}

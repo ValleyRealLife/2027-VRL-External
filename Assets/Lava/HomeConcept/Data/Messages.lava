@@ -1,0 +1,139 @@
+{% comment %}
+    MESSAGES (data) — the latest message, its series, the recent series and
+    whether the service is live, as JSON (the homepage's rules, from
+    Assets/Lava/HomeMessages.lava). Capture it:
+
+      {%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+      {%- assign msg = messagesJson | Trim | FromJSON -%}
+
+    Needs the RockEntity Lava command.
+
+      msg.IsLive          true in the live window (Data/LiveNow.lava: Sundays
+                          7:45am–12:15pm, as HomeMessages.lava and the live page)
+      msg.LiveUrl         the live page
+      msg.ResiId          the Resi player's embed id
+      msg.HasMessage      false when no message has a video yet
+      msg.Title, Date ('December 1, 2026'), ShortDate ('Dec 1'), Speaker,
+      Description (plain text, 160 characters), Thumb (a 16:9 image URL),
+      MediaId             the VimeoMedia media element (0: none)
+      msg.SeriesTitle, SeriesUrl, SeriesImage (BinaryFile Guid)
+      msg.Rail            up to railSize (7) earlier series, newest first:
+                          Title, Url, Image (Guid)
+      msg.ArchiveUrl      all messages (the messages page)
+      msg.AllSeriesUrl    the messages page's All series list
+{% endcomment %}
+{%- assign messagesChannelId = 5 -%}
+{%- assign seriesChannelId = 4 -%}
+{%- assign railSize = railSize | Default:7 | AsInteger -%}
+{%- assign livePageUrl = '/watch/live' -%}
+{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
+{%- assign archiveUrl = '/watch/previous-messages' -%}
+{%- assign resiEmbedId = '692bc6a6-70a1-4fa1-af72-e1a7e7290763' -%}
+
+{%- comment -%} Live window: Data/LiveNow.lava (Sundays 7:45am–12:15pm) {%- endcomment -%}
+{%- capture liveNow %}{% include '~~/Assets/Lava/HomeConcept/Data/LiveNow.lava' %}{% endcapture -%}
+{%- assign isLive = false -%}
+{%- if liveNow contains 'true' %}{% assign isLive = true %}{% endif -%}
+
+{%- comment -%} The current message: the newest started, unexpired item with a video {%- endcomment -%}
+{%- assign messageItem = null -%}
+{%- assign seriesItem = null -%}
+{% contentchannelitem where:'ContentChannelId == 5' sort:'StartDateTime desc' limit:'25' %}
+    {%- for item in contentchannelitemItems -%}
+        {%- assign minutesUntilStart = 'Now' | DateDiff:item.StartDateTime,'m' -%}
+        {%- if minutesUntilStart > 0 %}{% continue %}{% endif -%}
+        {%- if item.ExpireDateTime != null and item.ExpireDateTime != empty -%}
+            {%- assign minutesUntilExpire = 'Now' | DateDiff:item.ExpireDateTime,'m' -%}
+            {%- if minutesUntilExpire < 0 %}{% continue %}{% endif -%}
+        {%- endif -%}
+        {%- assign itemMediaGuid = item | Attribute:'VimeoMedia','RawValue' | Trim -%}
+        {%- if itemMediaGuid == '' %}{% continue %}{% endif -%}
+        {%- assign messageItem = item -%}
+        {%- break -%}
+    {%- endfor -%}
+{% endcontentchannelitem %}
+
+{%- assign messageTitle = '' -%}{%- assign messageDate = '' -%}{%- assign messageShortDate = '' -%}
+{%- assign messageSpeaker = '' -%}{%- assign messageDesc = '' -%}{%- assign messageThumb = '' -%}
+{%- assign messageMediaId = 0 -%}
+{%- if messageItem -%}
+    {%- for association in messageItem.ParentItems -%}
+        {%- if association.ContentChannelItem.ContentChannelId == seriesChannelId -%}
+            {%- assign seriesItem = association.ContentChannelItem -%}
+            {%- break -%}
+        {%- endif -%}
+    {%- endfor -%}
+    {%- assign messageTitle = messageItem.Title -%}
+    {%- assign messageDate = messageItem.StartDateTime | Date:'MMMM d, yyyy' -%}
+    {%- assign messageShortDate = messageItem.StartDateTime | Date:'MMM d' -%}
+    {%- assign messageSpeaker = messageItem | Attribute:'Speaker' -%}
+    {%- assign messageDesc = messageItem.Content | StripHtml | Trim | Truncate:160 -%}
+    {%- assign messageMedia = messageItem | Attribute:'VimeoMedia','Object' -%}
+    {%- if messageMedia == '' or messageMedia == null -%}
+        {%- assign messageMediaGuid = messageItem | Attribute:'VimeoMedia','RawValue' | Trim -%}
+        {%- if messageMediaGuid != '' -%}
+            {% mediaelement where:'Guid == "{{ messageMediaGuid }}"' limit:'1' %}
+                {%- assign messageMedia = mediaelementItems | First -%}
+            {% endmediaelement %}
+        {%- endif -%}
+    {%- endif -%}
+    {%- if messageMedia != '' and messageMedia != null -%}
+        {%- assign messageMediaId = messageMedia.Id -%}
+        {%- assign thumbData = messageMedia.ThumbnailDataJson | FromJSON -%}
+        {%- assign thumbCount = thumbData | Size -%}
+        {%- if thumbCount > 3 -%}
+            {%- assign messageThumb = thumbData[3].Link -%}
+        {%- elsif thumbCount > 0 -%}
+            {%- assign lastThumb = thumbData | Last -%}
+            {%- assign messageThumb = lastThumb.Link -%}
+        {%- endif -%}
+    {%- endif -%}
+{%- endif -%}
+
+{%- assign seriesTitle = '' -%}{%- assign seriesImageGuid = '' -%}{%- assign seriesUrl = '' -%}
+{%- if seriesItem -%}
+    {%- assign seriesTitle = seriesItem.Title -%}
+    {%- assign seriesImageGuid = seriesItem | Attribute:'SeriesImage','RawValue' -%}
+    {%- assign seriesUrl = seriesUrlBase | Append:seriesItem.PrimarySlug -%}
+{%- endif -%}
+{%- if messageThumb == '' and seriesImageGuid != '' -%}
+    {%- capture messageThumb %}/GetImage.ashx?guid={{ seriesImageGuid }}&w=960&h=540&mode=crop{% endcapture -%}
+{%- endif -%}
+
+{%- comment -%} The recent series: newest started, with a graphic, not the current one {%- endcomment -%}
+{%- assign railCount = 0 -%}
+{%- capture railJson -%}
+{% contentchannelitem where:'ContentChannelId == 4' sort:'StartDateTime desc' limit:'20' %}
+    {%- for railItem in contentchannelitemItems -%}
+        {%- if railCount >= railSize %}{% break %}{% endif -%}
+        {%- if seriesItem and railItem.Id == seriesItem.Id %}{% continue %}{% endif -%}
+        {%- assign railMinutesUntilStart = 'Now' | DateDiff:railItem.StartDateTime,'m' -%}
+        {%- if railMinutesUntilStart > 0 %}{% continue %}{% endif -%}
+        {%- assign railImageGuid = railItem | Attribute:'SeriesImage','RawValue' | Trim -%}
+        {%- if railImageGuid == '' %}{% continue %}{% endif -%}
+        {%- assign railUrl = seriesUrlBase | Append:railItem.PrimarySlug -%}
+        {%- if railCount > 0 %},{% endif -%}
+        {"Title":{{ railItem.Title | ToJSON }},"Url":{{ railUrl | ToJSON }},"Image":{{ railImageGuid | ToJSON }}}
+        {%- assign railCount = railCount | Plus:1 -%}
+    {%- endfor -%}
+{% endcontentchannelitem %}
+{%- endcapture -%}
+{
+"IsLive":{% if isLive %}true{% else %}false{% endif %},
+"LiveUrl":{{ livePageUrl | ToJSON }},
+"ResiId":{{ resiEmbedId | ToJSON }},
+"HasMessage":{% if messageItem %}true{% else %}false{% endif %},
+"Title":{{ messageTitle | ToJSON }},
+"Date":{{ messageDate | ToJSON }},
+"ShortDate":{{ messageShortDate | ToJSON }},
+"Speaker":{{ messageSpeaker | ToJSON }},
+"Description":{{ messageDesc | ToJSON }},
+"Thumb":{{ messageThumb | ToJSON }},
+"MediaId":{{ messageMediaId | AsInteger | Default:0 }},
+"SeriesTitle":{{ seriesTitle | ToJSON }},
+"SeriesUrl":{{ seriesUrl | ToJSON }},
+"SeriesImage":{{ seriesImageGuid | ToJSON }},
+"ArchiveUrl":{{ archiveUrl | ToJSON }},
+"AllSeriesUrl":{{ archiveUrl | Append:'#sermons-series-title' | ToJSON }},
+"Rail":[{{ railJson | Trim }}]
+}

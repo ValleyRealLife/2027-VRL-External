@@ -41,6 +41,10 @@ Rock v18's NextGen theme system: `theme.json` registers the theme and its admin 
 | `Assets/Lava/EventRelated.lava` | HTML block include under the event detail block: "You might also like" rail (shared audiences, then page views from the Interaction table, then soonest) |
 | `Assets/Lava/Partials/EventVisibleOccurrences.lava` | Shared SQL CTEs: upcoming occurrences past their PromotionStart, with IsNew (Events.lava, EventRelated.lava) |
 | `Assets/Lava/Partials/EventCard.lava` | The event card, shared by HomeEvents.lava and Events.lava |
+| `Assets/Lava/HomepageConcept1–4.lava` | Four homepage directions to compare, one page each (`/home-concept-1` … `-4`, Homepage layout, so a request runs one concept's queries), linked by a floating review pill (`HomeConcept/Switcher.lava`; `HomeConcept/Head.lava` links the stylesheet). 1 Video (media 734 settling into a rounded frame), 2 People (Photo Gallery prints, keyword worship, around the headline), 3 Chapters (editorial: the video inside the headline, numbered chapters, rows whose photo follows the pointer), 4 Live ("this week at VRL" bento: next service countdown, playground open now, latest message). Each is self-contained SECTIONS (hero, next steps, family, messages, events) that read their own data and carry their own classes, so the chosen one splits into one HTML block per section |
+| `Assets/Lava/HomepageConcept.lava` | Not on a page now (the original `/home-concept` route is gone). Included by a page, it forwards to the concept viewed last, and `?debug=data` shows the raw data the concepts read (every query, so only on request) |
+| `Assets/Lava/HomeConcept/Data/*.lava` | The concepts' data as JSON (capture the include, then `FromJSON`; Rock's include doesn't hand variables back): `ServiceTimes` (schedule category 534 weekly, 483 Christmas and 484 Easter dated, child categories included, exclusion dates, the next service), `Messages` (HomeMessages.lava's rules), `Events` (HomeEvents.lava's query), `Photos` (Photo Gallery by keyword), `Video` (a media element's MP4s and poster), `HoursToday` (open / closed now for 863 playground or 864 office), `NextSteps` (the five cards) |
+| `Assets/Lava/HomeConcept/Player.lava` | The latest message in Rock's media player, in a pop-up any `[data-hc-watch]` button opens |
 | `Assets/Lava/Footer.lava` | HTML block include: the menu reflected (reads the page tree), visit info, bar |
 | `Assets/Lava/SubpageList.lava` | HTML block include for Landing pages: the current page's children as alternating image cards (`PageImage`, optional `CallToAction` page attributes) |
 | `Assets/Lava/PopularPages.lava` | HTML block include (first used on the 404 page): the most-viewed pages one level below the nav sections, ranked from the Interaction table over 90 days |
@@ -61,11 +65,13 @@ Rock v18's NextGen theme system: `theme.json` registers the theme and its admin 
 | `Assets/Lava/Partials/IconSprite.lava` | The inline SVG icon sprite + logo ink filter, included once by `Site.Master` |
 | `Assets/Scripts/theme.js` | Site-wide behaviour: header, mega menu, drawer, care dialog, cover sections, footer reveal |
 | `Assets/Scripts/home.js` | Homepage only: Messages player, GSAP choreography (the events rail arrows are in theme.js) |
+| `Assets/Scripts/home-concept.js` | The concept pages only: background videos (pause toggle, poster under reduced motion), the header over dark sections, entrances, the message pop-up, photo swaps, drift, C's pointer photos and chapter bar, D's countdown and spotlight |
 | `Styles/theme.scss` | Entry point: Rock's marker comments, partial order, `core.css` import |
 | `Styles/_tokens.scss` | Rock base tokens (must match `theme.json`) + the VRL tiers + light-mode lock |
 | `Styles/_base.scss` … `_page.scss` | One partial per region: base, utility bar, header, care modal, footer, interior page |
 | `Styles/_site-alert.scss` | The global alert banner, including how to add seasonal looks (e.g. `alert-christmas`) |
 | `Styles/_home.scss` | Homepage section styles (also the event card and rail, used by the events page) |
+| `Styles/home-concept.scss` | The concept pages only, built by `tools/build.mjs` to its own `home-concept.css` (linked by `HomeConcept/Head.lava`, never in theme.css): `hc-` shared, `hca-`…`hcd-` per direction |
 | `Styles/_events.scss` | The events page: filter chips, count, All events grid |
 | `Styles/_content.scss` | Content pages (hand-built HTML in an HTML block): lead, ink band, pull quote, photo split, verse, meeting times, photo mosaic, image gallery, social pills, photo placeholders, tiles, books, FAQ, the **On this page** glass jump list (`.content-toc-scope`, highlight in theme.js), numbered items, scripture lines, green panel, photos, photo cards |
 | `Resources/PageContent/` | Content pages' source: the approved text (`.md`) and the HTML block content built from it (`OurBeliefs.html`), plus notes explaining a page's changes for approval (`Care-notes.md`, `Lifegroups-notes.md`) |
@@ -139,6 +145,7 @@ Blocks to add on the site (parent page **41952**). The first three go at the Sit
 | Main (homepage only, Page level) | HTML Content | content: `{% include '~~/Assets/Lava/Home.lava' %}` · Cache Duration: 0 while iterating |
 | Main (homepage only, Page level, after the Home block) | HTML Content | content: `{% include '~~/Assets/Lava/HomeMessages.lava' %}` · Enabled Lava Commands: **RockEntity** · Cache Duration: 0 while iterating |
 | Main (homepage only, Page level, after the Messages block, last in the zone) | HTML Content | content: `{% include '~~/Assets/Lava/HomeEvents.lava' %}` · Enabled Lava Commands: **Sql** · Cache Duration: 0 while iterating |
+| Main (`/home-concept-1` … `-4`, Homepage layout; one page per concept) | HTML Content | content: `{% include '~~/Assets/Lava/HomepageConcept1.lava' %}` (2, 3, 4 on the others) · Enabled Lava Commands: **RockEntity, Sql** · Cache Duration: 0 while iterating |
 | Main (events page on InnerDefault) | HTML Content | content: `{% include '~~/Assets/Lava/Events.lava' %}` · Enabled Lava Commands: **Sql** · Cache Duration: 0 while iterating |
 | Main (event detail page on InnerDefault, route `events/{EventOccurrenceId}`) | Calendar Event Item Occurrence Lava | Lava Template: `{% include '~~/Assets/Lava/EventDetail.lava' %}` · Set Page Title: Yes · Registration Page: the registration page |
 | Main (event detail page, after the occurrence block) | HTML Content | content: `{% include '~~/Assets/Lava/EventRelated.lava' %}` · Enabled Lava Commands: **Sql** · Cache Duration: 0 while iterating |

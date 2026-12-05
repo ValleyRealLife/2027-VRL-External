@@ -1,0 +1,13 @@
+{% comment %}
+    LIVE NOW (data) — "true" while the service is streaming, else "false".
+    The same window as the live homepage (HomeMessages.lava) and the watch
+    live page (LiveService.lava): Sundays 7:45am–12:15pm, Rock's clock. A
+    fixed window in Lava, not a Rock schedule: the one place to change it
+    for the concepts (the hero's Live now tag, the Messages section).
+      {%- capture liveNow %}{% include '~~/Assets/Lava/HomeConcept/Data/LiveNow.lava' %}{% endcapture -%}
+      {%- if liveNow contains 'true' %} … {% endif -%}
+    Under a block cache the state can lag by up to the cache duration.
+{% endcomment %}
+{%- assign liveNowDay = 'Now' | Date:'dddd' -%}
+{%- assign liveNowTime = 'Now' | Date:'HHmm' | AsInteger -%}
+{%- if liveNowDay == 'Sunday' and liveNowTime >= 745 and liveNowTime <= 1215 %}true{% else %}false{% endif -%}

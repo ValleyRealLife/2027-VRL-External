@@ -1,0 +1,51 @@
+{% comment %}
+    PHOTOS (data) — random public Photo Gallery photos (file type 37) with a
+    keyword (Image Keywords, defined type 187), as JSON. Capture it:
+
+      {%- assign photoKeyword = 'worship' -%}{%- assign photoCount = 12 -%}
+      {%- capture photosJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+      {%- assign photos = photosJson | Trim | FromJSON -%}
+
+    Needs the Sql Lava command. Options (assign before the include):
+      photoKeyword   keyword names, comma-separated, any of them (lowercase)
+      photoCount     how many (default 12)
+      photoMinRating 0–5 (default 0)
+    Each photo: Guid, Width, Height, Wide (1 when landscape), Alt (the
+    photo's description, or empty).
+    (The same rules as the image shortcodes, Partials/ImageQuery.lava:
+    IsPublic No hides a photo.)
+{% endcomment %}
+{%- assign photoKeyword = photoKeyword | Default:'worship' | Downcase -%}
+{%- assign photoCount = photoCount | Default:12 | AsInteger -%}
+{%- assign photoMinRating = photoMinRating | Default:0 | AsInteger -%}
+{%- sql keyword:'{{ photoKeyword }}' take:'{{ photoCount }}' rating:'{{ photoMinRating }}' return:'photoRows' securityenabled:'false' -%}
+DECLARE @BinaryFileEntityTypeId int = (SELECT Id FROM EntityType WHERE Name = 'Rock.Model.BinaryFile');
+DECLARE @KeywordsAttributeId int = (SELECT Id FROM Attribute WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Keywords' AND EntityTypeQualifierColumn = 'BinaryFileTypeId' AND EntityTypeQualifierValue = '37');
+DECLARE @RatingAttributeId int = (SELECT Id FROM Attribute WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'Rating' AND EntityTypeQualifierColumn = 'BinaryFileTypeId' AND EntityTypeQualifierValue = '37');
+DECLARE @PublicAttributeId int = (SELECT Id FROM Attribute WHERE EntityTypeId = @BinaryFileEntityTypeId AND [Key] = 'IsPublic' AND EntityTypeQualifierColumn = 'BinaryFileTypeId' AND EntityTypeQualifierValue = '37');
+DECLARE @MinRating int = ISNULL(TRY_CAST(NULLIF(@rating, '') AS int), 0);
+DECLARE @Kw TABLE (g varchar(40));
+INSERT @Kw
+SELECT DISTINCT LOWER(CAST(dv.Guid AS varchar(36)))
+FROM (SELECT LTRIM(RTRIM(value)) AS v FROM STRING_SPLIT(@keyword, ',')) t
+INNER JOIN DefinedValue dv ON dv.DefinedTypeId = 187 AND LOWER(dv.Value) = LOWER(t.v)
+WHERE t.v <> '';
+SELECT (
+    SELECT TOP (ISNULL(TRY_CAST(@take AS int), 12))
+           LOWER(CAST(bf.Guid AS varchar(36))) AS [Guid], bf.Width, bf.Height,
+           CASE WHEN ISNULL(bf.Width, 0) > ISNULL(bf.Height, 0) THEN 1 ELSE 0 END AS [Wide],
+           ISNULL(bf.Description, '') AS [Alt]
+    FROM BinaryFile bf
+    LEFT JOIN AttributeValue kw ON kw.AttributeId = @KeywordsAttributeId AND kw.EntityId = bf.Id
+    LEFT JOIN AttributeValue rt ON rt.AttributeId = @RatingAttributeId AND rt.EntityId = bf.Id
+    LEFT JOIN AttributeValue pub ON pub.AttributeId = @PublicAttributeId AND pub.EntityId = bf.Id
+    WHERE bf.BinaryFileTypeId = 37
+      AND bf.IsTemporary = 0
+      AND LOWER(LTRIM(RTRIM(ISNULL(pub.Value, '')))) NOT IN ('false', 'no', 'f', 'n', '0')
+      AND EXISTS (SELECT 1 FROM @Kw k WHERE ',' + LOWER(ISNULL(kw.Value, '')) + ',' LIKE '%,' + k.g + ',%')
+      AND (@MinRating = 0 OR ISNULL(CAST(TRY_CAST(NULLIF(rt.Value, '') AS decimal(9, 2)) AS int), 0) >= @MinRating)
+    ORDER BY NEWID()
+    FOR JSON PATH
+) AS [Json];
+{%- endsql -%}
+{%- for photoRow in photoRows %}{{ photoRow.Json }}{% endfor -%}

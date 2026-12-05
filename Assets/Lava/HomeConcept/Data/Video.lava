@@ -1,0 +1,48 @@
+{% comment %}
+    BACKGROUND VIDEO (data) — a Rock media element's files and thumbnails as
+    JSON, for a muted, looping background <video> (not Rock's player: no
+    controls, no statistics). Capture it:
+
+      {%- assign videoMediaId = 734 -%}
+      {%- capture videoJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Video.lava' %}{% endcapture -%}
+      {%- assign bgVideo = videoJson | Trim | FromJSON -%}
+
+    Needs the Sql Lava command.
+      bgVideo.Small    an MP4 about 960 wide (phones)
+      bgVideo.Large    an MP4 up to 1920 wide
+      bgVideo.Poster   a thumbnail about 1280 wide (shown until it plays, and
+                       instead of it with reduced motion)
+    Empty strings when the media element has none.
+{% endcomment %}
+{%- assign videoMediaId = videoMediaId | Default:734 | AsInteger -%}
+{%- sql return:'videoRows' securityenabled:'false' -%}
+SELECT TOP 1
+       CASE WHEN ISJSON(m.[FileDataJson]) = 1 THEN m.[FileDataJson] ELSE '[]' END AS [Files],
+       CASE WHEN ISJSON(m.[ThumbnailDataJson]) = 1 THEN m.[ThumbnailDataJson] ELSE '[]' END AS [Thumbs]
+FROM [MediaElement] m
+WHERE m.[Id] = {{ videoMediaId }};
+{%- endsql -%}
+{%- assign videoSmall = '' -%}{%- assign videoSmallW = 0 -%}
+{%- assign videoLarge = '' -%}{%- assign videoLargeW = 0 -%}
+{%- assign videoPoster = '' -%}{%- assign videoPosterW = 0 -%}
+{%- for videoRow in videoRows -%}
+    {%- assign videoFiles = videoRow.Files | FromJSON -%}
+    {%- for f in videoFiles -%}
+        {%- assign fFormat = f.Format | Downcase -%}
+        {%- assign fLink = f.Link | Default:'' -%}
+        {%- if fLink == '' %}{% continue %}{% endif -%}
+        {%- unless fFormat contains 'mp4' or fLink contains '.mp4' or fLink contains 'progressive' %}{% continue %}{% endunless -%}
+        {%- assign fW = f.Width | Default:0 | AsInteger -%}
+        {%- comment -%} Large: the widest up to 1920. Small: the widest up to 960 (else the narrowest) {%- endcomment -%}
+        {%- if fW <= 1920 and fW > videoLargeW %}{% assign videoLarge = fLink %}{% assign videoLargeW = fW %}{% endif -%}
+        {%- if fW <= 960 and fW > videoSmallW %}{% assign videoSmall = fLink %}{% assign videoSmallW = fW %}{% endif -%}
+    {%- endfor -%}
+    {%- assign videoThumbs = videoRow.Thumbs | FromJSON -%}
+    {%- for t in videoThumbs -%}
+        {%- assign tW = t.Width | Default:0 | AsInteger -%}
+        {%- if tW <= 1920 and tW > videoPosterW %}{% assign videoPoster = t.Link %}{% assign videoPosterW = tW %}{% endif -%}
+    {%- endfor -%}
+{%- endfor -%}
+{%- if videoSmall == '' %}{% assign videoSmall = videoLarge %}{% endif -%}
+{%- if videoLarge == '' %}{% assign videoLarge = videoSmall %}{% endif -%}
+{"Small":{{ videoSmall | ToJSON }},"Large":{{ videoLarge | ToJSON }},"Poster":{{ videoPoster | ToJSON }}}

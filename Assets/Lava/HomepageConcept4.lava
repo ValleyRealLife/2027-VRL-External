@@ -1,0 +1,307 @@
+{% comment %}
+    HOMEPAGE CONCEPT 4 of 4 — /home-concept-4 (Homepage layout), HTML
+    block in the Main zone:
+      Block content:          {% include '~~/Assets/Lava/HomepageConcept4.lava' %}
+      Enabled Lava Commands:  RockEntity, Sql
+      Cache Duration:         0 while iterating
+    One page per concept (one concept's queries per request); the review
+    pill links the four (HomeConcept/Head.lava first, Switcher.lava last).
+
+    CONCEPT D · LIVE — the surprise. The homepage as "this week at VRL": a
+    bento of tiles that are true right now. A greeting for the time of day;
+    the next service counting down (or "Happening now"); the indoor
+    playground open or closed; the latest message; the next events. Every
+    section is a bento with the same tiles, radius and status dots, and a
+    soft spotlight follows the pointer across them. It reads like an app
+    dashboard more than a brochure, which is the point: a reason to come
+    back on Tuesday, not just on Sunday.
+
+    SECTIONS (hcd-*), each self-contained:
+      1 Hero          Sql, RockEntity  greeting, service times + countdown, video,
+                                   photos, the latest message
+      2 Next steps    —            Data/NextSteps.lava
+      3 Family        Sql          playground hours today (863), photos (kids, students)
+      4 Messages      RockEntity   Data/Messages.lava + the player
+      5 Events        Sql          Data/Events.lava
+{% endcomment %}
+{%- assign hcCurrent = 4 -%}
+{% include '~~/Assets/Lava/HomeConcept/Head.lava' %}
+
+{%- comment -%} ======================= SECTION 1: HERO ======================= {%- endcomment -%}
+{%- capture serviceJson %}{% include '~~/Assets/Lava/HomeConcept/Data/ServiceTimes.lava' %}{% endcapture -%}
+{%- assign services = serviceJson | Trim | FromJSON -%}
+{%- assign videoMediaId = 734 -%}
+{%- capture videoJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Video.lava' %}{% endcapture -%}
+{%- assign bgVideo = videoJson | Trim | FromJSON -%}
+{%- assign photoKeyword = 'worship' %}{% assign photoCount = 10 -%}
+{%- capture photosJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign photos = photosJson | Trim | FromJSON -%}
+{%- assign svcNext = null -%}{%- assign seasonName = '' -%}
+{%- for r in services -%}
+    {%- if r.Kind == 'next' %}{% assign svcNext = r %}{% endif -%}
+    {%- if r.Kind == 'season' and seasonName == '' %}{% assign seasonName = r.Season %}{% endif -%}
+{%- endfor -%}
+{%- assign nowHour = 'Now' | Date:'H' | AsInteger -%}
+{%- if nowHour < 12 %}{% assign greeting = 'Good morning' %}{% elsif nowHour < 17 %}{% assign greeting = 'Good afternoon' %}{% else %}{% assign greeting = 'Good evening' %}{% endif -%}
+{%- assign nowIso = 'Now' | Date:'yyyy-MM-ddTHH:mm:ss' -%}
+{%- assign countdownText = '' -%}
+{%- if svcNext and svcNext.IsLive != 1 -%}
+    {%- assign minsAway = 'Now' | DateDiff:svcNext.Start,'m' | AsInteger -%}
+    {%- assign daysAway = minsAway | DividedBy:1440 | Floor -%}
+    {%- assign hrsAway = minsAway | Modulo:1440 | DividedBy:60 | Floor -%}
+    {%- assign mAway = minsAway | Modulo:60 -%}
+    {%- if daysAway > 0 -%}
+        {%- capture countdownText %}in {{ daysAway }} day{% if daysAway != 1 %}s{% endif %}{% if hrsAway > 0 %}, {{ hrsAway }} hr{% if hrsAway != 1 %}s{% endif %}{% endif %}{% endcapture -%}
+    {%- elsif hrsAway > 0 -%}
+        {%- capture countdownText %}in {{ hrsAway }} hr{% if hrsAway != 1 %}s{% endif %}, {{ mAway }} min{% endcapture -%}
+    {%- else -%}
+        {%- capture countdownText %}in {{ mAway }} min{% endcapture -%}
+    {%- endif -%}
+{%- endif -%}
+{%- assign poolJson = '' -%}
+{%- for p in photos offset:1 -%}
+    {%- capture poolJson %}{{ poolJson }}{% unless forloop.first %},{% endunless %}"/GetImage.ashx?guid={{ p.Guid }}&w=640"{% endcapture -%}
+{%- endfor %}
+<section class="hcd-hero" aria-labelledby="hcd-title">
+  <div class="container">
+    <div class="hcd-hello" data-hc-reveal>
+      <p><strong>{{ greeting }}.</strong> Here's this week at VRL.</p>
+      <p class="hcd-hello__date">{{ 'Now' | Date:'dddd, MMMM d' }}</p>
+    </div>
+
+    <div class="hcd-bento hcd-bento--hero" data-hc-stagger>
+      <div class="hcd-tile hcd-tile--video" data-hc-dark-tile style="--hc-i: 0">
+        <div class="hc-video" id="hcd-video" data-hc-video data-src-sm="{{ bgVideo.Small | Escape }}" data-src-lg="{{ bgVideo.Large | Escape }}">
+          <video muted loop playsinline preload="none"{% if bgVideo.Poster != '' %} poster="{{ bgVideo.Poster | Escape }}"{% endif %} aria-hidden="true"></video>
+        </div>
+        <div class="hcd-tile__scrim" aria-hidden="true"></div>
+        <p class="hcd-tile__kicker">Valley Real Life · Spokane Valley</p>
+        <h1 id="hcd-title" class="hcd-hero__title"><span>Real People</span><span class="u-visually-hidden"> </span><span>Real Life</span></h1>
+        <button class="hc-video-toggle hcd-tile__toggle" type="button" data-hc-video-toggle="hcd-video" aria-pressed="false">
+          <svg class="hc-video-toggle__pause" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+          <svg class="hc-video-toggle__play" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5Z"/></svg>
+          <span class="u-visually-hidden" data-hc-video-label>Pause the background video</span>
+        </button>
+      </div>
+
+      {%- if svcNext %}
+      <div class="hcd-tile hcd-tile--next" style="--hc-i: 1"{% if svcNext.IsLive != 1 %} data-hc-countdown data-start="{{ svcNext.Start }}" data-end="{{ svcNext.End }}" data-now="{{ nowIso }}"{% endif %}>
+        {%- if svcNext.IsLive == 1 %}
+        <p class="hcd-label"><span class="hc-dot hc-dot--live" aria-hidden="true"></span>Happening now</p>
+        <p class="hcd-next__day">{{ svcNext.Time }}</p>
+        <p class="hcd-next__count">service</p>
+        <a class="btn btn--primary btn--sm" href="/watch/live">Watch live</a>
+        {%- else %}
+        <p class="hcd-label"><span class="hc-dot" aria-hidden="true"></span>{% if svcNext.Season != '' %}{{ svcNext.Season }} at VRL{% else %}Next service{% endif %}</p>
+        <p class="hcd-next__day">{{ svcNext.When }}</p>
+        <p class="hcd-next__time">{{ svcNext.Time }}</p>
+        <p class="hcd-next__count" data-hc-countdown-text>{{ countdownText }}</p>
+        {%- endif %}
+      </div>
+      {%- endif %}
+
+      <div class="hcd-tile hcd-tile--discover" data-card style="--hc-i: 2">
+        <p class="hcd-tile__small">New here?</p>
+        <p class="hcd-discover__title"><a href="/discover-vrl" data-card-link>Discover VRL</a></p>
+        <span class="hcd-round" aria-hidden="true"><svg width="22" height="22"><use href="#i-arrow-up-right"/></svg></span>
+      </div>
+
+      <div class="hcd-tile hcd-tile--times" style="--hc-i: 3">
+        <p class="hcd-label">Every week</p>
+        <dl class="hcd-times">
+          {%- for r in services %}{% if r.Kind == 'week' %}
+          <div><dt>{{ r.Day }}</dt><dd>{{ r.Times | Escape }}</dd></div>
+          {%- endif %}{% endfor %}
+          {%- if seasonName != '' %}
+          <div class="hcd-times__season"><dt>{{ seasonName }}</dt><dd>
+            {%- for r in services %}{% if r.Kind == 'season' %}<span>{{ r.ShortDay }} · {{ r.Times | Escape }}</span>{% endif %}{% endfor -%}
+          </dd></div>
+          {%- endif %}
+        </dl>
+      </div>
+
+      {%- assign firstPhoto = photos | First %}
+      {%- if firstPhoto %}
+      <div class="hcd-tile hcd-tile--photo" style="--hc-i: 4" aria-hidden="true">
+        <div class="hcd-photo" data-hc-swap data-hc-swap-every="4200" data-hc-swap-pool='[{{ poolJson }}]'>
+          <div class="hcd-photo__tile" data-hc-swap-tile><img src="/GetImage.ashx?guid={{ firstPhoto.Guid }}&amp;w=640" alt="" /></div>
+        </div>
+        <p class="hcd-chip">Sundays at VRL</p>
+      </div>
+      {%- endif %}
+
+      {%- assign railSize = 3 -%}
+      {%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+      {%- assign heroMsg = messagesJson | Trim | FromJSON %}
+      {%- if heroMsg.HasMessage %}
+      <div class="hcd-tile hcd-tile--msg" style="--hc-i: 5">
+        <button class="hcd-msg__thumb" type="button" data-hc-watch>{% if heroMsg.Thumb != '' %}<img src="{{ heroMsg.Thumb }}" alt="" loading="lazy" />{% endif %}<span class="hc-play" aria-hidden="true"><svg width="18" height="18"><use href="#i-play"/></svg></span><span class="u-visually-hidden">Play {{ heroMsg.Title | Escape }}</span></button>
+        <div>
+          <p class="hcd-label">{% if heroMsg.IsLive %}<span class="hc-dot hc-dot--live" aria-hidden="true"></span>Live now{% else %}Latest message{% endif %}</p>
+          <p class="hcd-msg__title"><a href="#hcd-messages">{{ heroMsg.Title }}</a></p>
+          <p class="hcd-msg__meta">{{ heroMsg.ShortDate }}{% if heroMsg.Speaker != '' %} · {{ heroMsg.Speaker }}{% endif %}</p>
+        </div>
+      </div>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} ===================== SECTION 2: NEXT STEPS ===================== {%- endcomment -%}
+{%- capture stepsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/NextSteps.lava' %}{% endcapture -%}
+{%- assign steps = stepsJson | Trim | FromJSON %}
+<section class="hcd-section" aria-labelledby="hcd-steps-title">
+  <div class="container">
+    <header class="hcd-head" data-hc-reveal>
+      <p class="hcd-label"><span class="hc-dot" aria-hidden="true"></span>Next steps</p>
+      <h2 id="hcd-steps-title">What's your next right step?</h2>
+    </header>
+    <ul class="hcd-bento hcd-bento--steps" data-hc-stagger>
+      {%- for step in steps %}
+      <li class="hcd-tile hcd-tile--step" data-card style="--hc-i: {{ forloop.index0 }}">
+        <img src="/GetImage.ashx?guid={{ step.Image }}&amp;w={% if forloop.first %}1000{% else %}560{% endif %}" alt="" loading="lazy" decoding="async" />
+        <div class="hcd-step__body">
+          <h3><a href="{{ step.Url }}" data-card-link>{{ step.Title }}</a></h3>
+          {%- if forloop.first %}<p>{{ step.Line }}</p>{% endif %}
+          <span class="hcd-step__go" aria-hidden="true">{{ step.Action }}<svg width="14" height="14"><use href="#i-arrow-right"/></svg></span>
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+{%- comment -%} ======================= SECTION 3: FAMILY ======================= {%- endcomment -%}
+{%- assign hoursCategoryId = 863 -%}
+{%- capture hoursJson %}{% include '~~/Assets/Lava/HomeConcept/Data/HoursToday.lava' %}{% endcapture -%}
+{%- assign playground = hoursJson | Trim | FromJSON -%}
+{%- assign photoKeyword = 'kids' %}{% assign photoCount = 1 -%}
+{%- capture kidsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign kidsPhoto = kidsJson | Trim | FromJSON | First -%}
+{%- assign photoKeyword = 'students' %}{% assign photoCount = 1 -%}
+{%- capture studentsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+{%- assign studentPhoto = studentsJson | Trim | FromJSON | First %}
+<section class="hcd-section" aria-labelledby="hcd-family-title">
+  <div class="container">
+    <header class="hcd-head" data-hc-reveal>
+      <p class="hcd-label"><span class="hc-dot" aria-hidden="true"></span>Family ministry</p>
+      <h2 id="hcd-family-title">Room for every age</h2>
+    </header>
+    <div class="hcd-bento hcd-bento--family" data-hc-stagger>
+      <article class="hcd-tile hcd-tile--kids" data-card style="--hc-i: 0" aria-labelledby="hcd-kids-title">
+        <p class="hcd-tile__small">Birth through 5th grade</p>
+        <h3 id="hcd-kids-title"><a href="/ministries/kids" data-card-link><img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids" /></a></h3>
+        <p>Safe, simple check-in and a team that can't wait to meet your family.</p>
+        <span class="btn btn--ink btn--sm">Meet VRL Kids</span>
+        <img class="hcd-kids__pop" src="{{ '~~/Assets/Images/KidCircle.webp' | ResolveRockUrl }}" width="804" height="819" alt="" loading="lazy" />
+      </article>
+      <article class="hcd-tile hcd-tile--students" data-card style="--hc-i: 1" aria-labelledby="hcd-students-title">
+        <p class="hcd-tile__small">Middle school &amp; high school</p>
+        <h3 id="hcd-students-title"><a href="/ministries/students" data-card-link>VRL Students</a></h3>
+        <p>A place to belong, grow in Jesus and find out church is anything but boring.</p>
+        <span class="btn btn--primary btn--sm">Meet VRL Students</span>
+        <img class="hcd-students__scrap" src="{{ '~~/Assets/Images/StudentFrame2.webp' | ResolveRockUrl }}" width="778" height="936" alt="" loading="lazy" />
+      </article>
+      <div class="hcd-tile hcd-tile--play" data-card style="--hc-i: 2">
+        <p class="hcd-label" data-status="{{ playground.Status }}"><span class="hc-dot" aria-hidden="true"></span>{{ playground.Text }}</p>
+        <h3><a href="/ministries/kids#playground" data-card-link>Indoor playground</a></h3>
+        <p>{% if playground.Hours != '' %}Today {{ playground.Hours | Escape }}{% else %}Kids 2 to 12, through the week{% endif %}</p>
+        <span class="hcd-round hcd-round--sm" aria-hidden="true"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></span>
+      </div>
+      {%- if kidsPhoto %}
+      <div class="hcd-tile hcd-tile--pic" style="--hc-i: 3" aria-hidden="true"><img src="/GetImage.ashx?guid={{ kidsPhoto.Guid }}&amp;w=640&amp;h=480&amp;mode=crop" alt="" loading="lazy" /></div>
+      {%- endif %}
+      {%- if studentPhoto %}
+      <div class="hcd-tile hcd-tile--pic" style="--hc-i: 4" aria-hidden="true"><img src="/GetImage.ashx?guid={{ studentPhoto.Guid }}&amp;w=640&amp;h=480&amp;mode=crop" alt="" loading="lazy" /></div>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} ====================== SECTION 4: MESSAGES ====================== {%- endcomment -%}
+{%- comment -%} The hero's message data when it's in the same block (one query, not two); its own once split {%- endcomment -%}
+{%- if heroMsg -%}
+    {%- assign msg = heroMsg -%}
+{%- else -%}
+    {%- assign railSize = 3 -%}
+    {%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+    {%- assign msg = messagesJson | Trim | FromJSON -%}
+{%- endif %}
+<section class="hcd-section" id="hcd-messages" aria-labelledby="hcd-messages-title">
+  <div class="container">
+    <header class="hcd-head" data-hc-reveal>
+      <p class="hcd-label">{% if msg.IsLive %}<span class="hc-dot hc-dot--live" aria-hidden="true"></span>Live now{% else %}<span class="hc-dot" aria-hidden="true"></span>Messages{% endif %}</p>
+      <h2 id="hcd-messages-title">{% if msg.IsLive %}We're live{% else %}Watch Sunday's message{% endif %}</h2>
+    </header>
+    <div class="hcd-bento hcd-bento--msg" data-hc-stagger>
+      {%- if msg.IsLive %}
+      <div class="hcd-tile hcd-tile--feature on-ink" style="--hc-i: 0">
+        <div class="hcd-feature__media"><iframe allow="autoplay; fullscreen; picture-in-picture" allowfullscreen="true" title="Valley Real Life live stream"
+          src="https://control.resi.io/webplayer/video.html?id={{ msg.ResiId }}&iframe=1&autoplay=1&mute=1&controls=1&showUnmuteButton=1"></iframe></div>
+      </div>
+      {%- elsif msg.HasMessage %}
+      <div class="hcd-tile hcd-tile--feature on-ink" style="--hc-i: 0">
+        <button class="hcd-feature__media" type="button" data-hc-watch>
+          {%- if msg.Thumb != '' %}<img src="{{ msg.Thumb }}" alt="" loading="lazy" />{% endif %}
+          <span class="hc-play" aria-hidden="true"><svg width="24" height="24"><use href="#i-play"/></svg></span>
+          <span class="u-visually-hidden">Play {{ msg.Title | Escape }}</span>
+        </button>
+        <div class="hcd-feature__body">
+          {%- if msg.SeriesTitle != '' %}<a class="series-tag" href="{{ msg.SeriesUrl }}"><span>Series</span> {{ msg.SeriesTitle }}</a>{% endif %}
+          <h3>{{ msg.Title }}</h3>
+          <p class="hcd-feature__meta">{{ msg.Date }}{% if msg.Speaker != '' %} · {{ msg.Speaker }}{% endif %}</p>
+          {%- if msg.Description != '' %}<p class="hcd-feature__desc">{{ msg.Description }}</p>{% endif %}
+          <p><button class="btn btn--primary btn--sm" type="button" data-hc-watch>Watch now</button></p>
+        </div>
+      </div>
+      {%- endif %}
+      <div class="hcd-tile hcd-tile--live" data-card style="--hc-i: 1">
+        <p class="hcd-label">{% if msg.IsLive %}<span class="hc-dot hc-dot--live" aria-hidden="true"></span>On now{% else %}<span class="hc-dot" aria-hidden="true"></span>Every Sunday{% endif %}</p>
+        <h3><a href="{{ msg.LiveUrl }}" data-card-link>Watch live</a></h3>
+        <p>Can't make it in? Join the service online.</p>
+        <span class="hcd-round hcd-round--sm" aria-hidden="true"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></span>
+      </div>
+      {%- for s in msg.Rail limit:3 %}
+      <a class="hcd-tile hcd-tile--series" href="{{ s.Url }}" style="--hc-i: {{ forloop.index | Plus:1 }}"><img src="/GetImage.ashx?guid={{ s.Image }}&amp;w=560&amp;h=315&amp;mode=crop" alt="{{ s.Title | Escape }}" loading="lazy" /></a>
+      {%- endfor %}
+      <div class="hcd-tile hcd-tile--all" data-card style="--hc-i: 5">
+        <h3><a href="{{ msg.ArchiveUrl }}" data-card-link>All messages</a></h3>
+        <span class="hcd-round hcd-round--sm" aria-hidden="true"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></span>
+      </div>
+    </div>
+  </div>
+  {% include '~~/Assets/Lava/HomeConcept/Player.lava' %}
+</section>
+
+{%- comment -%} ======================= SECTION 5: EVENTS ======================= {%- endcomment -%}
+{%- assign eventsMax = 4 -%}
+{%- capture eventsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Events.lava' %}{% endcapture -%}
+{%- assign events = eventsJson | Trim | FromJSON -%}
+{%- assign eventCount = events | Size %}
+<section class="hcd-section hcd-section--last" aria-labelledby="hcd-events-title">
+  <div class="container">
+    <header class="hcd-head" data-hc-reveal>
+      <p class="hcd-label"><span class="hc-dot" aria-hidden="true"></span>What's happening</p>
+      <h2 id="hcd-events-title">Find your place to connect</h2>
+    </header>
+    <ul class="hcd-bento hcd-bento--events" data-count="{{ eventCount }}" data-hc-stagger>
+      {%- for e in events %}
+      <li class="hcd-tile hcd-tile--event{% if forloop.first %} hcd-tile--event-lead{% endif %}" data-card style="--hc-i: {{ forloop.index0 }}">
+        <img src="/GetImage.ashx?guid={{ e.Photo }}&amp;w={% if forloop.first %}960{% else %}560{% endif %}&amp;h={% if forloop.first %}540{% else %}315{% endif %}&amp;mode=crop" alt="" loading="lazy" />
+        <div class="hcd-event__body">
+          <p class="hcd-event__date"><strong>{{ e.Start | Date:'%d' }}</strong><span>{{ e.Start | Date:'MMM' }} · {{ e.Start | Date:'ddd h:mmtt' | Downcase }}</span></p>
+          <h3><a href="{{ e.Url }}" data-card-link>{{ e.Name }}</a>{% if e.IsNew == 1 %} <span class="hc-new">New</span>{% endif %}</h3>
+          {%- if forloop.first %}{% assign teaser = e.Teaser | StripHtml | HtmlDecode | Trim | Truncate:120 %}{% if teaser != '' %}<p>{{ teaser }}</p>{% endif %}{% endif %}
+        </div>
+      </li>
+      {%- endfor %}
+      <li class="hcd-tile hcd-tile--all hcd-tile--all-events" data-card style="--hc-i: {{ eventCount }}">
+        <p class="hcd-tile__small">{% if eventCount == 0 %}Nothing on the calendar yet{% else %}{{ eventCount }} coming up{% endif %}</p>
+        <h3><a href="/next-steps/events" data-card-link>All events</a></h3>
+        <span class="hcd-round hcd-round--sm" aria-hidden="true"><svg width="16" height="16"><use href="#i-arrow-right"/></svg></span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+{% include '~~/Assets/Lava/HomeConcept/Switcher.lava' %}

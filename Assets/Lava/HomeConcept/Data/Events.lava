@@ -1,0 +1,66 @@
+{% comment %}
+    EVENTS (data) — the homepage's upcoming events as JSON: the query from
+    Assets/Lava/HomeEvents.lava (calendar 1, audience 150, each event's next
+    occurrence, soonest first, PromotionStart respected). Capture it:
+
+      {%- capture eventsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Events.lava' %}{% endcapture -%}
+      {%- assign events = eventsJson | Trim | FromJSON -%}
+
+    Needs the Sql Lava command. Options (assign before the include):
+      eventsMax   how many (default 9)
+
+    Each event: OccurrenceId, Name, Start (ISO, Rock's local time), IsNew,
+    Url (the event's Details URL, or /events/{OccurrenceId}), Teaser (the
+    summary, else the start of the description: may hold HTML, so
+    StripHtml it), Photo (BinaryFile Guid, or the fallback photo), Affinity
+    (the first other audience, or none).
+{% endcomment %}
+{%- assign eventsMax = eventsMax | Default:9 | AsInteger -%}
+{%- assign eventsNow = 'Now' | Date:'yyyy-MM-ddTHH:mm:ss' -%}
+{%- sql return:'eventsRows' securityenabled:'false' -%}
+DECLARE @Now datetime2(0) = '{{ eventsNow }}';
+SELECT (
+    SELECT TOP ({{ eventsMax }})
+        eio.[Id] AS [OccurrenceId],
+        ei.[Name],
+        CONVERT(varchar(19), eio.[NextStartDateTime], 126) AS [Start],
+        eio.[IsNew],
+        COALESCE(NULLIF(LTRIM(RTRIM(ei.[DetailsUrl])), ''), '/events/' + CAST(eio.[Id] AS varchar(12))) AS [Url],
+        LEFT(COALESCE(NULLIF(LTRIM(RTRIM(ei.[Summary])), ''), ei.[Description], ''), 600) AS [Teaser],
+        LOWER(CAST(COALESCE(bf.[Guid], 'ea573748-2354-4f4a-875d-b8d2dfa30e5d') AS varchar(36))) AS [Photo],
+        (
+            SELECT TOP 1 dv.[Value]
+            FROM [EventItemAudience] a2
+            INNER JOIN [DefinedValue] dv ON dv.[Id] = a2.[DefinedValueId]
+            WHERE a2.[EventItemId] = ei.[Id] AND a2.[DefinedValueId] <> 150
+            ORDER BY dv.[Order]
+        ) AS [Affinity]
+    FROM (
+        SELECT o.[Id], o.[EventItemId], o.[NextStartDateTime],
+               CASE WHEN p.[PromotionStart] IS NOT NULL
+                     AND @Now < DATEADD(day, 2, CAST(CAST(p.[PromotionStart] AS date) AS datetime2))
+                    THEN 1 ELSE 0 END AS [IsNew],
+               ROW_NUMBER() OVER (PARTITION BY o.[EventItemId] ORDER BY o.[NextStartDateTime] ASC) AS [rn]
+        FROM [EventItemOccurrence] o
+        OUTER APPLY (
+            SELECT TOP 1 COALESCE(av.[ValueAsDateTime], TRY_CONVERT(datetime2, NULLIF(av.[Value], ''))) AS [PromotionStart]
+            FROM [AttributeValue] av
+            INNER JOIN [Attribute] a ON a.[Id] = av.[AttributeId]
+            INNER JOIN [EntityType] et ON et.[Id] = a.[EntityTypeId]
+            WHERE av.[EntityId] = o.[Id] AND et.[Name] = 'Rock.Model.EventItemOccurrence' AND a.[Key] = 'PromotionStart'
+        ) p
+        WHERE o.[NextStartDateTime] >= DATEADD(minute, -30, @Now)
+          AND (p.[PromotionStart] IS NULL OR p.[PromotionStart] <= @Now)
+    ) eio
+    INNER JOIN [EventItem] ei ON eio.[EventItemId] = ei.[Id]
+    INNER JOIN [EventItemAudience] eia ON ei.[Id] = eia.[EventItemId]
+    LEFT JOIN [BinaryFile] bf ON ei.[PhotoId] = bf.[Id]
+    WHERE eio.[rn] = 1
+      AND ei.[IsActive] = 1
+      AND eia.[DefinedValueId] = 150
+      AND EXISTS (SELECT 1 FROM [EventCalendarItem] eci WHERE eci.[EventItemId] = ei.[Id] AND eci.[EventCalendarId] = 1)
+    ORDER BY eio.[NextStartDateTime] ASC
+    FOR JSON PATH
+) AS [Json];
+{%- endsql -%}
+{%- for eventsRow in eventsRows %}{{ eventsRow.Json }}{% endfor -%}

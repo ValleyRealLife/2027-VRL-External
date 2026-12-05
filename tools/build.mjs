@@ -88,6 +88,23 @@ function build() {
   css = css.replace(TOP_START, `${ICONS_NOTE}\n${imports}\n${TOP_START}`);
   writeFileSync(at(OUT), css);
   console.log(`built ${OUT} (icon imports from theme.json, above the Top region)`);
+  return buildExtras(sass);
+}
+
+// Page-only stylesheets, loaded by the page that needs them rather than
+// from theme.css (no Rock regions, no core.css): the homepage concepts
+// (Assets/Lava/HomepageConcept.lava links Styles/home-concept.css).
+const EXTRAS = [['Styles/home-concept.scss', 'Styles/home-concept.css']];
+
+function buildExtras(sass) {
+  for (const [src, out] of EXTRAS) {
+    if (!existsSync(at(src))) continue;
+    const r = spawnSync(sass, ['--no-source-map', '--style=expanded', src, out], {
+      cwd: ROOT, stdio: 'inherit', shell: process.platform === 'win32',
+    });
+    if (r.error || r.status !== 0) { console.log(`FAIL ${src}`); return false; }
+    console.log(`built ${out}`);
+  }
   return true;
 }
 

@@ -1,0 +1,13 @@
+{% comment %}
+    CONCEPT HEAD — first thing in each HomepageConceptN.lava: the concepts'
+    stylesheet, the motion-ready class (taken off again if home-concept.js
+    never runs), and this concept remembered as the last one viewed (the
+    old /home-concept page reopens it). Needs hcCurrent (1–4).
+{% endcomment %}
+{%- assign hcVersion = 'Now' | Date:'yyyyMMddHHmm' -%}
+<script>
+  document.documentElement.classList.add('hc-js');
+  window.addEventListener('load', function () { if (!window.VRLHomeConcept) document.documentElement.classList.remove('hc-js'); });
+  try { localStorage.setItem('vrl-home-concept', '{{ hcCurrent }}'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="{{ '~~/Styles/home-concept.css' | ResolveRockUrl }}?v={{ hcVersion }}" />
