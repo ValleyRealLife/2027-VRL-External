@@ -9,7 +9,8 @@
  *
  *   Shared   background videos, the header over dark sections, entrances,
  *            the message player, photo swaps, live countdowns
- *   A        the hero video settling into its frame
+ *   A        the hero video settling into its frame; the Kids photos'
+ *            turning wheels and helium float
  *   B        prints drifting at their own pace
  *   C        rows that show their photo by the pointer; the jump list
  *   D        the tile spotlight under the pointer
@@ -337,6 +338,26 @@ window.VRLHomeConcept = { version: '1' };
       tile.style.setProperty('--mx', (e.clientX - r.left) + 'px');
       tile.style.setProperty('--my', (e.clientY - r.top) + 'px');
     }, { passive: true });
+  }
+
+  /* ---------- A: the Kids photos ----------
+     The dashed wheels turn as the section scrolls past, and the circles
+     float like balloons with a little helium (the live homepage's Kids
+     motion, home.js; own hooks here, so home.js doesn't pick them up). */
+  if (hasGsap && !reduced) {
+    gsap.utils.toArray('[data-hca-wheel]').forEach(function (wheel, i) {
+      gsap.to(wheel, {
+        rotate: i % 2 ? -210 : 210, transformOrigin: '50% 50%', ease: 'none',
+        scrollTrigger: { trigger: wheel.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.8 }
+      });
+    });
+    gsap.utils.toArray('[data-hca-float]').forEach(function (el, i) {
+      var dir = i % 2 ? -1 : 1;
+      var loop = { ease: 'sine.inOut', repeat: -1, yoyo: true };
+      gsap.fromTo(el, { y: 0 }, Object.assign({ y: i % 2 ? -16 : -11, duration: 3.4 + i * 0.7, delay: i * 0.35 }, loop));
+      gsap.fromTo(el, { x: -6 * dir }, Object.assign({ x: 8 * dir, duration: 5.3 + i * 1.1, delay: i * 0.6 }, loop));
+      gsap.fromTo(el, { rotation: -1.6 * dir }, Object.assign({ rotation: 2 * dir, duration: 4.4 + i * 0.9 }, loop));
+    });
   }
 
   /* ---------- A: the hero video settles into its frame ----------

@@ -121,7 +121,7 @@
           <p class="hca-ministry__ages">Birth through 5th grade</p>
           <h3 id="hca-kids-title"><a href="/ministries/kids" data-card-link><img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids" /></a></h3>
           <p>Safe, simple check-in and a team that can't wait to meet your family.</p>
-          <p class="hca-ministry__status" data-status="{{ playground.Status }}"><span class="hc-dot" aria-hidden="true"></span>Indoor playground: {{ playground.Text }}</p>
+          <p class="hca-ministry__status" data-status="{{ playground.Status }}"><span class="hc-dot" aria-hidden="true"></span>Playground: {{ playground.Text }}</p>
         </div>
         <div class="hca-ministry__art" aria-hidden="true">
           {%- comment -%} Photo Gallery, keyword kids: circles inside a dashed wheel that turns with the scroll, floating like balloons {%- endcomment -%}
@@ -235,7 +235,7 @@
     {%- if eventCount == 0 %}
     <p class="hca-events__empty">There are no upcoming events right now. Check back soon.</p>
     {%- else %}
-    <ul class="hca-events__grid" data-count="{{ eventCount }}" data-hc-stagger>
+    <ul class="hca-events__grid" data-count="{{ eventCount }}" data-hc-stagger tabindex="0" aria-label="Upcoming events">
       {%- for e in events %}
       {%- assign teaser = e.Teaser | StripHtml | HtmlDecode | Trim | Truncate:120 %}
       <li class="hca-event" data-card style="--hc-i: {{ forloop.index0 }}">
