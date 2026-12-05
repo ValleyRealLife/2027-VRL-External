@@ -74,7 +74,7 @@
 {%- assign elementaryImageGuid = '61554d41-b9bf-490e-8723-034885c144a5' -%}
 {%- assign specialNeedsImageGuid = '39e38e7a-c539-4917-a0ea-363f1b082fe8' -%}
 {%- assign dedicationImageGuid = '044ee9dd-a5a4-4dc5-827d-2a4236ebea7c' -%}
-{%- assign kidsBaptismImageGuid = '' -%}{%- comment -%} PLACEHOLDER: a kid's baptism photo for the banner (blank: the banner is deep green) {%- endcomment -%}
+{%- assign kidsBaptismImageGuid = 'da1abece-bfac-45b9-b90f-5237fc51a6cf' -%}{%- comment -%} the kids baptism banner's photo (blank: the banner is deep green) {%- endcomment -%}
 {%- assign playgroundImageGuid = 'aaeba22a-5e4a-4109-8485-7d679a239188' -%}
 {%- assign bigSplashUrl = '~/Content/Docs/BigSplash.pdf' | ResolveRockUrl -%}
 

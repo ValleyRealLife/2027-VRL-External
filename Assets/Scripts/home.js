@@ -70,11 +70,14 @@ window.VRLHome = { version: '1.5' };
 
 /* ============================================================
    SCROLL CHOREOGRAPHY — GSAP + ScrollTrigger only
-   1. Hero → Next Steps card shuffle (scrubbed, so it reverses)
+   1. Hero → Next Steps: desktop, the fan spreads into a loose row;
+      phones, the fan gathers into a loose rail you scroll sideways
+      (scrubbed, reverses)
    2. Kids wheels rotate on scroll
    3. Helium-balloon drift on the Kids photos
    4. Students photo pile spreads from a stack as it scrolls in
-   Skipped entirely under 900px and for prefers-reduced-motion.
+   Skipped entirely for prefers-reduced-motion (phones then get the
+   static swipe rail).
 
    Starts as soon as the DOM is ready (this file is deferred, after the
    GSAP scripts), not on window load: load waits for every image on the
@@ -100,23 +103,78 @@ window.VRLHome = { version: '1.5' };
   var stepsHead = document.querySelector('.steps-head');
   var deck = document.getElementById('deck');
 
-  /* ---------- Phones: hero fades out, heading + card rail rise in ---------- */
+  /* Where the hero's CTA ends, in stage coordinates (offsets ignore the
+     transforms the timeline puts on the hero, so this is stable mid-scroll). */
+  var heroCta = hero && hero.querySelector('.hero__cta');
+  var ctaBottom = function () {
+    return heroCta ? hero.offsetTop + heroCta.offsetTop + heroCta.offsetHeight : window.innerHeight * 0.6;
+  };
+  /* GSAP's y for a card whose visible top should sit at `top`, at scale s.
+     Cards are centred on 50% of the stage and scale about 50% 120%
+     (_home.scss), so a smaller card's top drops by 1.2h(1 - s). */
+  var yForTop = function (top, h, s) {
+    return top - window.innerHeight / 2 + h / 2 - 1.2 * h * (1 - s);
+  };
+
+  /* ---------- Phones: the fan peeks under the hero, then gathers into a loose rail ----------
+     The deck is a real horizontal scroller (_home.scss): the cards sit in
+     it as a loose, overlapping, slightly tipped row, and the thumb scrolls
+     it natively. Hero: GSAP moves each card from its spot in that row to
+     the fan peeking up under the CTA (shrunk, tipped). Scrolling: the hero
+     leaves, "Next steps" rises in, and the cards settle back into the row.
+     Once landed (#stage.is-railed) the row takes the touch; nothing
+     depends on stopping at an exact point in the scroll. */
   mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', function () {
-    /* Heading + rail are centred as one block in the space under the
-       header; measured so type or card-size changes can't collide. */
-    var placeDeck = function () {
+    var stage = document.getElementById('stage');
+    var cards = gsap.utils.toArray('#deck .nextstep-card');
+    var mid = (cards.length - 1) / 2;
+    var FAN_SCALE = 0.6;
+
+    /* The heading and the rail, centred as one block under the header;
+       the deck (the scroller) runs from there to the bottom of the screen */
+    var place = function () {
       var headerH = document.querySelector('.site-header').getBoundingClientRect().bottom;
-      var block = stepsHead.offsetHeight + 8 + deck.offsetHeight;
+      var h = cards[0].offsetHeight;
+      var block = stepsHead.offsetHeight + 12 + h + 48;
       var top = Math.max(headerH + 12, headerH + (window.innerHeight - headerH - block) / 2);
       stepsHead.style.top = top + 'px';
-      deck.style.setProperty('--deck-top', (top + stepsHead.offsetHeight + 8) + 'px');
+      deck.style.setProperty('--deck-top', (top + stepsHead.offsetHeight + 12) + 'px');
     };
-    placeDeck();
-    ScrollTrigger.addEventListener('refreshInit', placeDeck);
+    place();
+    ScrollTrigger.addEventListener('refreshInit', place);
 
+    var fanTop = function () {
+      var vh = window.innerHeight;
+      return Math.min(vh * 0.8, Math.max(vh * 0.66, ctaBottom() + 36));
+    };
+    /* From a card's spot in the row (offsets ignore transforms; the row is
+       measured from its start) to its place in the fan */
+    var fanX = function (i) {
+      var c = cards[i];
+      var slotCx = deck.offsetLeft + c.offsetLeft + c.offsetWidth / 2;
+      return window.innerWidth / 2 + (i - mid) * c.offsetWidth * FAN_SCALE * 0.62 - slotCx;
+    };
+    var fanY = function (i) {
+      var c = cards[i];
+      var slotTop = deck.offsetTop + c.offsetTop;
+      return fanTop() - slotTop - 1.2 * c.offsetHeight * (1 - FAN_SCALE);
+    };
+
+    gsap.set(cards, {
+      x: function (i) { return fanX(i); },
+      y: function (i) { return fanY(i); },
+      rotate: function (i) { return (i - mid) * 7; },
+      scale: FAN_SCALE,
+      zIndex: function (i) { return 10 - Math.abs(i - mid); }   /* the middle card on top of the fan */
+    });
     gsap.set(stepsHead, { y: 32 });
-    /* Starts fully below the viewport — nothing peeks under the hero. */
-    gsap.set(deck, { y: function () { return window.innerHeight - deck.offsetTop + 24; } });
+
+    var setRailed = function (on) {
+      if (stage.classList.contains('is-railed') === on) return;
+      stage.classList.toggle('is-railed', on);
+      /* heading back up: return the row to its start so the fan re-forms cleanly */
+      if (!on && deck.scrollLeft) deck.scrollTo({ left: 0, behavior: 'smooth' });
+    };
 
     var tl = gsap.timeline({
       scrollTrigger: {
@@ -124,27 +182,39 @@ window.VRLHome = { version: '1.5' };
         start: 'top top',
         end: 'bottom bottom',
         scrub: 0.25,
-        invalidateOnRefresh: true
+        invalidateOnRefresh: true,
+        onUpdate: function (self) { setRailed(self.progress > 0.85); }   /* the last card lands at ~0.84 */
       }
     });
-    /* autoAlpha: hidden at 0 too, so the faded CTA can't catch clicks */
-    tl.to(hero, { autoAlpha: 0, y: -80, duration: 0.2, ease: 'none' }, 0)
-      .to(stepsHead, { opacity: 1, y: 0, duration: 0.24, ease: 'power2.out' }, 0.18)
-      .to(deck, { y: 0, duration: 0.42, ease: 'power2.out' }, 0.12)
-      .to({}, { duration: 0.06 });   /* short hold once landed (was 0.14) */
+    tl.to(hero, { autoAlpha: 0, y: -70, duration: 0.16, ease: 'none' }, 0)
+      .to(stepsHead, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.14);
+    cards.forEach(function (card, i) {
+      tl.set(card, { zIndex: i + 1 }, 0.04)          /* in the row, each card overlaps the one before */
+        .to(card, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36, ease: 'power2.out' }, 0.04 + i * 0.03);
+    });
+    tl.to({}, { duration: 0.1 });
 
     return function cleanup() {
-      ScrollTrigger.removeEventListener('refreshInit', placeDeck);
+      ScrollTrigger.removeEventListener('refreshInit', place);
+      stage.classList.remove('is-railed');
       deck.style.removeProperty('--deck-top');
+      deck.scrollLeft = 0;
       stepsHead.style.top = '';
-      gsap.set([hero, stepsHead, deck], { clearProps: 'all' });
+      gsap.set(cards, { clearProps: 'all' });
+      gsap.set([hero, stepsHead], { clearProps: 'all' });
     };
   });
 
-  /* ---------- Desktop: the fan spreads into the row ---------- */
+  /* ---------- Desktop: the fan spreads into a loose row ---------- */
   mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', function () {
     var cards = gsap.utils.toArray('#deck .nextstep-card');
     var mid = (cards.length - 1) / 2;   /* centre slot, whatever the card count */
+    /* The landed row is loose, not ruled: each card a little high or low,
+       tipped a little, nudged sideways (px, deg; repeats past five cards) */
+    var LOOSE_Y = [-16, 14, -6, 18, -10];
+    var LOOSE_X = [-8, 6, 0, -6, 8];
+    var LOOSE_R = [-3.5, 2.5, -1.5, 3, -2];
+    var loose = function (list, i) { return list[i % list.length]; };
 
     /* Heading + landed row are centred as one block in the space under
        the header, so the heading never crowds the bar. Measured on every
@@ -161,16 +231,19 @@ window.VRLHome = { version: '1.5' };
     placeRow();
     ScrollTrigger.addEventListener('refreshInit', placeRow);
 
-    /* Geometry is measured, not assumed: the fan rests so its top
-       edge sits at 80% of the viewport, whatever the card height. */
+    /* Geometry is measured, not assumed: the fan rests with the bottom
+       fifth of the cards just past the bottom of the screen (a cue to
+       scroll), never closer than 44px under the hero's CTA and never
+       lower than 82% of the viewport. */
     var metrics = function () {
       var w = cards[0].offsetWidth;
       var h = cards[0].offsetHeight;
       var vh = window.innerHeight;
       var gap = Math.max(16, Math.min(28, w * 0.1));
+      var fanTop = Math.min(vh * 0.82, Math.max(vh - h * 0.8, ctaBottom() + 44));
       return {
         w: w, gap: gap, vh: vh,
-        fanY: vh * 0.80 - vh * 0.5 + h / 2,     /* card top at 80vh */
+        fanY: fanTop - vh * 0.5 + h / 2,
         rowY: rowCentre - vh * 0.5               /* row lands under the heading */
       };
     };
@@ -209,9 +282,9 @@ window.VRLHome = { version: '1.5' };
       var t = 0.03 + i * 0.022;
       tl.set(card, { zIndex: 10 + i }, t)
         .to(card, {
-          x: function () { var m = metrics(); return (i - mid) * (m.w + m.gap); },
-          y: function () { return metrics().rowY; },
-          rotate: 0,
+          x: function () { var m = metrics(); return (i - mid) * (m.w + m.gap) + loose(LOOSE_X, i); },
+          y: function () { return metrics().rowY + loose(LOOSE_Y, i); },
+          rotate: loose(LOOSE_R, i),
           duration: 0.3,
           ease: 'power2.out'   /* fast off the fan, soft into the slot */
         }, t);

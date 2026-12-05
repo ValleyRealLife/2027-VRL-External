@@ -100,6 +100,8 @@
   padding-bottom: var(--space-xl);
 }
 .content-page .sermons-divider { margin-block: 0 calc(-1 * clamp(1rem, 4vw, 3rem)); scroll-margin-top: calc(var(--header-h) + var(--space-md)); }   // a label sits close to its group
+// A heading linked to directly (/ministries/care#care-prayer, from the homepage's Prayer card) lands below the header too
+.content-page :is(h2, h3)[id] { scroll-margin-top: calc(var(--header-h) + var(--space-xl)); }
 
 // Running text
 .content-page :where(p, li) { font-size: 1.0625rem; line-height: 1.7; color: var(--text-secondary); }

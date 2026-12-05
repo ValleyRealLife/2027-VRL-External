@@ -979,31 +979,8 @@ html.stage-static .deck {
 html.stage-static .deck .nextstep-card { position: relative; width: auto; left: auto; top: auto; }
 /* (Kids/Students stay sticky in every mode — the cover motif is layout, not motion.) */
 
-/* Phones with motion allowed: same pinned hand-off as desktop, but the
-   deck is a horizontal rail placed under the heading (JS sets its top)
-   and it rises in from below the viewport instead of fanning. */
-@media (max-width: 899px) {
-  html.js:not(.stage-static) .stage { height: 170vh; }   /* was 250vh: hand-off now spans 70vh of scroll, not 150vh */
-  html.js:not(.stage-static) .stage__vp { align-content: center; }
-  html.js:not(.stage-static) .hero { padding-top: var(--header-h); }
-  html.js:not(.stage-static) .deck {
-    display: flex; flex-wrap: nowrap;
-    bottom: auto; height: auto;
-    top: var(--deck-top, 60%);
-    /* Here the deck is only the rail, not a stage-sized layer over the
-       hero CTA, so it can take the pointer — the rail itself is the
-       scroller and won't swipe with pointer-events off. */
-    pointer-events: auto;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
-  }
-  html.js:not(.stage-static) .deck .nextstep-card {
-    position: relative; left: auto; top: auto; width: auto;
-  }
-}
-
-/* On phones the deck becomes a swipe rail — one card at a time,
-   the way the designer's mobile comp reads it. Declared here so it
+/* On phones without the choreography (reduced motion, or GSAP missing)
+   the deck is a swipe rail, one card at a time. Declared here so it
    lands after the stage-static grid it needs to override. */
 @media (max-width: 899px) {
   .deck,
@@ -1026,4 +1003,113 @@ html.stage-static .deck .nextstep-card { position: relative; width: auto; left: 
   }
   .deck .nextstep-card__body h3 { font-size: 1.125rem; }   /* rail cards are wide; no need to shrink */
   .deck, html.stage-static .deck { padding-block: var(--space-sm) var(--space-2xl); }
+}
+
+/* ============================================================
+   PHONES WITH MOTION: the fan peeks up under the hero, then
+   settles into a loose rail under "Next steps" that scrolls
+   sideways (home.js "Phones"). Placed after the swipe rail
+   above, which it reshapes. The deck is the scroller, running
+   from under the heading (--deck-top, from home.js) to the
+   bottom of the screen, so the fan below fits inside it; the
+   cards sit in it as an overlapping row and GSAP moves them
+   from there to the fan and back. Once landed
+   (.stage.is-railed) it scrolls and takes the touch; before
+   that it lets taps through to the hero's CTA.
+   ============================================================ */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  html.js:not(.stage-static) .stage { height: 200vh; }
+  html.js:not(.stage-static) .hero { padding-top: calc(var(--header-h) + 5vh); }
+  html.js:not(.stage-static) .deck {
+    top: var(--deck-top, 45%); bottom: 0; height: auto;
+    display: flex; align-items: flex-start;
+    gap: 0;
+    padding: var(--space-md) var(--gutter) 0;
+    overflow: hidden;                  /* the fan's spill doesn't scroll */
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+    pointer-events: none;
+    overscroll-behavior-x: contain;
+  }
+  // the row's end: room after the last card
+  html.js:not(.stage-static) .deck::after { content: ""; flex: 0 0 var(--gutter); }
+  html.js:not(.stage-static) .stage.is-railed .deck { overflow: auto hidden; pointer-events: auto; }
+  // landed cards tip about their middle (the fan's pivot sits low, which
+  // would swing the first card's corner off the screen)
+  html.js:not(.stage-static) .stage.is-railed .deck .nextstep-card { transform-origin: 50% 50%; }
+  html.js:not(.stage-static) .deck .nextstep-card {
+    position: relative; left: auto; top: auto;
+    flex: 0 0 min(62vw, 260px); width: auto;
+    scroll-snap-align: center;
+    transition: translate 0.5s var(--ease-out), rotate 0.5s var(--ease-out);
+  }
+  // overlapping: each card tucks a little under the next
+  html.js:not(.stage-static) .deck .nextstep-card + .nextstep-card { margin-left: calc(-1 * min(62vw, 260px) * 0.1); }
+  // landed: tipped and staggered, not a ruled line (!important: GSAP writes
+  // translate / rotate: none inline on the cards)
+  html.js:not(.stage-static) .stage.is-railed .deck .nextstep-card:nth-child(5n+1) { translate: 0 6px !important; rotate: -3deg !important; }
+  html.js:not(.stage-static) .stage.is-railed .deck .nextstep-card:nth-child(5n+2) { translate: 0 22px !important; rotate: 2.5deg !important; }
+  html.js:not(.stage-static) .stage.is-railed .deck .nextstep-card:nth-child(5n+3) { translate: 0 2px !important; rotate: -1.5deg !important; }
+  html.js:not(.stage-static) .stage.is-railed .deck .nextstep-card:nth-child(5n+4) { translate: 0 18px !important; rotate: 3deg !important; }
+  html.js:not(.stage-static) .stage.is-railed .deck .nextstep-card:nth-child(5n+5) { translate: 0 8px !important; rotate: -2deg !important; }
+}
+
+/* ============================================================
+   LIFE IN THE HERO (motion allowed only)
+   - the headline, times and CTA rise in on load, one after another
+   - the cards are dealt up into the fan, one after another
+   - each photo drifts slowly inside its card, on its own period
+   - the green side glows breathe
+   - desktop: the card under the pointer lifts a little and comes to the front
+   The entrance animates `translate` with fill-mode backwards, so once
+   it's done the property is free for the hover lift and the phone
+   rail's stagger.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 > span:not(.u-visually-hidden),
+  .hero__times, .hero__cta {
+    animation: hero-rise 0.9s var(--ease-out) backwards;
+  }
+  .hero h1 > span:nth-child(3) { animation-delay: 0.1s; }
+  .hero__times { animation-delay: 0.22s; }
+  .hero__cta { animation-delay: 0.32s; }
+
+  html.stage-ready:not(.stage-static) .deck .nextstep-card {
+    animation: card-deal 0.95s var(--ease-out) backwards;
+    animation-delay: calc(0.35s + var(--deal, 0) * 0.08s);
+  }
+  .deck .nextstep-card:nth-child(1) { --deal: 2; }
+  .deck .nextstep-card:nth-child(2) { --deal: 1; }
+  .deck .nextstep-card:nth-child(3) { --deal: 0; }
+  .deck .nextstep-card:nth-child(4) { --deal: 1.5; }
+  .deck .nextstep-card:nth-child(5) { --deal: 2.5; }
+
+  .nextstep-card img { animation: card-drift 16s ease-in-out infinite alternate; }
+  .nextstep-card:nth-child(2) img { animation-duration: 19s; animation-delay: -6s; }
+  .nextstep-card:nth-child(3) img { animation-duration: 14s; animation-delay: -3s; }
+  .nextstep-card:nth-child(4) img { animation-duration: 21s; animation-delay: -9s; }
+  .nextstep-card:nth-child(5) img { animation-duration: 17s; animation-delay: -12s; }
+
+  .stage__vp::before { animation: glow-breathe 9s ease-in-out infinite alternate; }
+  .stage__vp::after { animation: glow-breathe 11s ease-in-out -4s infinite alternate-reverse; }
+}
+@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.js:not(.stage-static) .deck .nextstep-card { transition: translate 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+  // a small lift, and the card comes to the front of the fan
+  // (!important: GSAP writes translate: none and z-index inline)
+  html.js:not(.stage-static) .deck .nextstep-card:is(:hover, :focus-visible) {
+    z-index: 60 !important;
+    translate: 0 -6px !important;
+    box-shadow: var(--shadow-lg);
+  }
+}
+@keyframes hero-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes card-deal { from { opacity: 0; translate: 0 55vh; } }
+@keyframes card-drift {
+  from { scale: 1.02; translate: -2% 1%; }
+  to   { scale: 1.12; translate: 2% -2%; }
+}
+@keyframes glow-breathe {
+  from { opacity: 0.65; translate: 0 -4vh; }
+  to   { opacity: 1; translate: 0 4vh; }
 }
