@@ -78,10 +78,7 @@
 {%- assign steps = stepsJson | Trim | FromJSON %}
 <section class="hca-steps" id="hca-steps" aria-labelledby="hca-steps-title">
   <div class="container">
-    <div class="hca-steps__head">
-      <h2 id="hca-steps-title">Next steps</h2>
-      <p>What's your next right step?</p>
-    </div>
+    <div class="sermons-divider hca-divider hca-divider--steps"><h2 id="hca-steps-title">Your next step</h2></div>
     <ul class="hca-steps__grid" data-hc-stagger data-hca-fan>
       {%- for step in steps %}
       <li class="hca-step" data-card style="--hc-i: {{ forloop.index0 }}">
@@ -109,9 +106,9 @@
 {%- assign studentPhotos = studentsJson | Trim | FromJSON %}
 <section class="hca-family" aria-labelledby="hca-family-title">
   <div class="container">
+    <div class="sermons-divider hca-divider"><h2 id="hca-family-title">Families</h2></div>
     <header class="hca-family__head" data-hc-reveal>
-      <p class="hc-kicker">Families</p>
-      <h2 id="hca-family-title">Room for the whole family</h2>
+      <p class="hca-family__title">A place for everyone</p>
       <p>From the nursery to senior year, your kids have a place to belong, grow and have fun.</p>
     </header>
 
@@ -125,10 +122,11 @@
         {%- comment -%} Shown at the top of the card (grid-area status); read after the text {%- endcomment %}
         <p class="hca-ministry__status" data-status="{{ playground.Status }}"><span class="hc-dot" aria-hidden="true"></span>Playground: {{ playground.Text }}</p>
         <div class="hca-ministry__art" aria-hidden="true">
-          {%- comment -%} Photo Gallery, keyword kids: circles inside a dashed wheel that turns with the scroll, floating like balloons {%- endcomment -%}
+          {%- comment -%} Photo Gallery, keyword kids: circles inside a dashed wheel that turns with the scroll, floating like balloons.
+              The circle turns, not the svg: a turned square's corners stick out past its box (and past the screen's edge, so the page scrolled sideways). {%- endcomment -%}
           {%- for p in kidsPhotos %}
           <span class="hca-bubble hca-bubble--{{ forloop.index }}" data-hca-float>
-            <svg class="hca-bubble__wheel" data-hca-wheel viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" pathLength="100" /></svg>
+            <svg class="hca-bubble__wheel" viewBox="0 0 100 100"><circle data-hca-wheel cx="50" cy="50" r="48" pathLength="100" /></svg>
             <span class="hca-bubble__disc"><img src="/GetImage.ashx?guid={{ p.Guid }}&amp;w=480&amp;h=480&amp;mode=crop" alt="" loading="lazy" /></span>
           </span>
           {%- endfor %}
@@ -226,12 +224,10 @@
 {%- assign eventCount = events | Size %}
 <section class="hca-events" aria-labelledby="hca-events-title">
   <div class="container">
-    <div class="hca-events__head">
-      <div>
-        <h2 id="hca-events-title">What's happening</h2>
-        <p>Find your place to connect</p>
-      </div>
-      <a class="btn btn--outline" href="/next-steps/events">All events</a>
+    <div class="sermons-divider hca-divider"><h2 id="hca-events-title">What's happening</h2></div>
+    <div class="hca-events__bar">
+      <h3 class="hca-events__label">Featured events</h3>
+      <a class="hca-events__all" href="/next-steps/events">View all events<svg width="16" height="16" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>
     {%- if eventCount == 0 %}
     <p class="hca-events__empty">There are no upcoming events right now. Check back soon.</p>
@@ -256,4 +252,6 @@
   </div>
 </section>
 
+{%- comment -%} The script, without the review pill: this concept is shown on its own {%- endcomment -%}
+{%- assign hcHideSwitch = true -%}
 {% include '~~/Assets/Lava/HomeConcept/Switcher.lava' %}

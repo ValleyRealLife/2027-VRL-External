@@ -98,9 +98,14 @@ window.VRLHomeConcept = { version: '1' };
   });
 
   /* ---------- The header over dark sections [data-hc-dark] ----------
-     While one is under the bar: the theme's dark bar (data-tone="dark");
-     over a full-bleed hero ([data-hc-clear]) no bar at all, just the
-     links over the picture. Anything Site.Master set is put back after. */
+     While one is under the bar: the theme's dark bar (data-tone="dark").
+     Over a full-bleed hero ([data-hc-clear]) no bar, just the links over
+     the picture, and the bar fades in (--hc-bar 0 → 1, the CSS) as the
+     picture leaves: its bottom edge rising the last stretch to the bar, or
+     (desktop) its frame fading out, whichever is further along. The links
+     swap to ink before the bar is half in. Anything Site.Master set is put
+     back after. */
+  var syncHeader = function () {};
   var darks = Array.prototype.slice.call(document.querySelectorAll('[data-hc-dark]'));
   if (header && darks.length) {
     var baseTone = header.getAttribute('data-tone');
@@ -108,20 +113,30 @@ window.VRLHomeConcept = { version: '1' };
     var update = function () {
       ticking = false;
       var line = header.getBoundingClientRect().bottom - 1;
-      var over = null;
+      var span = Math.min(160, Math.max(90, window.innerHeight * 0.15));
+      var over = null, bar = 1;
       for (var i = 0; i < darks.length; i++) {
         var r = darks[i].getBoundingClientRect();
-        /* a clear hero only counts while most of it is still on screen:
-           once it has settled into its frame, the page's own bar returns */
-        var bottom = darks[i].hasAttribute('data-hc-clear') ? r.bottom - window.innerHeight * 0.45 : r.bottom;
-        if (r.top <= line && bottom >= line) { over = darks[i]; break; }
+        if (r.top > line || r.bottom < line) continue;
+        bar = 1;
+        if (darks[i].hasAttribute('data-hc-clear')) {
+          var near = (line + span - r.bottom) / span;
+          var fr = darks[i].querySelector('[data-hca-frame]');
+          var op = fr ? parseFloat(getComputedStyle(fr).opacity) : 1;
+          bar = Math.max(0, Math.min(1, Math.max(near, isNaN(op) ? 0 : 1 - op)));
+          if (bar >= 1) continue;   // gone: the page's own bar
+        }
+        over = darks[i]; break;
       }
-      if (over) header.setAttribute('data-tone', 'dark');
+      var clear = !!over && over.hasAttribute('data-hc-clear');
+      if (over && (!clear || bar < 0.45)) header.setAttribute('data-tone', 'dark');
       else if (baseTone) header.setAttribute('data-tone', baseTone);
       else header.removeAttribute('data-tone');
-      header.setAttribute('data-hc-clear', over && over.hasAttribute('data-hc-clear') ? 'true' : 'false');
+      header.setAttribute('data-hc-clear', clear ? 'true' : 'false');
+      header.style.setProperty('--hc-bar', clear ? bar.toFixed(3) : '1');
     };
     var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    syncHeader = onScroll;
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
@@ -383,6 +398,24 @@ window.VRLHomeConcept = { version: '1' };
     });
   }
 
+  /* ---------- A: Next steps outpaces the hero (desktop) ----------
+     --hca-accel 0 → 1 while the hero leaves (its top at the top of the
+     screen until its bottom is halfway up); the CSS turns it into the
+     section's push easing off, so the cards travel farther than the scroll
+     and settle overlapping the frame more. Eased in and out, so the speed-up
+     builds and fades instead of starting and stopping. */
+  var stepsSec = document.querySelector('.hca-steps');
+  var stepsHero = document.querySelector('.hca-hero');
+  if (stepsSec && stepsHero && hasGsap && !reduced) {
+    gsap.matchMedia().add('(min-width: 900px)', function () {
+      gsap.fromTo(stepsSec, { '--hca-accel': 0 }, {
+        '--hca-accel': 1, ease: 'sine.inOut',
+        scrollTrigger: { trigger: stepsHero, start: 'top top', end: 'bottom 50%', scrub: 0.6 }
+      });
+      return function () { stepsSec.style.removeProperty('--hca-accel'); };
+    });
+  }
+
   /* ---------- A: the Next Steps fan opens as it scrolls in (desktop) ----------
      --hca-fan 0 → 1 on the row, scrubbed from the row entering the screen
      until its top is a third of the way down; the CSS turns it into each
@@ -435,12 +468,40 @@ window.VRLHomeConcept = { version: '1' };
       '--hca-settle': 1, ease: 'none',
       scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6 }
     });
+    var nextSteps = document.querySelector('.hca-steps');
     gsap.matchMedia().add({ wide: '(min-width: 900px)', narrow: '(max-width: 899px)' }, function (ctx) {
       if (ctx.conditions.wide) {
         gsap.to(copy, {
           y: -60, autoAlpha: 0.15, ease: 'none',
           scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6 }
         });
+        /* Then the video fades away under Next steps, so the cards stand
+           out on the page: --hca-fade 0 → 1 from the section's top halfway
+           up the screen to a fifth of the way down. The CSS fades the frame
+           and what's left of the copy, and turns the section label to ink;
+           the header's bar follows (syncHeader, also while the scrub
+           catches up after the scroll stops). */
+        if (nextSteps) {
+          /* ScrollTrigger measures the section with its speed-up push still
+             on (translateY, --hca-accel at 0), but by the time it's halfway
+             up the push has eased off: take it back out, so the fade starts
+             where the section is seen, not where it was measured */
+          var at = function (share) {
+            return function () {
+              var push = new DOMMatrix(getComputedStyle(nextSteps).transform).m42 || 0;
+              return 'top ' + Math.round(window.innerHeight * share + push) + 'px';
+            };
+          };
+          gsap.fromTo([hero, nextSteps], { '--hca-fade': 0 }, {
+            '--hca-fade': 1, ease: 'none',
+            scrollTrigger: { trigger: nextSteps, start: at(0.5), end: at(0.2), scrub: 0.6 },
+            onUpdate: syncHeader
+          });
+        }
+        return function () {
+          hero.style.removeProperty('--hca-fade');
+          if (nextSteps) nextSteps.style.removeProperty('--hca-fade');
+        };
       } else {
         copy.querySelectorAll('.hca-hero__next, .hca-hero__title, .hca-times, .hca-hero__actions').forEach(function (el) {
           gsap.to(el, {

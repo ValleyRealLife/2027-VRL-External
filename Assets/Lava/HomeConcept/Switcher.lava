@@ -1,7 +1,8 @@
 {% comment %}
     CONCEPT SWITCHER — last thing in each HomepageConceptN.lava: the review
     pill (links to the four concept pages, this one current) and the
-    concepts' script. Needs hcCurrent (1–4).
+    concepts' script. Needs hcCurrent (1–4); hcHideSwitch true leaves the
+    pill out (concept 1, being readied to demo on its own).
 
     The script's ?v= is stamped HERE: a variable assigned in Head.lava
     doesn't come back out of that include, so it was empty, the URL never
@@ -10,6 +11,8 @@
     block renders afresh (each block-cache period).
 {% endcomment %}
 {%- assign hcScriptVersion = 'Now' | Date:'yyyyMMddHHmm' -%}
+{%- comment -%} hcHideSwitch (assign true before the include): the script only, no pill {%- endcomment -%}
+{%- unless hcHideSwitch %}
 <!-- Review switcher (concepts only) -->
 <nav class="hc-switch" aria-label="Homepage concepts">
   <span class="hc-switch__label">Concept</span>
@@ -18,5 +21,6 @@
   <a href="/home-concept-3"{% if hcCurrent == 3 %} aria-current="page"{% endif %}><b>C</b> Chapters</a>
   <a href="/home-concept-4"{% if hcCurrent == 4 %} aria-current="page"{% endif %}><b>D</b> Live</a>
 </nav>
+{%- endunless %}
 
 <script defer src="{{ '~~/Assets/Scripts/home-concept.js' | ResolveRockUrl }}?v={{ hcScriptVersion }}"></script>

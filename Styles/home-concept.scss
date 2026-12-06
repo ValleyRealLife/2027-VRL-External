@@ -37,8 +37,10 @@ $students-field:
 // SHARED
 // ===========================================================================
 
-// The page itself: no runway, sections in normal flow
-.home:has(.hc-switch) { overflow-x: clip; }
+// The page itself: no runway, sections in normal flow; nothing that moves
+// (floats, drifting photos) can widen the page. Keyed to each concept's hero,
+// not the switcher, which concept 1 leaves out.
+.home:has(.hca-hero, .hcb-hero, .hcc-hero, .hcd-hero, .hc-switch) { overflow-x: clip; }
 
 // No smooth scrolling at the page level here: GSAP's ScrollTrigger jumps the
 // page to measure on a refresh (window resize, load), and with the theme's
@@ -181,13 +183,21 @@ html.hc-js { scroll-behavior: auto !important; }
 
 // Header over a dark section: the concept's script sets data-tone="dark"
 // (the theme's dark bar) and, over a full-bleed hero, data-hc-clear: no bar
-// at all, just the links over the picture.
+// over the picture, just the links. The bar doesn't switch on there: it
+// fades in with the scroll as the picture leaves (--hc-bar 0 → 1, set by
+// home-concept.js; at 1 it's the theme's own bar, frost and all), and the
+// links swap partway (data-tone). Following the scroll, so no transition.
 .site-header[data-hc-clear="true"]:not([data-menu="open"])::before {
-  background-color: transparent;
-  border-bottom-color: transparent;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background-color: color-mix(in oklch, var(--site-header-background) calc(68% * var(--hc-bar, 0)), transparent);
+  border-bottom-color: oklch(0 0 0 / calc(0.06 * var(--hc-bar, 0)));
+  -webkit-backdrop-filter: blur(calc(16px * var(--hc-bar, 0))) saturate(calc(1 + 0.4 * var(--hc-bar, 0)));
+  backdrop-filter: blur(calc(16px * var(--hc-bar, 0))) saturate(calc(1 + 0.4 * var(--hc-bar, 0)));
+  transition: none;
 }
 .site-header[data-hc-clear="true"]:not([data-menu="open"]) { box-shadow: none; }
+// The phone menu button swaps with the links and logo (the theme leaves it
+// without a transition, so it flipped in one frame)
+.site-header[data-hc-clear] .nav__burger { transition: color var(--bar-swap); }
 
 // ===========================================================================
 // CONCEPT A · VIDEO  (HomepageConcept1.lava, /home-concept-1)
@@ -200,7 +210,7 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
   position: relative; z-index: 1;
   min-height: max(640px, 100svh);
   display: flex; flex-direction: column; justify-content: flex-end;
-  padding: calc(var(--header-h) + var(--space-2xl)) 0 clamp(12rem, 27vh, 16rem);
+  padding: calc(var(--header-h) + var(--space-2xl)) 0 calc(clamp(10rem, 23vh, 13.5rem) - 30px);
   color: #fff;
   isolation: isolate;
 }
@@ -214,6 +224,13 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
   position: absolute; inset: 0; z-index: -1;
   clip-path: inset(0 var(--hca-inset) 0 var(--hca-inset) round 0 0 var(--hca-round) var(--hca-round));
   will-change: clip-path;
+  // desktop: the video fades away under Next steps (--hca-fade 0 → 1 on the
+  // hero, home-concept.js); unset everywhere else, so 1
+  opacity: calc(1 - var(--hca-fade, 0));
+}
+// what's left of the copy goes with it, not left as white on the page
+@media (min-width: 900px) {
+  .hca-hero__inner > * { opacity: calc(1 - var(--hca-fade, 0)); }
 }
 .hca-hero__scrim {
   position: absolute; inset: 0;
@@ -235,7 +252,7 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 }
 .hca-hero__next a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
 .hca-hero__title {
-  font-size: clamp(3rem, 9.2vw, 9rem);
+  font-size: clamp(2.75rem, 8vw, 7.75rem);
   font-weight: 900; line-height: 0.88; letter-spacing: var(--tracking-tight);
   text-transform: uppercase;
   text-shadow: 0 2px 30px oklch(0 0 0 / 0.25);
@@ -279,22 +296,44 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 // about a fifth of their height; phones: a section of its own, below)
 .hca-steps {
   position: relative; z-index: 2;
-  margin-top: calc(-1 * clamp(6.5rem, 15vh, 9rem));
+  margin-top: calc(30px - clamp(4rem, 10vh, 6rem));
   padding-bottom: clamp(3.5rem, 7vw, 6rem);
 }
-.hca-steps__head {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem;
-  margin-bottom: var(--space-lg);
-  color: #fff;
+// Section labels: the design system's divider (.sermons-divider,
+// _sermons.scss: an uppercase label between two fading rules), spaced for
+// the homepage. Over the video (desktop Next steps) it's white.
+.hca-divider { margin-block: 0 var(--space-xl); }
+.hca-divider--steps { margin-bottom: var(--space-lg); }
+// As the video fades away (--hca-fade, set on the section too) it turns to
+// the divider's own ink, quickly over the middle of the fade (0.3 → 0.55),
+// so it never sits long as white on a light page or ink on the dark video.
+@media (min-width: 900px) {
+  .hca-divider--steps {
+    --hca-ink: clamp(0, calc((var(--hca-fade, 0) - 0.3) * 4), 1);
+    --hca-rule: color-mix(in oklch, var(--border) calc(var(--hca-ink) * 100%), oklch(1 0 0 / 0.45));
+  }
+  .hca-divider--steps h2 { color: color-mix(in oklch, var(--text) calc(var(--hca-ink) * 100%), #fff); }
+  .hca-divider--steps::before { background: linear-gradient(to left, var(--hca-rule), transparent); }
+  .hca-divider--steps::after { background: linear-gradient(to right, var(--hca-rule), transparent); }
 }
-.hca-steps__head h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2.125rem); font-weight: 900; text-transform: uppercase; letter-spacing: var(--tracking-snug);
-}
-.hca-steps__head p { font-size: clamp(0.9375rem, 1.4vw, 1.125rem); font-weight: 600; color: oklch(1 0 0 / 0.78); }
 @media (max-width: 899px) {
   .hca-steps { margin-top: 0; padding-top: clamp(3rem, 10vw, 4rem); }
-  .hca-steps__head { color: var(--text); }
-  .hca-steps__head p { color: var(--brand-text); }
+}
+
+// Desktop: Next steps outpaces the hero. Its resting place is --hca-boost
+// higher (overlapping the frame more); it starts pushed down to where it
+// always sat, and home-concept.js eases --hca-accel 0 → 1 as the hero leaves,
+// so it travels farther than the scroll and catches up. Nothing below moves.
+// No script, reduced motion or phones: where it always sat.
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .hc-js .hca-steps {
+    // peak speed 1.2× the scroll: eased in and out (sine), the peak is π/2 ×
+    // boost ÷ the trigger's length (about half a screen), so 0.2 ≈ 6.4vh
+    --hca-boost: clamp(40px, 6.4vh, 80px);
+    --hca-accel: 0;
+    margin-top: calc(30px - clamp(4rem, 10vh, 6rem) - var(--hca-boost));
+    transform: translateY(calc(var(--hca-boost) * (1 - var(--hca-accel))));
+  }
 }
 .hca-steps__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(0.75rem, 1.4vw, 1.25rem); }
 .hca-step {
@@ -365,8 +404,7 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 // --- 3. Family -----------------------------------------------------------
 .hca-family { padding-block: clamp(2rem, 6vw, 5rem) clamp(4rem, 9vw, 7rem); }
 .hca-family__head { max-width: 46rem; margin: 0 auto clamp(2.5rem, 6vw, 4.5rem); text-align: center; }
-.hca-family__head h2 {
-  margin-top: var(--space-xs);
+.hca-family__title {
   font-size: clamp(2.25rem, 6vw, 4.25rem); font-weight: 900; line-height: 0.95; text-transform: uppercase; letter-spacing: var(--tracking-tight);
   text-wrap: balance;
 }
@@ -376,7 +414,12 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
 // with its photos (photos, eyebrow, title, text, button); Students ends
 // with them before the button (eyebrow, title, text, photos, button). The
 // button sits at the bottom of each, so side by side they line up.
+// Each card is a size container: what's inside (the photo band, its
+// proportions, the titles) follows the card's own width, not the screen's,
+// so a card that's phone-sized looks like the phone's wherever it sits:
+// side by side on a tablet or folding phone, or alone on a phone.
 .hca-ministry {
+  container: hca-card / inline-size;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -408,9 +451,14 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 .hca-ministry__copy > p:not([class]) { max-width: 36ch; }
 .hca-ministry__action { grid-area: action; position: relative; z-index: 2; margin: 0; padding: 0 $a-card-pad $a-card-pad; text-align: center; }
 .hca-ministry__ages { font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: oklch(1 0 0 / 0.85); }
-.hca-ministry h3 { margin: 0; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 900; line-height: 0.95; text-transform: uppercase; }
+.hca-ministry h3 {
+  margin: 0; font-weight: 900; line-height: 0.95; text-transform: uppercase;
+  font-size: clamp(2rem, 3.6vw, 3rem);    // no container query support
+  font-size: clamp(2rem, 8.5cqi, 3rem);
+}
 .hca-ministry h3 a { color: #fff; text-decoration: none; }
-.hca-ministry h3 img { width: min(17rem, 100%); margin-inline: auto; }
+// the VRL KIDS logo: as wide as on a phone, scaled to the card
+.hca-ministry h3 img { width: min(17rem, 100%); width: min(17rem, 76cqi); margin-inline: auto; }
 .hca-ministry__copy > p:not([class]) { font-size: 1rem; line-height: 1.55; color: oklch(1 0 0 / 0.9); }
 .hca-ministry__status {
   grid-area: status; justify-self: center; position: relative; z-index: 2;
@@ -424,18 +472,35 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 .hca-ministry__status[data-status="open"] .hc-dot { background: var(--v-green-300); }
 // on the light top of the Kids card: a deeper green pill, so the white text holds
 .hca-ministry--kids .hca-ministry__status { background: oklch(from var(--v-green-950) l c h / 0.6); }
+// Students' photo band: at least about four-fifths of the card's width
+// tall (the phone's proportions), never over 24rem; side by side it also
+// stretches to match the Kids card
 .hca-ministry__art {
   grid-area: art; position: relative; z-index: 1;
-  min-height: clamp(16rem, 72vw, 24rem);
+  min-height: clamp(16rem, 72vw, 24rem);   // no container query support
+  min-height: clamp(16rem, 78cqi, 24rem);
   margin: 0 $a-card-pad var(--space-lg);
   pointer-events: none;
 }
 // Kids: the playground's status on top, then photos, eyebrow, title, text, button
 .hca-ministry--kids { grid-template-areas: "status" "art" "copy" "action"; grid-template-rows: auto auto 1fr auto; }
-.hca-ministry--kids .hca-ministry__art { margin: var(--space-md) $a-card-pad 0; }
-// Desktop: the Kids band keeps its proportions, so the circles (sized by
-// its height) scale with the card's width instead of crowding a narrow one
-@media (min-width: 900px) { .hca-ministry--kids .hca-ministry__art { min-height: 0; aspect-ratio: 1.3; } }
+// The Kids band keeps its proportions, so the circles (sized by its height)
+// scale with the card: 1.1 wide to 1 tall on a phone-sized card (as the
+// phone always had), flatter (1.3) once the card is 25rem or wider, as on
+// desktop, so the circles don't crowd a narrow band or float in a wide one
+.hca-ministry--kids .hca-ministry__art { margin: var(--space-md) $a-card-pad 0; min-height: 0; aspect-ratio: 1.1; }
+@media (min-width: 900px) { .hca-ministry--kids .hca-ministry__art { aspect-ratio: 1.3; } }   // no container query support
+@container hca-card (min-width: 25rem) { .hca-ministry--kids .hca-ministry__art { aspect-ratio: 1.3; } }
+@container hca-card (max-width: 24.99rem) { .hca-ministry--kids .hca-ministry__art { aspect-ratio: 1.1; } }
+// narrower still (a folding phone's side-by-side cards, small phones): a
+// touch flatter, so the big circle doesn't run into the small one
+@container hca-card (max-width: 21rem) { .hca-ministry--kids .hca-ministry__art { aspect-ratio: 1.2; } }
+// Students, side by side on a tablet: the card is as tall as the Kids one,
+// so the band would stretch and the bottom print drift off; it keeps its
+// own height and sits centred between the text and the button instead
+@media (min-width: 680px) {
+  @container hca-card (max-width: 24.99rem) { .hca-ministry--students .hca-ministry__art { align-self: center; } }
+}
 .hca-ministry--kids .hca-ministry__copy { padding-top: var(--space-lg); padding-bottom: var(--space-lg); }
 
 // Kids: Photo Gallery photos (keyword kids) in circles, inside a dashed
@@ -446,7 +511,8 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 .hca-bubble--1 { height: 72%; top: 0; right: 0; }
 .hca-bubble--2 { height: 46%; top: 4%; left: 0; }
 .hca-bubble--3 { height: 40%; bottom: 0; left: 24%; }
-.hca-bubble__wheel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+.hca-bubble__wheel { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hca-bubble__wheel circle { will-change: transform; }
 // pathLength 100: dash + gap divide 100 for a clean seam (20 dashes big, 16 small)
 .hca-bubble__wheel circle {
   fill: none;
@@ -455,7 +521,9 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
   vector-effect: non-scaling-stroke;
 }
 .hca-bubble:not(.hca-bubble--1) .hca-bubble__wheel circle { stroke-width: 4px; stroke-dasharray: 3.05 3.2; }
-@media (min-width: 900px) { .hca-bubble--1 .hca-bubble__wheel circle { stroke-width: 6px; } }
+@media (min-width: 900px) { .hca-bubble--1 .hca-bubble__wheel circle { stroke-width: 6px; } }   // no container query support
+@container hca-card (min-width: 25rem) { .hca-bubble--1 .hca-bubble__wheel circle { stroke-width: 6px; } }
+@container hca-card (max-width: 24.99rem) { .hca-bubble--1 .hca-bubble__wheel circle { stroke-width: 5px; } }
 .hca-bubble__disc {
   position: absolute; inset: 9%;
   border-radius: var(--radius-circle); overflow: hidden;
@@ -490,8 +558,12 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 }
 @media (prefers-reduced-motion: reduce) { .hca-print { transition: none; } }
 
-@media (max-width: 899px) {
-  .hca-family__grid { grid-template-columns: 1fr; }
+// Side by side from 680px, so tablets in portrait and open folding phones
+// get the desktop layout with cards about a phone's width, not two stacked
+// desktop-sized cards. Narrower (phones, Surface Duo): one column, no
+// wider than 26rem, centred.
+@media (max-width: 679px) {
+  .hca-family__grid { grid-template-columns: minmax(0, 26rem); justify-content: center; }
 }
 
 // --- 4. Messages: an inset dark frame ------------------------------------
@@ -562,9 +634,18 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 
 // --- 5. Events ------------------------------------------------------------
 .hca-events { padding-block: clamp(4rem, 9vw, 7rem); }
-.hca-events__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-md); margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
-.hca-events__head h2 { font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 900; line-height: 0.95; text-transform: uppercase; letter-spacing: var(--tracking-tight); }
-.hca-events__head p { margin-top: var(--space-2xs); font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 700; color: var(--brand-text); }
+// Featured events + View all events: the Recent series row's pattern
+.hca-events__bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin-bottom: var(--space-md); }
+.hca-events__label { margin: 0; font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--text-secondary); }
+.hca-events__all {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase;
+  color: var(--text);
+  @include link-draw(2px);
+}
+.hca-events__all:is(:hover, :focus) { color: var(--text); }
+.hca-events__all svg { color: var(--brand-text); transition: translate var(--duration) var(--ease-out); }
+.hca-events__all:hover svg { translate: 3px 0; }
 .hca-events__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
 .hca-events__grid[data-count="1"] { max-width: 40rem; }
 // Phones: a rail you scroll sideways, the next card peeking in
