@@ -9221,6 +9221,18 @@ html.stage-static .deck .nextstep-card {
   padding-top: var(--space-sm);
 }
 
+.content-tile__actions--split {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-self: stretch;
+  gap: var(--space-sm);
+}
+
+.content-tile__actions--split .btn {
+  padding-inline: var(--space-md);
+}
+
 .content-tile__big {
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 800;
@@ -9682,6 +9694,14 @@ html.stage-static .deck .nextstep-card {
   font-weight: 700;
   color: var(--brand-text);
   text-align: center;
+}
+
+.content-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
 }
 
 .content-split__subhead {
@@ -10454,6 +10474,12 @@ html.stage-static .deck .nextstep-card {
   gap: var(--space-sm);
 }
 
+@media (min-width: 900px) {
+  .row-links--thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
 .parent-resources {
   margin-top: calc(clamp(3rem, 8vw, 6rem) - var(--space-xl));
 }

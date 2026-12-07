@@ -650,6 +650,9 @@
 .content-page .btn--outline { border-color: var(--border-strong); color: var(--text); }
 .content-page .btn--outline:is(:hover, :focus-visible) { border-color: var(--brand); background: var(--brand-wash); color: var(--text); }
 .content-tile__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-lg); margin-top: auto; padding-top: var(--space-sm); }
+// --split: the buttons share the tile's foot equally (two: half each; one: the full width)
+.content-tile__actions--split { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-self: stretch; gap: var(--space-sm); }
+.content-tile__actions--split .btn { padding-inline: var(--space-md); }
 .content-tile__big {
   font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: var(--tracking-tight); line-height: 1.1;
   color: var(--text); text-decoration: none;
@@ -866,6 +869,8 @@
 .content-feature > p { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); text-align: left; }   // paragraphs read left-aligned; the verse and the tagline stay centred
 .content-feature > p:first-of-type { color: var(--text); }
 .content-feature > .content-feature__tagline { margin-top: var(--space-lg); font-weight: 700; color: var(--brand-text); text-align: center; }
+// A centred row of buttons closing a section (Life Groups: Launch the group finder)
+.content-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-xl); }
 
 // A small heading inside a split's text (a second topic in the same section)
 .content-split__subhead {
@@ -1193,6 +1198,8 @@
 
 // Row links in a grid: two or three across as they fit (a team list)
 .row-links--grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-sm); }
+// --thirds: three across from tablet up, lined up under .content-tiles--thirds (Life Groups' find by place)
+@media (min-width: #{$bp-md}) { .row-links--thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); } }
 // Parent resources (ParentResources.lava, a Content Component block after the page's
 // content block): a page section of its own, spaced like one (the page above ends
 // with --space-xl of padding)

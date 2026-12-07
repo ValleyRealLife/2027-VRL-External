@@ -1,49 +1,138 @@
 {% comment %}
-    LIFE GROUPS — the Life Groups page (route `ministries/life-groups`,
-    InnerDefault, PageHeaderStyle Hidden: the hero is the page head).
+    LIFE GROUPS — the Adults page (named Adults in Rock for visitors looking
+    for adult ministry; route `ministries/life-groups`, InnerDefault,
+    PageHeaderStyle Hidden: the hero is the page head). Everything on it is
+    about Life Groups: adult discipleship at VRL happens through them.
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/Lifegroups.lava' %}
-    Enabled Lava Commands:    RockEntity  (this week's group questions, Rooted)
+    Enabled Lava Commands:    RockEntity  (this week's group questions, Rooted,
+                                           the tiles' group counts)
+                              Sql         (the tiles' event counts)
 
     Laid out like Renew, Outreach and Care: the hero is
-    Assets/Lava/LifegroupsHero.lava in the Feature zone. The Life Groups team
-    hasn't supplied copy yet, so most of the text is new, drawn from the
-    current site (www.vrl.church/ministries/life-groups); see
-    Resources/PageContent/Lifegroups-notes.md for what's new and needs approval.
+    Assets/Lava/LifegroupsHero.lava in the Feature zone. The intro and the
+    leaders' note follow the Life Groups team's wording (December 2026),
+    kept to what a Life Group is.
 
     Sections:
-      Intro           a centred feature: Hebrews 10:24–25 (NIV, shortened),
-                      why Life Groups, a tagline
+      Intro           a centred feature: John 13:35 (NIV), then what Life
+                      Groups are designed for (be and make disciples)
     Subnav: a sticky in-page nav (.content-subnav) after the intro links to
-    Start with Rooted (while it's scheduled), Join a group and Group
-    resources; add a link there for any new big section.
-      Photos          a bento grid (PLACEHOLDER photos)
+    Start with Rooted (while it's scheduled), Find a group, Group resources
+    and Contact; add a link there for any new big section.
+      Photos          a bento of four (PLACEHOLDER photos)
       Start here      Rooted, from its event, while it's scheduled (ROOTED
                       below)
-      Join a group    On site, Drop in and Off site, each linking to the group
-                      finder with its filter set (FINDER below)
+      Find a group    Men, Women and Young adults tiles (TILES below), then
+                      the finder by place: on campus, off campus, drop in
+                      (FINDER below), then a button straight to the finder
       Group resources this week's group questions (from the latest message
                       that has them; hidden if none), more resources, and a
                       "Leading a group?" aside linking to My groups in My Account
+      Contact         groups@vrl.church and the staff with the Life Groups
+                      audience (the vrlministrycontact shortcode)
 
-    FINDER: the Join a group buttons go to the finder's search page,
+    TILES: each tile's buttons sit side by side at its foot: Groups (the
+    finder showing that kind of group) while the finder has one to show,
+    Events (the events page filtered to its audience) while one is coming
+    up. With neither, a Contact us button emails groupsEmail.
+      Groups: counted as the finder counts them (LifeGroupSearch.lava):
+      active, public Life Groups whose GroupComp includes the kind, leaving
+      out full ones while showFullGroups is false (keep both the same).
+      Events: counted as the events page's audience chips are: the event is
+      active, approved and on calendarId, has an occurrence coming up (the
+      shared Partials/EventVisibleOccurrences.lava) and the audience is
+      active.
+
+    FINDER: the links go to the finder's search page,
     /next-steps/find-a-group/search (its start page is /next-steps/
-    find-a-group, Assets/Lava/FindGroup.lava). The query string each tile adds
-    to set its filter (finderOnSite, …) is one of the finder's address answers
-    (Assets/Lava/LifeGroupSearch.lava: where=campus, where=offsite,
+    find-a-group, Assets/Lava/FindGroup.lava). The query string on each link
+    is one of the finder's address answers (Assets/Lava/LifeGroupSearch.lava:
+    who=men, who=women, who=young-adult, where=campus, where=offsite,
     dropin=yes), so those links skip its quiz.
+    EVENTS: each tile's events link opens the events page filtered to its
+    audience (?audience=<Audience Type defined value id>, Events.lava).
     Styles: Styles/_content.scss (content-feature, content-verse,
-    content-subnav, content-bento, content-standfirst, content-promo, content-tiles--thirds,
-    content-columns, content-crosslink, content-aside, row-links, row-link).
+    content-subnav, content-bento, content-actions, content-standfirst, content-tiles--thirds, content-subhead, content-columns,
+    content-crosslink, content-aside, row-links, row-link); the contact
+    section: Styles/_staff.scss.
 {% endcomment %}
 
 {%- comment -%} ===== FINDER ===== {%- endcomment -%}
 {%- assign groupFinderUrl = '/next-steps/find-a-group/search' -%}{%- comment -%} the finder's search page; same as Assets/Lava/FindGroup.lava's finderUrl {%- endcomment -%}
-{%- assign finderOnSite  = '?where=campus' -%}
-{%- assign finderDropIn  = '?dropin=yes' -%}
-{%- assign finderOffSite = '?where=offsite' -%}
+{%- assign finderOnCampus  = '?where=campus' -%}
+{%- assign finderOffCampus = '?where=offsite' -%}
+{%- assign finderDropIn    = '?dropin=yes' -%}
+{%- assign groupTypeId = 25 -%}{%- comment -%} Life Groups; same as LifeGroupSearch.lava {%- endcomment -%}
+{%- assign showFullGroups = false -%}{%- comment -%} same as LifeGroupSearch.lava: false, full groups don't count {%- endcomment -%}
 {%- assign myGroupsUrl = '/my-account#my-groups' -%}
+
+{%- comment -%} ===== CONTACT, EVENTS: the ministry's email, the events page, the audiences (Audience Type, defined type 16) ===== {%- endcomment -%}
+{%- assign groupsEmail = 'groups@vrl.church' -%}
+{%- assign lifeGroupsAudienceId = 2894 -%}{%- comment -%} the contact section's staff {%- endcomment -%}
+{%- assign eventsUrl = '/next-steps/events' -%}
+{%- assign calendarId = 1 -%}
+{%- assign menAudienceId = 151 -%}
+{%- assign womenAudienceId = 152 -%}
+{%- assign youngAdultsAudienceId = 1353 -%}
+
+{%- comment -%} ===== TILES: groups for each kind, as the finder (GroupComp: Men, Women, Young Adult) ===== {%- endcomment -%}
+{%- assign menGroups = 0 -%}
+{%- assign womenGroups = 0 -%}
+{%- assign youngAdultGroups = 0 -%}
+{%- group where:'GroupTypeId == {{ groupTypeId }} && IsActive == true && IsPublic == true && IsArchived == false' limit:'500' securityenabled:'false' -%}
+  {%- for group in groupItems -%}
+    {%- comment -%} "Mixed, Young Adult" → ",mixed,young-adult," (the finder's keys) {%- endcomment -%}
+    {%- assign compKeys = group | Attribute:'GroupComp' | Trim | Downcase | Replace:', ',',' | Replace:' ','-' | Prepend:',' | Append:',' -%}
+    {%- if compKeys contains ',men,' or compKeys contains ',women,' or compKeys contains ',young-adult,' -%}
+      {%- assign isFull = false -%}
+      {%- assign capacity = group.GroupCapacity | Default:0 | AsInteger -%}
+      {%- if capacity > 0 and showFullGroups == false -%}
+        {%- assign activeMembers = 0 -%}
+        {%- for member in group.Members -%}
+          {%- capture memberStatus %}{{ member.GroupMemberStatus }}{% endcapture -%}
+          {%- if memberStatus == 'Active' %}{% assign activeMembers = activeMembers | Plus:1 %}{% endif -%}
+        {%- endfor -%}
+        {%- if activeMembers >= capacity %}{% assign isFull = true %}{% endif -%}
+      {%- endif -%}
+      {%- unless isFull -%}
+        {%- if compKeys contains ',men,' %}{% assign menGroups = menGroups | Plus:1 %}{% endif -%}
+        {%- if compKeys contains ',women,' %}{% assign womenGroups = womenGroups | Plus:1 %}{% endif -%}
+        {%- if compKeys contains ',young-adult,' %}{% assign youngAdultGroups = youngAdultGroups | Plus:1 %}{% endif -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endgroup -%}
+
+{%- comment -%} ===== TILES: upcoming events for each audience, as the events page's chips ===== {%- endcomment -%}
+{%- capture visibleOccSql %}{% include '~~/Assets/Lava/Partials/EventVisibleOccurrences.lava' %}{% endcapture -%}
+{% sql return:'audienceEvents' securityenabled:'false' %}
+    WITH {{ visibleOccSql }}
+    SELECT a.[DefinedValueId] AS [AudienceId], COUNT(DISTINCT ei.[Id]) AS [EventCount]
+    FROM [nextOcc] o
+    INNER JOIN [EventItem] ei ON ei.[Id] = o.[EventItemId]
+    INNER JOIN [EventItemAudience] a ON a.[EventItemId] = ei.[Id]
+    INNER JOIN [DefinedValue] dv ON dv.[Id] = a.[DefinedValueId] AND dv.[IsActive] = 1
+    WHERE a.[DefinedValueId] IN ({{ menAudienceId }}, {{ womenAudienceId }}, {{ youngAdultsAudienceId }})
+      AND ei.[IsActive] = 1
+      AND ei.[IsApproved] = 1
+      AND EXISTS (
+          SELECT 1 FROM [EventCalendarItem] eci
+          WHERE eci.[EventItemId] = ei.[Id] AND eci.[EventCalendarId] = {{ calendarId }}
+      )
+    GROUP BY a.[DefinedValueId]
+{% endsql %}
+{%- assign menEvents = 0 -%}
+{%- assign womenEvents = 0 -%}
+{%- assign youngAdultEvents = 0 -%}
+{%- for row in audienceEvents -%}
+  {%- assign rowAudience = row.AudienceId | AsInteger -%}
+  {%- assign rowCount = row.EventCount | AsInteger -%}
+  {%- if rowAudience == menAudienceId %}{% assign menEvents = rowCount %}{% endif -%}
+  {%- if rowAudience == womenAudienceId %}{% assign womenEvents = rowCount %}{% endif -%}
+  {%- if rowAudience == youngAdultsAudienceId %}{% assign youngAdultEvents = rowCount %}{% endif -%}
+{%- endfor -%}
 
 {%- comment -%} ===== ROOTED =====
   "New to Life Groups?": Rooted, the place to start, from its event
@@ -91,14 +180,14 @@
   <meta itemprop="headline" content="Life Groups">
   <div class="content-toc-scope" itemprop="articleBody">
 
-  <!-- Verse + why: a centred feature (as Renew) -->
-  <section class="content-feature" aria-label="Welcome to Life Groups">
+  <!-- Verse + a line on it + straight to the finder: a centred feature (as Renew) -->
+  <section class="content-feature" aria-label="Life Groups at VRL">
     <blockquote class="content-verse content-verse--feature">
-      <p>Let us consider how we may spur one another on toward love and good deeds, not giving up meeting together…</p>
-      <cite>Hebrews 10:24–25</cite>
+      <p>By this everyone will know that you are my disciples, if you love one another.</p>
+      <cite>John 13:35</cite>
     </blockquote>
-    <p>Community is an essential part of our faith. Life Groups are smaller groups that meet through the week to build friendships, care for each other, study the Bible and talk about how God's Word is working in our lives.</p>
-    <p class="content-feature__tagline">Find your people.</p>
+    <p>Life Groups are designed to <strong>be and make disciples</strong>: to grow as a follower of Jesus in everyday life, and to help others do the same.</p>
+    <p>Every week, your group helps each person in it take their <strong>next spiritual step</strong>, whether you've followed Jesus for years or you're just starting out.</p>
   </section>
 
   <!-- In-page nav: sticks under the header; underlines the section being read -->
@@ -107,16 +196,15 @@
       {%- if rootedHtml != '' %}
       <li><a class="content-subnav__link" href="#start">Start with Rooted</a></li>
       {%- endif %}
-      <li><a class="content-subnav__link" href="#join">Join a group</a></li>
+      <li><a class="content-subnav__link" href="#join">Find a group</a></li>
       <li><a class="content-subnav__link" href="#resources">Group resources</a></li>
+      <li><a class="content-subnav__link" href="#contact">Contact</a></li>
     </ol>
   </nav>
 
   {%- comment -%} PLACEHOLDER: Life Group photos. Swap each figure's <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
-  <div class="content-bento">
+  <div class="content-bento content-bento--4">
     <figure class="content-photo content-photo--placeholder"><span>Photo: a group around a table, wide</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: open Bibles</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: laughing together</span></figure>
     <figure class="content-photo content-photo--placeholder"><span>Photo: praying for each other</span></figure>
     <figure class="content-photo content-photo--placeholder"><span>Photo: a home group</span></figure>
     <figure class="content-photo content-photo--placeholder"><span>Photo: a group at VRL</span></figure>
@@ -126,45 +214,73 @@
   <!-- ===== START HERE: ROOTED (only while it's scheduled) ===== -->
   <div class="sermons-divider" id="start"><h2>New to Life Groups?</h2></div>
 
-  <p class="content-standfirst">Start with <strong>Rooted</strong>, the easiest way to meet new friends and find your way into a group.</p>
+  <p class="content-standfirst">Start with <strong>Rooted</strong>, the easiest way to take your next step and find your way into a group.</p>
 
   {{ rootedHtml }}
   {%- endif %}
 
-  <!-- ===== JOIN A GROUP ===== -->
-  <div class="sermons-divider" id="join"><h2>Join a group</h2></div>
+  <!-- ===== FIND A GROUP: men, women, young adults; then by place ===== -->
+  <div class="sermons-divider" id="join"><h2>Find a group</h2></div>
 
-  <p class="content-standfirst">There's a group for every stage and schedule: <strong>men's, women's, mixed, young adult and recovery</strong> groups, at VRL and in homes around the valley.</p>
+  <p class="content-standfirst">There's a group for every stage and schedule: <strong>men's, women's, mixed, young adult and recovery</strong> groups, on campus and in homes around the valley.</p>
+  <div class="content-actions">
+    <a class="btn btn--primary btn--lg" href="{{ groupFinderUrl }}">Launch the group finder</a>
+  </div>
 
-  <ul class="content-tiles content-tiles--thirds" aria-label="Ways to join a group">
+  {%- comment -%} One tile per kind: its title, line, finder key (who=), audience and counts (TILES above) {%- endcomment %}
+  {%- assign tileKeys = 'men,women,young-adult' | Split:',' %}
+  <ul class="content-tiles content-tiles--thirds" aria-label="Groups and events for men, women and young adults">
+    {%- for tileKey in tileKeys -%}
+      {%- case tileKey -%}
+        {%- when 'men' -%}
+          {%- assign tileTitle = 'Men' -%}
+          {%- assign tileOwner = 'Men’s' -%}
+          {%- assign tileText = 'Grow alongside other men as followers of Jesus: at home, at work and everywhere in between.' -%}
+          {%- assign tileAudienceId = menAudienceId -%}
+          {%- assign tileGroups = menGroups -%}
+          {%- assign tileEvents = menEvents -%}
+        {%- when 'women' -%}
+          {%- assign tileTitle = 'Women' -%}
+          {%- assign tileOwner = 'Women’s' -%}
+          {%- assign tileText = 'Grow alongside other women as followers of Jesus, in every season of life.' -%}
+          {%- assign tileAudienceId = womenAudienceId -%}
+          {%- assign tileGroups = womenGroups -%}
+          {%- assign tileEvents = womenEvents -%}
+        {%- when 'young-adult' -%}
+          {%- assign tileTitle = 'Young adults' -%}
+          {%- assign tileOwner = 'Young adult' -%}
+          {%- assign tileText = 'Grow alongside other young adults as followers of Jesus, through the years of big decisions.' -%}
+          {%- assign tileAudienceId = youngAdultsAudienceId -%}
+          {%- assign tileGroups = youngAdultGroups -%}
+          {%- assign tileEvents = youngAdultEvents -%}
+      {%- endcase %}
     <li class="content-tile">
-      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-map-pin"/></svg></span>
-      <h3>On site</h3>
-      <p class="content-kicker">At VRL</p>
-      <p>Groups that meet at the Barker campus through the week. Sign up, and you'll meet with the same people each week.</p>
-      <div class="content-tile__actions">
-        <a class="btn btn--outline" href="{{ groupFinderUrl }}{{ finderOnSite }}">Find an on-site group</a>
+      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-users"/></svg></span>
+      <h3>{{ tileTitle }}</h3>
+      <p>{{ tileText }}</p>
+      <div class="content-tile__actions content-tile__actions--split">
+        {%- if tileGroups > 0 %}
+        <a class="btn btn--primary" href="{{ groupFinderUrl }}?who={{ tileKey }}"><span class="u-visually-hidden">{{ tileOwner }} </span>Groups</a>
+        {%- endif %}
+        {%- if tileEvents > 0 %}
+        <a class="btn btn--outline" href="{{ eventsUrl }}?audience={{ tileAudienceId }}"><span class="u-visually-hidden">{{ tileOwner }} </span>Events</a>
+        {%- endif %}
+        {%- if tileGroups == 0 and tileEvents == 0 %}
+        <a class="btn btn--outline" href="mailto:{{ groupsEmail }}">Contact us<span class="u-visually-hidden"> at {{ groupsEmail }}</span></a>
+        {%- endif %}
       </div>
     </li>
-    <li class="content-tile">
-      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-clock"/></svg></span>
-      <h3>Drop in</h3>
-      <p class="content-kicker">No sign-up</p>
-      <p>Come any week, no sign-up needed. Find one that fits your schedule and just show up.</p>
-      <div class="content-tile__actions">
-        <a class="btn btn--outline" href="{{ groupFinderUrl }}{{ finderDropIn }}">Find a drop-in group</a>
-      </div>
-    </li>
-    <li class="content-tile">
-      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-home"/></svg></span>
-      <h3>Off site</h3>
-      <p class="content-kicker">Around the valley</p>
-      <p>Groups that meet in homes and other places around Spokane Valley, on different days and times.</p>
-      <div class="content-tile__actions">
-        <a class="btn btn--outline" href="{{ groupFinderUrl }}{{ finderOffSite }}">Find an off-site group</a>
-      </div>
-    </li>
+    {%- endfor %}
   </ul>
+
+  <section aria-labelledby="lg-by-place">
+    <h3 class="content-subhead" id="lg-by-place">Find a group by place</h3>
+    <nav class="row-links row-links--thirds" aria-labelledby="lg-by-place">
+      <a class="row-link" href="{{ groupFinderUrl }}{{ finderOnCampus }}"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-map-pin"/></svg></span><span class="row-link__label">On campus</span><span class="row-link__chev">{{ chevron }}</span></a>
+      <a class="row-link" href="{{ groupFinderUrl }}{{ finderOffCampus }}"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg></span><span class="row-link__label">Off campus</span><span class="row-link__chev">{{ chevron }}</span></a>
+      <a class="row-link" href="{{ groupFinderUrl }}{{ finderDropIn }}"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="row-link__label">Drop in, no sign-up</span><span class="row-link__chev">{{ chevron }}</span></a>
+    </nav>
+  </section>
 
   <!-- ===== GROUP RESOURCES ===== -->
   <div class="sermons-divider" id="resources"><h2>Group resources</h2></div>
@@ -190,16 +306,20 @@
       </nav>
     </div>
 
-    <!-- Leaders: their groups are in My Account -->
+    <!-- Leaders: their role (the Life Groups team's wording), and their groups in My Account -->
     <aside class="content-aside" aria-labelledby="lg-leaders">
       <p class="content-kicker">For leaders</p>
       <h2 id="lg-leaders">Leading a Life Group?</h2>
-      <p>Thank you! Your groups, and the tools to manage them, are in My Account under My groups.</p>
+      <p>Thank you! You're a <strong>disciple maker</strong>. Your primary purpose is to help the people in your group take their next spiritual step.</p>
+      <p>Your groups, and the tools to manage them, are in My Account under My groups.</p>
       <div class="row-links">
         <a class="row-link" href="{{ myGroupsUrl }}"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-users"/></svg></span><span class="row-link__label">Go to My groups</span><span class="row-link__chev">{{ chevron }}</span></a>
       </div>
     </aside>
   </div>
+
+  <!-- ===== CONTACT: the Life Groups email and staff (the vrlministrycontact shortcode, Partials/MinistryContact.lava) ===== -->
+  {[ vrlministrycontact audience:'{{ lifeGroupsAudienceId }}' email:'{{ groupsEmail }}' ]}
 
   </div>
 </article>
