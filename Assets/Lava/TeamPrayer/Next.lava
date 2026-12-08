@@ -1,0 +1,179 @@
+{% comment %}
+    TEAM PRAYER · NEXT — Lava Application endpoint `next` (GET): deals a
+    request.
+        Code Template          {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Next.lava' %}
+        Enabled Lava Commands  Sql
+    Query string (one of the first three):
+      after    deal the request after this one (0 or missing = the top: a new pass)
+      before   Previous: the request before this one
+      request  show this request again (a reload or the browser's Back); if
+               it has left the list, the one after it
+      since    when the pass started (seconds since 2020-01-01, Rock's time
+               zone). Missing = a new pass, starting now
+      count    prayed this session
+      restore  1 = the address bar already shows this place (a reload or
+               Back): the response replaces the history entry, not adds one
+      mine     requests prayed for during this visit, and
+      seen     those of them prayed for in an earlier pass (both added by
+               theme.js "Team prayer": Rock writes prayers from a queue about
+               once a minute, so for that minute the database doesn't know)
+      back     from the app root
+
+    The one place that decides what comes next, so v2 can swap the order for
+    per-session claims without touching the card.
+
+    THE ORDER. The pool (PoolWhere.lava), requests this person hasn't prayed
+    for first, then the ones they have; newest first within each (entered
+    date, then Id). "Has prayed" means a Prayed interaction by them in Rock's
+    Prayer Events channel from before the pass started (since), or one this
+    visit made in an earlier pass (seen). Freezing it at the pass's start
+    keeps the order still while they pray: a request prayed for a minute ago
+    doesn't jump to the back and come round again in the same pass. The next
+    pass (Start over, or Start praying another time) puts it at the back.
+
+    No stored state: the address bar carries ?request=<id>&since=<n>, so a
+    reload or Back shows the same request, and Previous and Skip find their
+    neighbours from it. The cursor's row is looked up outside the pool, so a
+    request that just left it (unapproved, expired) still works as a cursor.
+    If it no longer exists, the pass starts again at the top.
+
+    For anyone but staff, LastName and PersonId come back NULL from SQL, so a
+    full name or profile link can't reach the card's markup.
+{% endcomment %}
+{%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
+{%- assign s = settingsJson | FromJSON -%}
+{%- if s.hasAccess != true -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/NoAccess.lava' %}
+{%- else -%}
+{%- assign api = s.api -%}
+{%- assign after = QueryString.after | AsInteger | Default:'0' | AsInteger -%}
+{%- assign before = QueryString.before | AsInteger | Default:'0' | AsInteger -%}
+{%- assign shown = QueryString.request | AsInteger | Default:'0' | AsInteger -%}
+{%- if before > 0 -%}
+    {%- assign dir = '-1' -%}{%- assign cursor = before -%}
+{%- elsif shown > 0 -%}
+    {%- assign dir = '0' -%}{%- assign cursor = shown -%}
+{%- else -%}
+    {%- assign dir = '1' -%}{%- assign cursor = after -%}
+{%- endif -%}
+{%- if cursor < 0 -%}{%- assign cursor = 0 -%}{%- endif -%}
+{%- assign since = QueryString.since | AsInteger | Default:'0' | AsInteger -%}
+{%- if since < 0 -%}{%- assign since = 0 -%}{%- endif -%}
+{%- assign restore = QueryString.restore | AsInteger | Default:'0' | AsInteger -%}
+{%- assign count = QueryString.count | AsInteger | Default:'0' | AsInteger -%}
+{%- if count < 0 -%}{%- assign count = 0 -%}{%- elsif count > 9999 -%}{%- assign count = 9999 -%}{%- endif -%}
+{%- comment -%} Lists of request Ids, digits and commas only; anything else counts as none {%- endcomment -%}
+{%- assign mine = QueryString.mine | Default:'' | Trim -%}
+{%- assign listOk = mine | RegExMatch:'^[0-9]{1,10}(,[0-9]{1,10}){0,299}$' -%}
+{%- if listOk != true -%}{%- assign mine = '' -%}{%- endif -%}
+{%- assign seen = QueryString.seen | Default:'' | Trim -%}
+{%- assign listOk = seen | RegExMatch:'^[0-9]{1,10}(,[0-9]{1,10}){0,299}$' -%}
+{%- if listOk != true -%}{%- assign seen = '' -%}{%- endif -%}
+{%- if s.isStaff == true -%}{%- assign staffFlag = 1 -%}{%- else -%}{%- assign staffFlag = 0 -%}{%- endif -%}
+{%- assign personId = CurrentPerson.Id | AsInteger | Default:'0' | AsInteger -%}
+
+{%- capture poolWhere -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/PoolWhere.lava' %}{%- endcapture -%}
+{% sql dir:'{{ dir }}' cursor:'{{ cursor }}' since:'{{ since }}' now:'{{ s.now }}' today:'{{ s.today }}' staff:'{{ staffFlag }}' person:'{{ personId }}' channel:'{{ s.prayerChannel }}' mineIds:'{{ mine }}' seenIds:'{{ seen }}' return:'dealt' %}
+    SET NOCOUNT ON;
+
+    DECLARE @way int = TRY_CAST(@dir AS int);
+    DECLARE @cur int = TRY_CAST(@cursor AS int);
+    DECLARE @channelId int = ( SELECT TOP 1 ic.[Id] FROM [InteractionChannel] ic WHERE ic.[Guid] = TRY_CAST(@channel AS uniqueidentifier) );
+    DECLARE @sinceSec int = CASE WHEN TRY_CAST(@since AS int) > 0 THEN TRY_CAST(@since AS int)
+                                 ELSE DATEDIFF(second, '2020-01-01', CAST(@now AS datetime)) END;
+    DECLARE @sinceAt datetime = DATEADD(second, @sinceSec, '2020-01-01');
+
+    -- This person's prayers, the first one for each request
+    DECLARE @prayers TABLE ( [RequestId] int PRIMARY KEY, [FirstPrayed] datetime );
+    INSERT INTO @prayers ( [RequestId], [FirstPrayed] )
+    SELECT icm.[EntityId], MIN(i.[InteractionDateTime])
+    FROM [InteractionComponent] icm
+    INNER JOIN [Interaction] i ON i.[InteractionComponentId] = icm.[Id]
+    INNER JOIN [PersonAlias] ipa ON ipa.[Id] = i.[PersonAliasId]
+    WHERE icm.[InteractionChannelId] = @channelId
+        AND icm.[EntityId] IS NOT NULL
+        AND i.[Operation] = 'Prayed'
+        AND ipa.[PersonId] = TRY_CAST(@person AS int)
+    GROUP BY icm.[EntityId];
+
+    -- The pass in order, plus the cursor's row wherever it is
+    DECLARE @ranked TABLE ( [Id] int PRIMARY KEY, [Pos] int NOT NULL, [InPool] int NOT NULL, [PrayedByMe] int NOT NULL );
+    INSERT INTO @ranked ( [Id], [Pos], [InPool], [PrayedByMe] )
+    SELECT r.[Id],
+        ROW_NUMBER() OVER ( ORDER BY r.[Seen], r.[EnteredDateTime] DESC, r.[Id] DESC ),
+        r.[InPool], r.[PrayedByMe]
+    FROM (
+        SELECT pr.[Id], pr.[EnteredDateTime],
+            CASE WHEN p.[FirstPrayed] < @sinceAt
+                   OR CONCAT(',', @seenIds, ',') LIKE CONCAT('%,', pr.[Id], ',%') THEN 1 ELSE 0 END AS [Seen],
+            CASE WHEN p.[RequestId] IS NOT NULL
+                   OR CONCAT(',', @mineIds, ',') LIKE CONCAT('%,', pr.[Id], ',%') THEN 1 ELSE 0 END AS [PrayedByMe],
+            CASE WHEN {{ poolWhere }} THEN 1 ELSE 0 END AS [InPool]
+        FROM [PrayerRequest] pr
+        LEFT JOIN @prayers p ON p.[RequestId] = pr.[Id]
+        WHERE ( {{ poolWhere }} ) OR pr.[Id] = @cur
+    ) r;
+
+    DECLARE @curPos int = ( SELECT [Pos] FROM @ranked WHERE [Id] = @cur );
+    DECLARE @pick int;
+
+    -- Previous: the one before; with nothing before, stay put
+    IF @way = -1 AND @curPos IS NOT NULL
+        SELECT TOP 1 @pick = [Id] FROM @ranked WHERE [InPool] = 1 AND [Pos] < @curPos ORDER BY [Pos] DESC;
+    IF @pick IS NULL AND @way = -1 SET @way = 0;
+    -- Show: this one, or the next if it left the list
+    IF @pick IS NULL AND @way = 0
+        SELECT TOP 1 @pick = [Id] FROM @ranked WHERE [InPool] = 1 AND [Pos] >= ISNULL(@curPos, 0) ORDER BY [Pos];
+    -- Next: the one after
+    IF @pick IS NULL AND @way = 1
+        SELECT TOP 1 @pick = [Id] FROM @ranked WHERE [InPool] = 1 AND [Pos] > ISNULL(@curPos, 0) ORDER BY [Pos];
+
+    SELECT
+        @sinceSec AS [Since],
+        CASE WHEN @curPos IS NULL THEN 0 ELSE 1 END AS [HadCursor],
+        pr.[Id],
+        pr.[FirstName],
+        CASE WHEN @staff = 1 THEN pr.[LastName] END AS [LastName],
+        LEFT(LTRIM(ISNULL(pr.[LastName], '')), 1) AS [LastInitial],
+        pr.[Text],
+        pr.[EnteredDateTime],
+        DATEDIFF(day, pr.[EnteredDateTime], CAST(@today AS date)) AS [AgeDays],
+        ISNULL(pr.[PrayerCount], 0) AS [PrayerCount],
+        c.[Name] AS [CategoryName],
+        CASE WHEN @staff = 1 THEN pa.[PersonId] END AS [PersonId],
+        ISNULL(k.[PrayedByMe], 0) AS [PrayedByMe],
+        CASE WHEN EXISTS ( SELECT 1 FROM @ranked b WHERE b.[InPool] = 1 AND b.[Pos] < k.[Pos] ) THEN 1 ELSE 0 END AS [HasPrevious]
+    FROM ( SELECT 1 AS [One] ) [seed]
+    LEFT JOIN @ranked k ON k.[Id] = @pick
+    LEFT JOIN [PrayerRequest] pr ON pr.[Id] = @pick
+    LEFT JOIN [Category] c ON c.[Id] = pr.[CategoryId]
+    LEFT JOIN [PersonAlias] pa ON pa.[Id] = pr.[RequestedByPersonAliasId];
+{% endsql %}
+{%- assign dealtRow = dealt | First -%}
+{%- assign since = dealtRow.Since | AsInteger | Default:'0' | AsInteger -%}
+{%- if restore == 1 -%}{%- assign history = 'replace' -%}{%- else -%}{%- assign history = 'push' -%}{%- endif -%}
+
+{%- if dealtRow.Id != null -%}
+{%- assign req = dealtRow -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Card.lava' %}
+{%- else -%}
+{%- assign hadCursor = dealtRow.HadCursor | AsInteger | Default:'0' | AsInteger -%}
+<div class="team-prayer-panel" data-team-prayer-view data-team-prayer-history="{{ history }}" data-team-prayer-url="{% if hadCursor == 1 %}{{ s.back }}?after={{ cursor }}&amp;since={{ since }}{% else %}{{ s.back }}{% endif %}">
+    <span class="team-prayer-panel__mark" aria-hidden="true"><svg width="28" height="28"><use href="#i-check"/></svg></span>
+    {%- if hadCursor == 1 %}
+    <h2 class="team-prayer-panel__title">You've prayed through every request.</h2>
+    <p class="team-prayer-panel__lede">{% if count > 0 %}You prayed for {{ count }} {{ 'request' | PluralizeForQuantity:count }} this session. {% endif %}Thank you for praying for our church family.</p>
+    {%- else %}
+    <h2 class="team-prayer-panel__title">No requests right now.</h2>
+    <p class="team-prayer-panel__lede">There's nothing on the list at the moment. Check back soon.</p>
+    {%- endif %}
+    <div class="team-prayer-panel__actions">
+        {%- if hadCursor == 1 %}
+        <button type="button" class="btn btn--primary btn--lg" hx-get="{{ api }}/next" hx-vals='{"after": 0, "count": {{ count }}}' hx-target="#team-prayer-stage">Start over</button>
+        {%- endif %}
+        <button type="button" class="text-cta" hx-get="{{ api }}/done" hx-vals='{"count": {{ count }}}' hx-target="#team-prayer-stage">Done<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </div>
+</div>
+<div id="team-prayer-status" hx-swap-oob="innerHTML">{% if hadCursor == 1 %}You've prayed through every request.{% else %}No requests right now.{% endif %}</div>
+{%- endif -%}
+{%- endif -%}

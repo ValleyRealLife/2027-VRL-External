@@ -1,0 +1,10 @@
+{% comment %}
+    TEAM PRAYER · NO ACCESS — what anyone outside the staff and volunteer
+    roles sees, on the page and from every endpoint (which then do nothing
+    else). The endpoints are also secured in Rock; this is the second lock.
+{% endcomment %}
+<div class="team-prayer-panel">
+    <span class="team-prayer-panel__mark team-prayer-panel__mark--muted" aria-hidden="true"><svg width="26" height="26"><use href="#i-lock"/></svg></span>
+    <h2 class="team-prayer-panel__title">For the prayer team</h2>
+    <p class="team-prayer-panel__lede">This page is for VRL's prayer team. If you serve on the team and can't see the requests, let your team leader know.</p>
+</div>

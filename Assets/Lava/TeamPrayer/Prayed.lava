@@ -1,0 +1,105 @@
+{% comment %}
+    TEAM PRAYER · PRAYED — Lava Application endpoint `prayed` (POST): the
+    "I've prayed" button.
+        Code Template          {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Prayed.lava' %}
+        Enabled Lava Commands  Sql, InteractionWrite
+    Form: id (the request), since (the pass, Next.lava), count (prayed this
+    session), back.
+
+    1. Counts the prayer with one atomic UPDATE (PrayerCount + 1 in the
+       database, never read and then written back). Its WHERE carries the pool
+       condition, so the re-check and the write are a single statement: a
+       request that left the list a moment ago (unapproved, expired,
+       deactivated) isn't touched, and the person is told so.
+    2. Records the prayer in Rock's Prayer Events interaction channel, the way
+       Rock's own Prayer Session block does (PrayerRequestService.
+       EnqueuePrayerInteraction, Rock 19.9): operation Prayed, one component
+       per request (its Id, its name), the site's name as the summary, the
+       current person.
+       Why the channel goes in by NAME: interactionwrite can't take a channel
+       Id. Given a medium and an entity, Rock matches on those two alone, and
+       five other channels share Prayer Events' medium with no entity. Given a
+       name and no channelentityid, Rock matches medium + name
+       (InteractionChannelCache.GetOrCreateChannelIdByName), which finds
+       Prayer Events every time. Its medium and name are read live from the
+       channel's system Guid (s.prayerChannel, Settings.lava), so a rename
+       can't split the history.
+       Rock writes interactions from its standard queue, about once a minute,
+       so Next.lava can't see this one straight away. The Amen state names
+       the request (data-team-prayer-prayed) and theme.js "Team prayer" sends
+       it with the next requests until then (mine / seen).
+    3. Responds with the Amen state for #team-prayer-actions, plus out of band:
+       the card's new count, the bar's new tally, the status line. The Amen
+       state deals the next request after 1.2s (hx-trigger load delay), in
+       the same pass.
+
+    v2: a comment action goes where the "v2: comment" marker is.
+{% endcomment %}
+{%- assign prayerSummary = '2027 VRL External' -%}{%- comment -%} the site's name, as Rock's block records it; change it if the site is renamed {%- endcomment -%}
+
+{%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
+{%- assign s = settingsJson | FromJSON -%}
+{%- if s.hasAccess != true -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/NoAccess.lava' %}
+{%- else -%}
+{%- assign api = s.api -%}
+{%- assign id = Form.id | AsInteger | Default:'0' | AsInteger -%}
+{%- assign count = Form.count | AsInteger | Default:'0' | AsInteger -%}
+{%- assign since = Form.since | AsInteger | Default:'0' | AsInteger -%}
+{%- if since < 0 -%}{%- assign since = 0 -%}{%- endif -%}
+{%- if count < 0 -%}{%- assign count = 0 -%}{%- elsif count > 9999 -%}{%- assign count = 9999 -%}{%- endif -%}
+
+{%- assign updated = 0 -%}
+{%- if id > 0 -%}
+    {%- capture poolWhere -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/PoolWhere.lava' %}{%- endcapture -%}
+    {% sql statement:'command' id:'{{ id }}' today:'{{ s.today }}' %}
+        UPDATE pr
+        SET pr.[PrayerCount] = ISNULL(pr.[PrayerCount], 0) + 1
+        FROM [PrayerRequest] pr
+        WHERE pr.[Id] = @id
+            AND {{ poolWhere }}
+    {% endsql %}
+    {%- assign updated = results | AsInteger | Default:'0' | AsInteger -%}
+{%- endif -%}
+
+{%- if updated > 0 -%}
+    {% sql id:'{{ id }}' channel:'{{ s.prayerChannel }}' return:'prayedRows' %}
+        SELECT
+            ISNULL(pr.[PrayerCount], 0) AS [PrayerCount],
+            LTRIM(RTRIM(CONCAT(pr.[FirstName], ' ', pr.[LastName]))) AS [RequestName],
+            ic.[Name] AS [ChannelName],
+            ic.[ChannelTypeMediumValueId],
+            ic.[ComponentEntityTypeId]
+        FROM [PrayerRequest] pr
+        LEFT JOIN [InteractionChannel] ic ON ic.[Guid] = TRY_CAST(@channel AS uniqueidentifier)
+        WHERE pr.[Id] = @id
+    {% endsql %}
+    {%- assign prayed = prayedRows | First -%}
+
+    {%- if prayed.ChannelTypeMediumValueId != null -%}
+        {%- comment -%} The request's name only names a new component (Rock's own block does the same); it never reaches the response. Quotes and braces would break the tag. {%- endcomment -%}
+        {%- assign componentName = prayed.RequestName | Replace:"'",'’' | Replace:'{','' | Replace:'}','' | Truncate:200,'' -%}
+        {%- assign channelName = prayed.ChannelName | Replace:"'",'’' -%}
+        {% interactionwrite channeltypemediumvalueid:'{{ prayed.ChannelTypeMediumValueId }}' channelname:'{{ channelName }}' componententitytypeid:'{{ prayed.ComponentEntityTypeId }}' componententityid:'{{ id }}' componentname:'{{ componentName }}' operation:'Prayed' summary:'{{ prayerSummary }}' personaliasid:'{{ CurrentPerson.PrimaryAliasId }}' %}{{ s.back }}{% endinteractionwrite %}
+    {%- endif -%}
+
+    {%- assign count = count | Plus:1 -%}
+    {%- assign prayerCount = prayed.PrayerCount -%}
+<div class="team-prayer-amen" data-team-prayer-prayed="{{ id }}">
+    <span class="team-prayer-amen__mark" aria-hidden="true"><svg width="24" height="24"><use href="#i-check"/></svg></span>
+    <p class="team-prayer-amen__word">Amen</p>
+    {%- comment -%} v2: comment — the Add a comment action goes here {%- endcomment %}
+    <span class="team-prayer-amen__progress" aria-hidden="true"></span>
+</div>
+<div hx-get="{{ api }}/next" hx-vals='{"after": {{ id }}, "since": {{ since }}, "count": {{ count }}}' hx-trigger="load delay:1200ms" hx-target="#team-prayer-stage"></div>
+    {%- assign countOob = true -%}
+    {%- assign barOob = true %}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Count.lava' %}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Bar.lava' %}
+<div id="team-prayer-status" hx-swap-oob="innerHTML">Amen. Prayed for {{ prayerCount }} {{ 'time' | PluralizeForQuantity:prayerCount }}.</div>
+{%- else -%}
+<p class="team-prayer-amen team-prayer-amen--gone">This request is no longer on the list.</p>
+<div hx-get="{{ api }}/next" hx-vals='{"after": {{ id }}, "since": {{ since }}, "count": {{ count }}}' hx-trigger="load delay:1200ms" hx-target="#team-prayer-stage"></div>
+<div id="team-prayer-status" hx-swap-oob="innerHTML">This request is no longer on the list. Moving to the next one.</div>
+{%- endif -%}
+{%- endif -%}

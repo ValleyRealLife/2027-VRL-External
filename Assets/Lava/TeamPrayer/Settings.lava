@@ -1,0 +1,63 @@
+{% comment %}
+    TEAM PRAYER · SETTINGS — the app's shared settings, output as JSON.
+    Rock's include doesn't hand variables back out, so capture it and read it:
+
+        {%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
+        {%- assign s = settingsJson | FromJSON -%}
+
+    Reads the Lava Application's Configuration Rigging (JSON):
+
+        { "StaffRoleId": 3, "VolunteerRoleId": 35 }
+
+      StaffRoleId      security role that sees full names + profile links
+                       (3, RSR - Staff Workers)
+      VolunteerRoleId  security role that has access, names masked
+                       (default 35, RSR - Prayer Access)
+
+    Gives:
+      s.hasAccess  CurrentPerson is in the staff role or the volunteer role
+      s.isStaff    CurrentPerson is in the staff role
+      s.today      today in Rock's time zone (yyyy-MM-dd), passed to SQL as
+                   @today. Never GETDATE(): the SQL server's clock can differ
+                   from the organization's time zone Rock stores times in
+      s.now        the same, to the second (yyyy-MM-ddTHH:mm:ss): when a pass
+                   starts (Next.lava)
+      s.prayerChannel  Rock's Prayer Events interaction channel (its system
+                   Guid). Prayed.lava records each prayer there, as Rock's own
+                   Prayer Session block does; Next.lava reads them back to know
+                   which requests this person has prayed for
+      s.app        the application's slug
+      s.api        the endpoints' full path. Endpoint responses use it; the
+                   page itself uses ^/{{ s.app }} (the Content block expands
+                   the caret; the docs don't promise that for fragments)
+      s.back       the page's path, sent with every request (hx-vals on the
+                   app root, Page.lava) so an endpoint can put the address bar
+                   back on the page (Done). Only a plain path is accepted
+                   (letters, digits, / _ -); anything else gives ''
+{% endcomment %}
+{%- assign appSlug = 'team-prayer' -%}
+{%- assign prayerChannelGuid = '3D49FB99-94D1-4F63-B1A2-30D4FEDE11E9' -%}
+
+{%- assign staffRoleId = ConfigurationRigging.StaffRoleId | AsInteger | Default:'0' | AsInteger -%}
+{%- assign volunteerRoleId = ConfigurationRigging.VolunteerRoleId | AsInteger | Default:'35' | AsInteger -%}
+
+{%- assign isStaff = false -%}
+{%- assign isVolunteer = false -%}
+{%- if CurrentPerson -%}
+    {%- if staffRoleId > 0 -%}{%- assign isStaff = CurrentPerson | IsInSecurityRole:staffRoleId -%}{%- endif -%}
+    {%- if volunteerRoleId > 0 -%}{%- assign isVolunteer = CurrentPerson | IsInSecurityRole:volunteerRoleId -%}{%- endif -%}
+{%- endif -%}
+
+{%- assign back = QueryString.back | Default:Form.back | Default:'' | Trim -%}
+{%- assign backOk = back | RegExMatch:'^/[A-Za-z0-9/_-]{0,120}$' -%}
+{%- if backOk != true -%}{%- assign back = '' -%}{%- endif -%}
+{
+    "hasAccess": {% if isStaff == true or isVolunteer == true %}true{% else %}false{% endif %},
+    "isStaff": {% if isStaff == true %}true{% else %}false{% endif %},
+    "today": "{{ 'Now' | Date:'yyyy-MM-dd' }}",
+    "now": "{{ 'Now' | Date:'yyyy-MM-ddTHH:mm:ss' }}",
+    "prayerChannel": "{{ prayerChannelGuid }}",
+    "app": "{{ appSlug }}",
+    "api": "/api/v2/lava-app/1/{{ appSlug }}",
+    "back": "{{ back }}"
+}

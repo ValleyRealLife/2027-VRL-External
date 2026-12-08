@@ -62,6 +62,7 @@ Rock v18's NextGen theme system: `theme.json` registers the theme and its admin 
 | `Assets/Lava/LoginMedia.lava` | HTML block include for the login page: the PageImage of the page in `?returnurl=`, shown beside the login form from 900px |
 | `Assets/Lava/SiteSearch.lava` | HTML block include: the search pill with live results (fetched from a Lava Application endpoint as you type; rendered in place when the URL has `?q=`) |
 | `Assets/Lava/SiteSearchResults.lava` | The search results fragment, shared by the endpoint and `SiteSearch.lava`: pages on this site, messages, series, queried directly with SQL |
+| `Assets/Lava/TeamPrayer/` | The prayer team page (`/prayer-team`), a Rock **Lava Application** (`team-prayer`) driven by htmx: one request at a time (approved requests only), the ones this person hasn't prayed for first, newest first; I've prayed (Pray again when they have before) / Previous / Skip, no repeats within a pass, no custom tables; moderation stays in Rock's internal prayer administration. Each request seen is a browser history entry (`?request=<id>&since=<pass>`, theme.js "Team prayer"), so Back steps back and a reload stays put. The card's top is the group finder's band in its light green. `Page.lava` (the Lava Application Content block: welcome, or `?request=` resumes), `Next.lava` · `Prayed.lava` · `Done.lava` (the three endpoints; Prayed records a Prayed interaction in Rock's Prayer Events channel, as Rock's own Prayer Session does), `Card.lava` + `Bar.lava` + `Count.lava` (the card), `Welcome.lava`, `NoAccess.lava`, `Settings.lava` (Configuration Rigging + access as JSON), `PoolWhere.lava` (which requests are on the list). Dealing (the order, Previous, Skip) lives in `Next.lava` only, so v2's session claims can replace it without touching the card. Styles: `Styles/_team-prayer.scss`; theme.js "Team prayer" keeps the history, shows the error line when a request fails, and sends the requests prayed for this visit (Rock writes prayer interactions from a queue about once a minute) |
 | `Assets/Lava/Partials/IconSprite.lava` | The inline SVG icon sprite + logo ink filter, included once by `Site.Master` |
 | `Assets/Scripts/theme.js` | Site-wide behaviour: header, mega menu, drawer, care dialog, cover sections, footer reveal |
 | `Assets/Scripts/home.js` | Homepage only: Messages player, GSAP choreography (the events rail arrows are in theme.js) |
@@ -169,6 +170,16 @@ Blocks to add on the site (parent page **41952**). The first three go at the Sit
 {% assign searchQuery = QueryString.q %}
 {% include '~/Themes/2027 VRL External/Assets/Lava/SiteSearchResults.lava' %}
 ```
+
+**Team prayer (Lava Application):** under Admin Tools → Lava Applications, an application **Team Prayer**, slug `team-prayer`, with Configuration Rigging `{ "StaffRoleId": 3, "VolunteerRoleId": 35 }` (3 = RSR - Staff Workers: full names and profile links; 35 = RSR - Prayer Access: access with names masked). Security: grant those two roles Execute View on the application and set each endpoint's Security Mode to Application View. Three endpoints, each one line of Lava, `{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/<File>.lava' %}`:
+
+| Slug | Method | File | Enabled Lava Commands |
+| --- | --- | --- | --- |
+| `next` | GET | `Next.lava` | Sql |
+| `prayed` | POST | `Prayed.lava` | Sql, InteractionWrite |
+| `done` | GET | `Done.lava` | Sql |
+
+On the page (page 42078, `/prayer-team` on new.vrl.church), a **Lava Application Content** block in the Main zone: Application Team Prayer, Lava Template `{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Page.lava' %}`, Enabled Lava Commands **Sql**. Page security: View for the same two roles. Every endpoint also checks the roles itself, and answers anyone else with a "for the prayer team" note.
 
 **Page header style:** create a Page attribute `PageHeaderStyle` (Single-Select, values `SideImage`, `Banner`, `SimpleGrayStripe`, `SimpleGreenStripe`, `SimpleGradStripe`, `Hidden`; **no default value**) under Admin Tools → Entity Attributes (entity type: Page). SideImage is a card with the title, the page Description and the `PageImage` overlapping a gray stripe; Banner shows the `PageImage` as an ultrawide photo (3:1 on desktop, taller on phones) with the title and Description over it at the bottom left; the three Simple stripes are a full-width band (plain gray, solid brand green, or gray with a soft slanted green wash at the right); Hidden hides the page header (Rock's own "None" option on a non-required Single-Select clears the value, which means the layout default, not "no header"; the page's content then needs its own heading). Left empty, each layout uses its own default: InnerDefault → SideImage, Landing → SimpleGradStripe. A default on the attribute would override both. The old value `SimpleStripe` still works and shows as SimpleGradStripe.
 

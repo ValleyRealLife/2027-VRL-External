@@ -59,6 +59,7 @@
 //   rock-blocks   any Rock block's panel, fields and buttons on interior pages
 //   home          homepage sections        (Assets/Lava/Home.lava)
 //   events        the events page          (Assets/Lava/Events.lava; cards in _home.scss)
+//   team-prayer   the prayer team page     (Assets/Lava/TeamPrayer/*, a Lava Application)
 
 /* CSS Overrides Top Start */
 /* CSS Overrides Top End */
@@ -92,6 +93,7 @@
 @use "volunteer";
 @use "image-block";
 @use "photo-gallery";
+@use "team-prayer";
 
 // Rock's HTML editor (Summernote): its toolbar icon font and the rules that
 // hide the raw <textarea> and lay out the editing area. Rock's admin UI needs

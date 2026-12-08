@@ -1,0 +1,18 @@
+{% comment %}
+    TEAM PRAYER · BAR — the quiet line above the card: how many requests this
+    person has prayed for this session, and Done (the welcome screen with
+    "You prayed for N requests"). Rendered by Card.lava; Prayed.lava sends it
+    again out of band with the new count, so Done pressed during the Amen
+    state still counts that prayer.
+    data-team-prayer-count: the tally, for theme.js (the browser's Back
+    sends it, so stepping back doesn't reset it).
+    Needs: api, count, barOob.
+{% endcomment %}
+<div class="team-prayer-bar" id="team-prayer-bar" data-team-prayer-count="{{ count }}"{% if barOob == true %} hx-swap-oob="true"{% endif %}>
+    <p class="team-prayer-bar__tally">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg>
+        {%- if count > 0 %}<span><strong>{{ count }}</strong> prayed this session</span>{% else %}<span>Prayer session</span>{% endif %}
+    </p>
+    <button type="button" class="team-prayer-bar__done"
+            hx-get="{{ api }}/done" hx-vals='{"count": {{ count }}}' hx-target="#team-prayer-stage">Done</button>
+</div>

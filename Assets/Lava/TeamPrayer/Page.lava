@@ -1,0 +1,87 @@
+{% comment %}
+    TEAM PRAYER · PAGE — the Lava Application Content block on the prayer team
+    page (/prayer-team, Main zone). Block settings:
+        Application            Team Prayer
+        Lava Template          {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Page.lava' %}
+        Enabled Lava Commands  Sql (the welcome screen's count)
+
+    One request at a time for the prayer team, the ones this person hasn't
+    prayed for first, newest first: I've prayed (Pray again) / Previous /
+    Skip, no repeats within a pass (no Flag: moderation happens in Rock's
+    internal prayer administration). The page shows the welcome screen, or
+    with ?request= (or ?after=, the end of the list) in the address picks up
+    where the person left off.
+    Everything after that comes from the app's endpoints, swapped into
+    #team-prayer-stage by htmx (the Content block loads htmx itself):
+
+        next    GET   deals a request: next, previous, again  Next.lava
+        prayed  POST  counts the prayer, then deals the next  Prayed.lava
+        done    GET   the welcome screen with a summary       Done.lava
+
+    The app root (.team-prayer) carries what every request needs:
+      hx-vals    back: this page's path, so an endpoint can build addresses
+                 on the page (?request=…)
+      hx-params  only the app's own values. Rock wraps the whole page in one
+                 <form>, and htmx would otherwise post all of it (ViewState
+                 included) with every POST
+      data-team-prayer-api  the endpoints' path, for theme.js
+
+    History: every request seen is an entry in the browser's history
+    (?request=<id>&since=<pass>), so Back steps back through them and a
+    reload stays on the same one. theme.js "Team prayer" does it, not htmx's
+    hx-push-url: htmx would keep copies of the page, request text and all,
+    in the browser's storage, and Back would bring back stale copies (an
+    Amen state about to deal on). Each response names its own address
+    (data-team-prayer-url); Back asks the server for it again. The running
+    "prayed this session" count travels in each request (count) and isn't
+    stored anywhere.
+
+    v2 (sessions, claims, groups, live activity): the welcome screen's
+    .team-prayer-panel__choices takes the second choice and a session list;
+    dealing lives only in Next.lava; the card is one partial (Card.lava) with
+    its actions in their own slot (#team-prayer-actions).
+
+    Styles: Styles/_team-prayer.scss. A request that fails: theme.js "Team
+    prayer" shows .team-prayer__error.
+{% endcomment %}
+{%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
+{%- assign s = settingsJson | FromJSON -%}
+{%- assign api = '^/' | Append:s.app -%}
+
+{%- assign back = 'Global' | Page:'Path' | Default:'' -%}
+{%- assign backOk = back | RegExMatch:'^/[A-Za-z0-9/_-]{0,120}$' -%}
+{%- if backOk != true -%}{%- assign back = '' -%}{%- endif -%}
+
+{%- comment -%} ?request=<id> shows that request again, ?after=<id> the one after it (0 = from the top); neither = the welcome screen {%- endcomment -%}
+{%- assign resumeRequest = 'Global' | PageParameter:'request' | AsInteger | Default:'0' | AsInteger -%}
+{%- assign resumeAfter = 'Global' | PageParameter:'after' | AsInteger | Default:'-1' | AsInteger -%}
+{%- assign resumeSince = 'Global' | PageParameter:'since' | AsInteger | Default:'0' | AsInteger -%}
+{%- if resumeSince < 0 -%}{%- assign resumeSince = 0 -%}{%- endif -%}
+{%- assign doneCount = 0 -%}
+
+{%- if s.hasAccess == true -%}
+<section class="team-prayer" data-team-prayer data-team-prayer-api="{{ s.api }}" aria-label="Prayer requests" hx-params="id,request,after,before,since,count,restore,back"{% if back != '' %} hx-vals='{"back": "{{ back }}"}'{% endif %}>
+    <div class="u-visually-hidden" id="team-prayer-status" role="status"></div>
+    <p class="team-prayer__error" data-team-prayer-error role="alert" hidden>
+        That didn't go through.
+        <a class="text-cta" href="">Reload the page<svg width="14" height="14" aria-hidden="true"><use href="#i-refresh"/></svg></a>
+    </p>
+    <div class="team-prayer__stage" id="team-prayer-stage">
+    {%- if resumeRequest > 0 or resumeAfter >= 0 %}
+        <div class="team-prayer-loading" hx-get="{{ api }}/next" hx-vals='{ {% if resumeRequest > 0 %}"request": {{ resumeRequest }}{% else %}"after": {{ resumeAfter }}{% endif %}, "since": {{ resumeSince }}, "count": 0, "restore": 1 }' hx-trigger="load" hx-target="#team-prayer-stage">
+            <span class="u-visually-hidden">Finding your place…</span>
+            <span class="team-prayer-loading__line"></span>
+            <span class="team-prayer-loading__line"></span>
+            <span class="team-prayer-loading__line"></span>
+            <span class="team-prayer-loading__line"></span>
+        </div>
+    {%- else %}
+        {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Welcome.lava' %}
+    {%- endif %}
+    </div>
+</section>
+{%- else -%}
+<section class="team-prayer" aria-label="Prayer requests">
+    {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/NoAccess.lava' %}
+</section>
+{%- endif -%}

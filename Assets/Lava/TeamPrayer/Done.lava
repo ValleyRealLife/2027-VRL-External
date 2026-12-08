@@ -1,0 +1,22 @@
+{% comment %}
+    TEAM PRAYER · DONE — Lava Application endpoint `done` (GET): the quiet
+    Done link. Back to the welcome screen, with "You prayed for N requests"
+    when N > 0. theme.js puts the address bar back on the page (the welcome
+    screen's data-team-prayer-url), so a reload shows the welcome screen. The
+    browser's Back to the page itself also lands here (restore=1).
+        Code Template          {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Done.lava' %}
+        Enabled Lava Commands  Sql (the welcome screen's count)
+    Query string: count (prayed this session), restore, back.
+{% endcomment %}
+{%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
+{%- assign s = settingsJson | FromJSON -%}
+{%- if s.hasAccess != true -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/NoAccess.lava' %}
+{%- else -%}
+{%- assign api = s.api -%}
+{%- assign doneCount = QueryString.count | AsInteger | Default:'0' | AsInteger -%}
+{%- if doneCount < 0 -%}{%- assign doneCount = 0 -%}{%- elsif doneCount > 9999 -%}{%- assign doneCount = 9999 -%}{%- endif -%}
+{%- assign restore = QueryString.restore | AsInteger | Default:'0' | AsInteger -%}
+{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Welcome.lava' %}
+<div id="team-prayer-status" hx-swap-oob="innerHTML">Session ended.{% if doneCount > 0 %} You prayed for {{ doneCount }} {{ 'request' | PluralizeForQuantity:doneCount }}.{% endif %}</div>
+{%- endif -%}

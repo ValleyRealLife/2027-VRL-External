@@ -1161,6 +1161,124 @@
     if (e.target.matches && e.target.matches('dialog.content-modal[open]')) e.target.close();
   });
 
+  // --- Team prayer (Assets/Lava/TeamPrayer/*; Styles/_team-prayer.scss) -------------
+  // The prayer team page's requests are htmx's (Rock's Lava Application Content
+  // block loads it). When one fails (a server error, the sign-in timed out, no
+  // connection) htmx leaves the page as it was, so the buttons would just stop
+  // answering. Show the app's error line instead (its Reload link resumes: the
+  // address keeps the place); the next request that works hides it again.
+  //
+  // History: each response that is a place of its own (a request, the end of
+  // the list, the welcome screen) says so with [data-team-prayer-view] and its
+  // address (data-team-prayer-url, '' = the page itself). That address goes
+  // into the browser's history, so Back steps back through the requests seen;
+  // data-team-prayer-history="replace" (a reload or Back) swaps the current
+  // entry instead. Back asks the server for that place again (restore=1), with
+  // the running tally from the bar. Not htmx's hx-push-url: htmx would store
+  // copies of the page, request text included, in localStorage, and Back would
+  // bring back stale ones. Our history entries carry no `htmx` flag, so htmx's
+  // own Back handling leaves them alone.
+  //
+  // Prayers this visit: Rock writes prayer interactions from a queue about once
+  // a minute, so for that minute the server can't tell this person prayed.
+  // Every request to the app says which requests this page prayed for:
+  //   mine  all of them (the card offers Pray again)
+  //   seen  the ones from earlier passes (a new pass puts them at the back)
+  // A pass starts with a `next` request that has no `since` (Start praying,
+  // Start over); each card names its pass (data-team-prayer-since).
+  // Only acts when [data-team-prayer] is on the page.
+  (function () {
+    var appRoot = function () { return document.querySelector('[data-team-prayer]'); };
+    var errorLine = function () { return document.querySelector('[data-team-prayer] [data-team-prayer-error]'); };
+    var showError = function () {
+      var line = errorLine();
+      if (line) line.hidden = false;
+    };
+    document.addEventListener('htmx:responseError', showError);
+    document.addEventListener('htmx:sendError', showError);
+    document.addEventListener('htmx:afterRequest', function (e) {
+      var line = errorLine();
+      if (line && e.detail && e.detail.successful) line.hidden = true;
+    });
+
+    var prayed = [];      // { id, pass }: requests prayed for on this page
+    var pass = 0;         // passes started on this page
+    var passOf = {};      // a card's since -> the pass it belongs to
+    var cardPass = 0;     // the pass of the card on screen
+    var tally = 0;        // the bar's "prayed this session"
+    var here = function () { return location.pathname + location.search; };
+    var shown = here();   // the address of what's on screen
+
+    var isAppRequest = function (path) {
+      var root = appRoot();
+      var api = root && root.getAttribute('data-team-prayer-api');
+      return !!(api && path && String(path).indexOf(api + '/') !== -1);
+    };
+
+    document.addEventListener('htmx:configRequest', function (e) {
+      var d = e.detail;
+      if (!d || !d.parameters || !isAppRequest(d.path)) return;
+      var since = parseInt(d.parameters.since, 10) || 0;
+      var forPass;
+      if (/\/next(\?|$)/.test(d.path) && !since) { pass += 1; forPass = pass; }
+      else forPass = (since && passOf[since] != null) ? passOf[since] : cardPass;
+      var mine = [], seen = [];
+      prayed.forEach(function (p) {
+        if (mine.indexOf(p.id) === -1) mine.push(p.id);
+        if (p.pass < forPass && seen.indexOf(p.id) === -1) seen.push(p.id);
+      });
+      if (mine.length) d.parameters.mine = mine.slice(-300).join(',');
+      if (seen.length) d.parameters.seen = seen.slice(-300).join(',');
+    });
+
+    document.addEventListener('htmx:afterSwap', function (e) {
+      var target = e.detail && e.detail.target;
+      if (!target || !target.closest || !target.closest('[data-team-prayer]')) return;
+
+      var bar = document.getElementById('team-prayer-bar');
+      if (bar) tally = parseInt(bar.getAttribute('data-team-prayer-count'), 10) || 0;
+
+      var amen = target.querySelector('[data-team-prayer-prayed]');
+      if (amen) {
+        prayed.push({ id: amen.getAttribute('data-team-prayer-prayed'), pass: cardPass });
+        if (prayed.length > 300) prayed.shift();
+      }
+
+      if (target.id !== 'team-prayer-stage') return;
+      var view = target.querySelector('[data-team-prayer-view]');
+      if (!view) return;
+      var since = parseInt(view.getAttribute('data-team-prayer-since'), 10) || 0;
+      if (since) {
+        if (passOf[since] == null) passOf[since] = pass;
+        cardPass = passOf[since];
+      }
+      var url;
+      try { url = new URL(view.getAttribute('data-team-prayer-url') || location.pathname, location.href); }
+      catch (err) { return; }
+      var next = url.pathname + url.search;
+      if (view.getAttribute('data-team-prayer-history') === 'replace' || next === here()) {
+        history.replaceState({ teamPrayer: true }, '', next);
+      } else {
+        history.pushState({ teamPrayer: true }, '', next);
+      }
+      shown = here();
+    });
+
+    window.addEventListener('popstate', function () {
+      var root = appRoot();
+      if (!root || here() === shown) return;   // not this app, or only the #hash changed
+      shown = here();
+      if (!window.htmx) { location.reload(); return; }
+      var q = new URLSearchParams(location.search);
+      var values = { count: tally, restore: 1 };
+      ['request', 'after', 'since'].forEach(function (k) { if (q.get(k)) values[k] = q.get(k); });
+      var endpoint = (values.request || values.after) ? '/next' : '/done';
+      window.htmx.ajax('GET', root.getAttribute('data-team-prayer-api') + endpoint, {
+        source: root, target: '#team-prayer-stage', values: values
+      });
+    });
+  })();
+
   // --- Site search: live results (Assets/Lava/SiteSearch.lava) ----------------------
   // [data-site-search] holds the input; data-endpoint is the Lava Application
   // endpoint that returns the results fragment (SiteSearchResults.lava), and

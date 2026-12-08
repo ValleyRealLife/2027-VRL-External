@@ -1,0 +1,11 @@
+{% comment %}
+    TEAM PRAYER · COUNT — "Prayed for N times" (PrayerRequest.PrayerCount) on
+    the card. Rendered by Card.lava; Prayed.lava sends it again out of band
+    with the new number (countOob: the line darkens and pulses once).
+    Needs: prayerCount, countOob.
+{% endcomment %}
+{%- assign prayerCount = prayerCount | AsInteger | Default:'0' | AsInteger -%}
+<p class="team-prayer-card__count{% if countOob == true %} is-bumped{% endif %}" id="team-prayer-count"{% if countOob == true %} hx-swap-oob="true"{% endif %}>
+    <svg width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg>
+    {%- if prayerCount > 0 %}<span>Prayed for {{ prayerCount }} {{ 'time' | PluralizeForQuantity:prayerCount }}</span>{% else %}<span>Be the first to pray for this</span>{% endif %}
+</p>

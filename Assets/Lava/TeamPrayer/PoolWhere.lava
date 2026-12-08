@@ -1,0 +1,19 @@
+{% comment %}
+    TEAM PRAYER · POOL — which requests the team prays through, as the text of
+    a SQL WHERE condition (alias pr = PrayerRequest). Capture it and place it
+    in a {% sql %} that passes @today:
+
+        {%- capture poolWhere -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/PoolWhere.lava' %}{%- endcapture -%}
+        {% sql today:'{{ s.today }}' %} … WHERE {{ poolWhere }} {% endsql %}
+
+    Static text: nothing a visitor sends ever reaches it. Approved (requests
+    still waiting for review, or not approved, stay off the list: moderation
+    happens in Rock's internal prayer administration), active, not expired.
+    No category, IsPublic or IsAnswered filter: this is the team's internal
+    list, and the category is shown, not filtered.
+    Used by Next.lava (dealing), Prayed.lava (the re-check before counting)
+    and Welcome.lava (the count).
+{% endcomment %}
+pr.[IsApproved] = 1
+        AND ISNULL(pr.[IsActive], 1) = 1
+        AND (pr.[ExpirationDate] IS NULL OR pr.[ExpirationDate] >= @today)
