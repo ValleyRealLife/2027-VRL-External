@@ -12,7 +12,7 @@
 //                 photos in the content bento (.content-bento,
 //                 Styles/_content.scss): --6 is the bento as it is; --4 and
 //                 --3 are the smaller layouts; --1 / --2 (too few matches)
-//                 sit side by side.
+//                 sit side by side; --flip (flip:'true') mirrors any of them.
 //   Image         (the vrlimage shortcode, Assets/Lava/Partials/ImageSingle.lava)
 //                 one random gallery photo as .content-photo (.image-single),
 //                 at the shape and most width it's given, or in one of the
@@ -64,6 +64,11 @@
   .content-bento--4 > :nth-child(4) { grid-row: auto; grid-column: auto; }
   .content-bento--3 > :nth-child(3) { grid-column: span 2; }
 }
+// Flipped (the shortcode's flip:'true'): the mirror image, the large photo on
+// the right. The grid places its photos right to left; inside each photo the
+// direction is the page's again.
+.content-bento--flip { direction: rtl; }
+.content-bento--flip > * { direction: ltr; }
 // One or two (fewer matches than the smallest bento): side by side
 .content-bento:is(.content-bento--1, .content-bento--2) > * { grid-column: auto; grid-row: auto; }
 .content-bento--1 { grid-template-columns: minmax(0, 1fr); }

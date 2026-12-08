@@ -15,37 +15,36 @@
     every group simply shows.
 
     HOW IT WORKS
-      A short quiz, one question per screen, each answer showing how many
-      groups it leaves (answers that would leave none are disabled, so there's
+      A short quiz of three questions (kind of group, days, childcare), one
+      per screen, each answer showing how many groups it leaves (answers that would leave none are disabled, so there's
       always a group to show). "Skip to all groups" is always there. The
       answers go in the address, so results can be shared, and a link that
       already carries answers (the Adults page's Groups buttons and its
       by-place links) skips the quiz. ?all shows every group.
 
       On the results, a filter bar stays under the header as you scroll: one
-      button per question showing its answer. A button opens that question's
+      button per filter showing its answer (the three questions, plus
+      Location and Drop in, which are filters only). A button opens that question's
       answers in a panel that grows the bar (it pushes the cards down rather
       than covering them, phones included); changes apply at once. Clear all
       keeps the results with no filters; Start over reopens the quiz.
 
-      Question                      Card data (from Rock)            Address
+      Question / filter             Card data (from Rock)            Address
       What kind of group?           GroupComp (Mixed, Men, Women,     who=men
                                     Young Adult; multi-select)
       Which days work?              DaysOfWeek (multi-select; the     days=monday,tuesday
                                     schedule's text if it's empty)
-      Follow the weekend message?   Topic is "Sermon Series" or not   content=sermon | other
       Need childcare?               HasChildcare Yes or Ask for       childcare=yes
                                     Details (an "it depends" counts)
-      Meet at VRL?                  the group's location is the       where=campus | offsite
+      Location (filter only)        the group's location is the       where=campus | offsite
                                     Barker campus (the campus's
                                     location or a room in it, or an
                                     address of 1831 S Barker)
-      (off campus) Where?           the location's city               area=liberty-lake
-      (not asked; from links)       IsDropInGroup                     dropin=yes
+      Drop in (filter only)         IsDropInGroup                     dropin=yes
 
       If an address's answers match no group, the finder leaves answers out,
-      least important first (area, days, content, place, childcare, drop in,
-      who), until groups show, and says which it left out.
+      least important first (days, location, childcare, drop in, who), until
+      groups show, and says which it left out.
 
     CARDS: a band across the top with the day(s) and the kind of group, in
     that kind's colour (colorByGroupType below; Styles/_group-finder.scss
@@ -159,10 +158,7 @@
   {%- capture startTime %}{{ group.Schedule.StartTimeOfDay }}{% endcapture -%}
   {%- assign startTime = startTime | Trim | Slice:0,5 -%}
 
-  {%- comment -%} Content, childcare, drop in {%- endcomment -%}
-  {%- assign topicText = group | Attribute:'Topic' | Downcase -%}
-  {%- assign contentKey = 'other' -%}
-  {%- if topicText contains 'sermon series' %}{% assign contentKey = 'sermon' %}{% endif -%}
+  {%- comment -%} Childcare, drop in {%- endcomment -%}
   {%- assign childcareText = group | Attribute:'HasChildcare' | Downcase | Trim -%}
   {%- assign childcareKey = '' -%}
   {%- assign childcareLabel = '' -%}
@@ -182,7 +178,6 @@
   {%- endfor -%}
   {%- assign onCampus = false -%}
   {%- assign areaName = '' -%}
-  {%- assign areaKey = '' -%}
   {%- assign lat = '' -%}
   {%- assign lng = '' -%}
   {%- if groupLocation -%}
@@ -195,7 +190,6 @@
     {%- if campusLocationIds contains locationKey or campusLocationIds contains parentKey %}{% assign onCampus = true %}{% endif -%}
     {%- if onCampus == false -%}
       {%- assign areaName = groupLocation.City | Default:'' | Trim -%}
-      {%- assign areaKey = areaName | Downcase | Replace:' ','-' -%}
     {%- endif -%}
     {%- if groupLocation.Latitude -%}
       {%- assign lat = groupLocation.Latitude | Format:'0.00' -%}
@@ -204,7 +198,7 @@
   {%- endif -%}
 
   {%- capture card -%}
-  <li class="group-card{% if dropInKey == 'yes' %} group-card--dropin{% endif %}"{% if toneKey != '' %} data-tone="{{ toneKey }}"{% endif %} data-card data-who="{{ compKeys | Trim }}" data-days="{{ dayKeys | Trim }}" data-content="{{ contentKey }}" data-childcare="{{ childcareKey }}" data-dropin="{{ dropInKey }}" data-where="{% if onCampus %}campus{% else %}offsite{% endif %}" data-area="{{ areaKey }}" data-area-name="{{ areaName | Escape }}" data-time="{{ startTime }}"{% if lat != '' %} data-lat="{{ lat }}" data-lng="{{ lng }}"{% endif %}>
+  <li class="group-card{% if dropInKey == 'yes' %} group-card--dropin{% endif %}"{% if toneKey != '' %} data-tone="{{ toneKey }}"{% endif %} data-card data-who="{{ compKeys | Trim }}" data-days="{{ dayKeys | Trim }}" data-childcare="{{ childcareKey }}" data-dropin="{{ dropInKey }}" data-where="{% if onCampus %}campus{% else %}offsite{% endif %}" data-time="{{ startTime }}"{% if lat != '' %} data-lat="{{ lat }}" data-lng="{{ lng }}"{% endif %}>
     {%- if dropInKey == 'yes' %}
     <span class="group-card__sticker">Drop in</span>
     {%- endif %}
@@ -220,7 +214,6 @@
     <h3 class="group-card__title"><a href="{{ groupDetailUrl }}?GroupId={{ group.Id }}" data-card-link data-group-modal="{{ group.Id }}">{{ group.Name }}</a></h3>
     {%- endif %}
     <ul class="group-card__tags">
-      {%- if contentKey == 'sermon' %}<li>Follows the message</li>{% endif -%}
       {%- if isFull %}<li class="group-card__full">Full</li>{% endif -%}
     </ul>
     {%- assign description = group.Description | StripHtml | Trim -%}
@@ -288,16 +281,6 @@
       </div>
     </div>
 
-    <div class="gf-step" data-gf-step="content" hidden>
-      <h2 class="gf-step__q" tabindex="-1">Do you want to follow along with the weekend message?</h2>
-      <p class="gf-step__hint">Many groups talk through Sunday's message each week. Others study a book or topic.</p>
-      <div class="gf-options">
-        <button type="button" class="gf-option" data-value="sermon">Yes, follow the message<span class="gf-option__count" data-gf-count></span></button>
-        <button type="button" class="gf-option" data-value="other">Something else<span class="gf-option__count" data-gf-count></span></button>
-        <button type="button" class="gf-option gf-option--any" data-value="">Any<span class="gf-option__count" data-gf-count></span></button>
-      </div>
-    </div>
-
     <div class="gf-step" data-gf-step="childcare" hidden>
       <h2 class="gf-step__q" tabindex="-1">Do you need childcare while the group meets?</h2>
       <div class="gf-options">
@@ -306,22 +289,13 @@
       </div>
     </div>
 
-    <div class="gf-step" data-gf-step="where" hidden>
-      <h2 class="gf-step__q" tabindex="-1">Do you want a group that meets at VRL?</h2>
+    <!-- Location: a filter only, never asked; the filter bar's panel copies these options -->
+    <div class="gf-step" data-gf-step="where" data-gf-filter-only hidden>
       <div class="gf-options">
-        <button type="button" class="gf-option" data-value="campus">Yes, at VRL<span class="gf-option__count" data-gf-count></span></button>
-        <button type="button" class="gf-option" data-value="offsite">No, in a home or around town<span class="gf-option__count" data-gf-count></span></button>
+        <button type="button" class="gf-option" data-value="campus">At VRL<span class="gf-option__count" data-gf-count></span></button>
+        <button type="button" class="gf-option" data-value="offsite">Off campus<span class="gf-option__count" data-gf-count></span></button>
         <button type="button" class="gf-option gf-option--any" data-value="">Any<span class="gf-option__count" data-gf-count></span></button>
       </div>
-    </div>
-
-    <div class="gf-step" data-gf-step="area" data-gf-multi hidden>
-      <h2 class="gf-step__q" tabindex="-1">Where would you like to meet?</h2>
-      <p class="gf-step__hint">Pick any areas that work, or let us sort by what's closest to you.</p>
-      <div class="gf-options gf-options--areas" data-gf-areas>
-        <button type="button" class="gf-option gf-option--any" data-value="">Anywhere<span class="gf-option__count" data-gf-count></span></button>
-      </div>
-      <p class="gf-step__near"><button type="button" class="pill-btn" data-gf-near><svg width="14" height="14" aria-hidden="true"><use href="#i-map-pin"/></svg> Closest to me</button></p>
     </div>
 
     <div class="gf-quiz__foot">

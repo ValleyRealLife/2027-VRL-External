@@ -8,7 +8,7 @@
       Tag Type:               Inline
       Shortcode Markup:       {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageBentoPhotos.lava' %}
       Parameters:             count = 6, keyword = (blank), keywordmatch = any,
-                              audience = (blank), rating = 0
+                              audience = (blank), rating = 0, flip = false
       Enabled Lava Commands:  Sql
     Used by the Image Bento content component (Assets/Lava/ImageBento.lava);
     works on its own too, e.g. {[ vrlimagebento count:'4' rating:'4' ]}
@@ -16,6 +16,9 @@
     Parameters
       count         3, 4 or 6 (anything else: 6)
       keyword, keywordmatch, audience, rating: the filters (ImageQuery.lava)
+      flip          true: the bento mirrored, its large photo on the right
+                    (default false: on the left), e.g.
+                    {[ vrlimagebento count:'4' keyword:'renew' flip:'true' ]}
     Fewer matches than the count: the largest bento that fits (4, then 3);
     fewer than three: those photos side by side; none: nothing.
     Photos are picked at random on every render (the block's output cache,
@@ -28,5 +31,6 @@
 {%- endcomment -%}
 {%- assign take = count | AsInteger | Default:6 -%}
 {%- if take != 3 and take != 4 %}{% assign take = 6 %}{% endif -%}
+{%- assign bentoFlip = flip | Default:'false' | AsBoolean -%}
 {%- assign imageRender = 'bento' -%}
 {% include '~/Themes/2027 VRL External/Assets/Lava/Partials/ImageQuery.lava' %}

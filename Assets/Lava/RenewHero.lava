@@ -16,7 +16,7 @@
   with a "Live now" line; the rest of the week, Renew's video (media 1147).
   ROCK: replace the window with a schedule check later, as the live page.
 
-  The page content under it: Resources/PageContent/Renew.html (Main zone).
+  The page content under it: Assets/Lava/Renew.lava (Main zone).
 {%- endcomment -%}
 
 {%- comment -%} ── Settings ─────────────────────────────────────────────── {%- endcomment -%}
@@ -52,6 +52,6 @@
 {%- endif -%}
 
 {%- capture heroActions -%}
-  <a class="btn btn--primary" href="#next-steps">Find your next step</a>
+  <a class="btn btn--primary" href="#renew-groups">Find your next step</a>
 {%- endcapture -%}
 {% include '~~/Assets/Lava/Partials/VideoHero.lava' %}

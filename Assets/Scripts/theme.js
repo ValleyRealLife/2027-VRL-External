@@ -504,8 +504,8 @@
 
   // --- Group finder ([data-group-finder]: LifeGroupSearch.lava) ---------------------
   // Every public Life Group is a card whose data-* attributes hold its answers
-  // (data-who, -days, -content, -childcare, -dropin, -where, -area; space-
-  // separated keys). The quiz walks one question per screen, each option
+  // (data-who, -days, -childcare, -dropin, -where; space-separated keys). The
+  // quiz (who, days, childcare) walks one question per screen, each option
   // showing how many groups it would leave (none: disabled, so there's always
   // a group); answers live in the address (?who=men&days=monday,tuesday…), so
   // a link that carries answers, or ?all, opens straight on the results. A card
@@ -515,8 +515,10 @@
   // next day it meets, from today, then its time) or closest to the visitor
   // (browser location; the cards' coordinates are rounded to ~1 km).
   // On the results, the filter bar (sticky under the header) has a button per
-  // question showing its answer; a button opens that question's options (cloned
-  // from the quiz) in a panel inside the bar, so it pushes the cards down
+  // filter showing its answer: the quiz's questions plus Location (a step marked
+  // data-gf-filter-only: never asked, it only holds the options) and Drop in (a
+  // toggle). A button opens that filter's options (cloned from its step) in a
+  // panel inside the bar, so it pushes the cards down
   // instead of covering them. Changes apply at once; a single-answer question
   // closes its panel when picked. Without JavaScript the quiz and bar stay
   // hidden and every card shows.
@@ -539,41 +541,19 @@
     var backBtn = quiz.querySelector('[data-gf-back]');
     var nextBtn = quiz.querySelector('[data-gf-next]');
     var sortBtns = slice(finder.querySelectorAll('[data-gf-sort]'));
-    var KEYS = ['who', 'days', 'content', 'childcare', 'where', 'area', 'dropin'];
-    var RELAX = ['area', 'days', 'content', 'where', 'childcare', 'dropin', 'who'];
+    var KEYS = ['who', 'days', 'childcare', 'where', 'dropin'];   // also the filter bar's order
+    var RELAX = ['days', 'where', 'childcare', 'dropin', 'who'];
     var DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
     var LABELS = {
       who: { men: "Men's", women: "Women's", mixed: 'Mixed', 'young-adult': 'Young adults' },
       days: {},
-      content: { sermon: 'Follows the message', other: 'Other studies' },
       childcare: { yes: 'Childcare' },
       where: { campus: 'At VRL', offsite: 'Off campus' },
-      dropin: { yes: 'Drop in' },
-      area: {}
+      dropin: { yes: 'Drop in' }
     };
     // A question's name: the filter button when it's unanswered, and the left-out note
-    var QUESTION = { who: 'Group type', days: 'Days', content: 'Content', childcare: 'Childcare', where: 'Location', area: 'Area', dropin: 'Drop in' };
+    var QUESTION = { who: 'Group type', days: 'Days', childcare: 'Childcare', where: 'Location', dropin: 'Drop in' };
     DAYS.forEach(function (d) { LABELS.days[d] = d.charAt(0).toUpperCase() + d.slice(1, 3); });
-
-    // Areas: the towns off-campus groups meet in, as options on the area step
-    var areaBox = quiz.querySelector('[data-gf-areas]');
-    var areas = {};
-    cards.forEach(function (c) {
-      var key = c.getAttribute('data-area');
-      if (key) areas[key] = c.getAttribute('data-area-name') || key;
-    });
-    LABELS.area = areas;
-    if (areaBox) {
-      var anyArea = areaBox.querySelector('.gf-option--any');
-      Object.keys(areas).sort(function (a, b) { return areas[a].localeCompare(areas[b]); }).forEach(function (key) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'gf-option'; b.setAttribute('data-value', key);
-        b.textContent = areas[key];
-        var n = document.createElement('span'); n.className = 'gf-option__count'; n.setAttribute('data-gf-count', '');
-        b.appendChild(n);
-        areaBox.insertBefore(b, anyArea);
-      });
-    }
 
     var state = {};
     var sortMode = 'soon';
@@ -594,12 +574,6 @@
     var anyDropIn = cards.some(function (c) { return c.getAttribute('data-dropin') === 'yes'; });
     var stepFor = function (key) { return quiz.querySelector('[data-gf-step="' + key + '"]'); };
 
-    // The area question follows "off campus" (or an unanswered place)
-    var areaInPlay = function () {
-      var where = state.where || [];
-      return Object.keys(areas).length > 1 && (!where.length || where.indexOf('offsite') !== -1);
-    };
-
     // One answer picked (quiz or filter panel). Returns true for a single-answer question.
     var pick = function (key, v, multi) {
       if (multi) {
@@ -610,7 +584,6 @@
         if (picked.length) state[key] = picked; else delete state[key];
       } else if (v) state[key] = [v];
       else delete state[key];
-      if (key === 'where' && !areaInPlay()) delete state.area;
       return !multi;
     };
 
@@ -652,7 +625,7 @@
       return 3959 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     };
     if (!cards.some(function (c) { return c.hasAttribute('data-lat'); })) {
-      sortBtns.concat(slice(finder.querySelectorAll('[data-gf-near]'))).forEach(function (b) { if (b.getAttribute('data-gf-sort') !== 'soon') b.hidden = true; });
+      sortBtns.forEach(function (b) { if (b.getAttribute('data-gf-sort') !== 'soon') b.hidden = true; });
     }
 
     // --- Options: counts, pressed, disabled (a quiz step or the filter panel) ---
@@ -673,8 +646,7 @@
 
     // --- Filter bar ---
     var filterKeys = function () {
-      return ['who', 'days', 'content', 'childcare', 'where', 'area', 'dropin'].filter(function (k) {
-        if (k === 'area') return areaInPlay() || !!state.area;
+      return KEYS.filter(function (k) {
         if (k === 'dropin') return anyDropIn || !!state.dropin;
         return !!stepFor(k);
       });
@@ -827,9 +799,9 @@
       render();
     };
 
-    // --- Quiz ---
+    // --- Quiz --- (a filter-only step, Location, is never asked)
     var inPlay = function () {
-      return steps.filter(function (s) { return s.getAttribute('data-gf-step') !== 'area' || areaInPlay(); });
+      return steps.filter(function (s) { return !s.hasAttribute('data-gf-filter-only'); });
     };
     var refresh = function (step) {
       var multi = step.hasAttribute('data-gf-multi');
@@ -887,8 +859,7 @@
       }
       if (e.target.closest('[data-gf-next]')) { showStep(current + 1); return; }
       if (e.target.closest('[data-gf-back]')) { showStep(current - 1); return; }
-      if (e.target.closest('[data-gf-skip]')) { state = {}; showResults(); return; }
-      if (e.target.closest('[data-gf-near]')) { delete state.area; locate(showResults); }
+      if (e.target.closest('[data-gf-skip]')) { state = {}; showResults(); }
     });
 
     if (bar) {

@@ -11279,15 +11279,7 @@ html.stage-static .deck .nextstep-card {
   color: var(--brand-text);
 }
 
-.gf-step__near {
-  margin: var(--space-md) 0 0;
-}
-
-.gf-step__near .pill-btn {
-  cursor: pointer;
-}
-
-.is-locating [data-gf-near], .is-locating [data-gf-sort=near] {
+.is-locating [data-gf-sort=near] {
   opacity: 0.6;
   pointer-events: none;
 }
@@ -13320,6 +13312,14 @@ html.is-framed .volunteer-detail__band {
     grid-column: span 2;
   }
 }
+.content-bento--flip {
+  direction: rtl;
+}
+
+.content-bento--flip > * {
+  direction: ltr;
+}
+
 .content-bento:is(.content-bento--1, .content-bento--2) > * {
   grid-column: auto;
   grid-row: auto;
