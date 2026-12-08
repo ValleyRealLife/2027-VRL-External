@@ -41,7 +41,7 @@
 {%- assign interestFormUrl = '/next-steps/baptism/interest' -%}{%- comment -%} PLACEHOLDER: the workflow entry page {%- endcomment -%}
 {%- assign interestFormTitle = 'Baptism interest' -%}
 {%- assign journeyUrl = '/next-steps/the-journey' -%}
-{%- assign lifeGroupsUrl = '/ministries/life-groups#join' -%}
+{%- assign lifeGroupsUrl = '/ministries/adults#join' -%}
 {%- assign volunteerUrl = '/next-steps/volunteer' -%}
 {%- assign bannerImageGuid = 'a95756f6-f735-40be-bf0c-541eaff61939' -%}{%- comment -%} for now {%- endcomment -%}
 {%- assign chevronDown = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-down"/></svg>' -%}

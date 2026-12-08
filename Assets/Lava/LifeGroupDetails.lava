@@ -53,7 +53,7 @@
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
-{%- assign finderUrl = '/next-steps/find-a-group/search' -%}
+{%- assign finderUrl = '/next-steps/find-a-group' -%}
 {%- assign detailUrl = '/next-steps/find-a-group/details' -%}{%- comment -%} this page: the address the share menu passes on {%- endcomment -%}
 {%- assign requirePublic = true -%}
 {%- assign colorByGroupType = true -%}{%- comment -%} keep the same as LifeGroupSearch.lava's {%- endcomment -%}

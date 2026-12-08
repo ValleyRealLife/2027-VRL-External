@@ -9,7 +9,7 @@
 [
   { "Title": "Discover VRL", "Url": "/discover-vrl", "Action": "Start here", "Line": "New here? Start with who we are and what Sundays look like.", "Image": "cbbb9037-508c-466f-bc0c-090add259755" },
   { "Title": "Baptism", "Url": "/next-steps/baptism", "Action": "Get baptized", "Line": "Tell your story of following Jesus, in front of your church family.", "Image": "5d7afc47-04e0-40cf-bd03-3dbd41dd5d34" },
-  { "Title": "Life groups", "Url": "/ministries/life-groups", "Action": "Find a group", "Line": "Real friends who do life, and faith, together through the week.", "Image": "00236152-e4a9-41b4-98f3-94184f6708f1" },
+  { "Title": "Life groups", "Url": "/ministries/adults", "Action": "Find a group", "Line": "Grow as a follower of Jesus, together.", "Image": "00236152-e4a9-41b4-98f3-94184f6708f1" },
   { "Title": "Prayer", "Url": "/ministries/care#care-prayer", "Action": "Ask for prayer", "Line": "Whatever you're carrying, you don't have to carry it alone.", "Image": "30a827aa-4f36-4f2e-9247-8bb88cb1cd5b" },
   { "Title": "Serve", "Url": "/next-steps/volunteer", "Action": "Find a team", "Line": "Use what you're good at to make Sundays happen for someone else.", "Image": "fcf9cc84-874f-4225-bb91-43227582e502" }
 ]

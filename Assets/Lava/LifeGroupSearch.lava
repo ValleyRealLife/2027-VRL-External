@@ -1,7 +1,7 @@
 {% comment %}
-    LIFE GROUP SEARCH — the group finder (route `next-steps/find-a-group/search`,
-    InnerDefault). Its start page is /next-steps/find-a-group (FindGroup.lava);
-    each card opens the group's page (LifeGroupDetails.lava).
+    LIFE GROUP SEARCH — the group finder (route `next-steps/find-a-group`,
+    InnerDefault; Next Steps → Find a group opens it directly, no start page).
+    Each card opens the group's page (LifeGroupDetails.lava).
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/LifeGroupSearch.lava' %}
@@ -19,8 +19,8 @@
       groups it leaves (answers that would leave none are disabled, so there's
       always a group to show). "Skip to all groups" is always there. The
       answers go in the address, so results can be shared, and a link that
-      already carries answers (the Life Groups page's buttons, the start page's
-      drop-in tile) skips the quiz. ?all shows every group.
+      already carries answers (the Adults page's Groups buttons and its
+      by-place links) skips the quiz. ?all shows every group.
 
       On the results, a filter bar stays under the header as you scroll: one
       button per question showing its answer. A button opens that question's
@@ -360,7 +360,7 @@
     </ul>
   </div>
   {%- else %}
-  <p class="gf-empty">Our group listings are being updated. Check back soon, or <a href="/ministries/life-groups">read about Life Groups</a>.</p>
+  <p class="gf-empty">Our group listings are being updated. Check back soon, or <a href="/ministries/adults">read about Life Groups</a>.</p>
   {%- endif %}
 
 </section>

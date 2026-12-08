@@ -1,6 +1,6 @@
 {% comment %}
     LIFE GROUPS — the Adults page (named Adults in Rock for visitors looking
-    for adult ministry; route `ministries/life-groups`, InnerDefault,
+    for adult ministry; route `ministries/adults`, InnerDefault,
     PageHeaderStyle Hidden: the hero is the page head). Everything on it is
     about Life Groups: adult discipleship at VRL happens through them.
 
@@ -45,9 +45,8 @@
       shared Partials/EventVisibleOccurrences.lava) and the audience is
       active.
 
-    FINDER: the links go to the finder's search page,
-    /next-steps/find-a-group/search (its start page is /next-steps/
-    find-a-group, Assets/Lava/FindGroup.lava). The query string on each link
+    FINDER: the links go to the group finder, /next-steps/find-a-group
+    (Assets/Lava/LifeGroupSearch.lava). The query string on each link
     is one of the finder's address answers (Assets/Lava/LifeGroupSearch.lava:
     who=men, who=women, who=young-adult, where=campus, where=offsite,
     dropin=yes), so those links skip its quiz.
@@ -60,7 +59,7 @@
 {% endcomment %}
 
 {%- comment -%} ===== FINDER ===== {%- endcomment -%}
-{%- assign groupFinderUrl = '/next-steps/find-a-group/search' -%}{%- comment -%} the finder's search page; same as Assets/Lava/FindGroup.lava's finderUrl {%- endcomment -%}
+{%- assign groupFinderUrl = '/next-steps/find-a-group' -%}{%- comment -%} the group finder; same as LifeGroupDetails.lava's finderUrl {%- endcomment -%}
 {%- assign finderOnCampus  = '?where=campus' -%}
 {%- assign finderOffCampus = '?where=offsite' -%}
 {%- assign finderDropIn    = '?dropin=yes' -%}

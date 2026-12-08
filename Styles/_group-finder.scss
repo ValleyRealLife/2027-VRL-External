@@ -65,6 +65,13 @@
 
 .gf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-bottom: var(--space-2xl); }   // (one column no wider than the page: the filter row scrolls inside it)
 .gf [hidden] { display: none !important; }   // the grids and flex rows below would otherwise show hidden parts
+// Until theme.js has picked the first view (quiz or results) and set
+// data-gf-ready, the cards stay invisible, so they don't flash behind the
+// first question (theme.js loads deferred, after the first paint). Without
+// JS (no .js class) they show as always; if theme.js never runs, they show
+// after 4s anyway.
+.js .gf:not([data-gf-ready]) .gf-results { animation: gf-wait 0s linear 4s both; }
+@keyframes gf-wait { from { visibility: hidden; } to { visibility: visible; } }
 
 // ---------------------------------------------------------------------------
 // Quiz

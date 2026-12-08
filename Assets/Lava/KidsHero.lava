@@ -11,8 +11,8 @@
                             checked
 
   The lead line under the wordmark is the page's Description (Page
-  Properties). The button is pre-registration (the current site's form until
-  the new site has one; also linked from the page and the Location page).
+  Properties). The button is pre-registration (the Family Pre-Registration page,
+  /ministries/kids/family-preregistration; also linked from the page and the Location page).
   No video yet: a photo stands in (heroImageGuid). When the video is in
   Rock, delete heroImageGuid and set heroMediaId to its media element id.
 
@@ -24,6 +24,6 @@
 {%- capture heroTitleHtml -%}<img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids">{%- endcapture -%}
 {%- assign heroImageGuid = '6745cd44-e1fa-4600-ac8a-4fb45ecc1d63' -%}
 {%- capture heroActions -%}
-  <a class="btn btn--primary" href="https://www.vrl.church/familypreregistration">Pre-register your kids</a>
+  <a class="btn btn--primary" href="/ministries/kids/family-preregistration">Pre-register your kids</a>
 {%- endcapture -%}
 {% include '~~/Assets/Lava/Partials/VideoHero.lava' %}

@@ -3584,17 +3584,20 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
   color: var(--text);
 }
 
-:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > .panel-heading:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > :is(.panel-heading, .panel-header):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  min-height: 0;
   padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 2.5vw, 1.75rem) 0;
   border: 0;
+  border-radius: 0;
   background: none;
 }
 
-:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > .panel-heading .panel-title:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > :is(.panel-heading, .panel-header) .panel-title:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
   margin: 0;
+  padding: 0;
   font-size: 0.8125rem;
   font-weight: 800;
   line-height: 1.3;
@@ -3603,7 +3606,7 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
   color: var(--text);
 }
 
-:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > .panel-heading .panel-title i:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > :is(.panel-heading, .panel-header) .panel-title i:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   color: var(--brand-text);
 }
 
@@ -3805,6 +3808,25 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
     width: 100%;
   }
 }
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance).family-pre-registration .panel-block > .panel-header:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: none;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance).family-pre-registration .panel-block:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance).family-pre-registration .panel-block > .panel-body:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  padding: 0;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance).family-pre-registration .panel-default:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin-bottom: var(--space-lg);
+}
+
 html.is-framed #cms-admin-footer {
   display: none !important;
 }
@@ -11065,6 +11087,18 @@ html.stage-static .deck .nextstep-card {
   display: none !important;
 }
 
+.js .gf:not([data-gf-ready]) .gf-results {
+  animation: gf-wait 0s linear 4s both;
+}
+
+@keyframes gf-wait {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
 .gf-quiz {
   width: 100%;
   max-width: 46rem;

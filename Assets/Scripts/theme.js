@@ -960,6 +960,9 @@
     var start = fromUrl();
     state = start.state;
     if (start.results) showResults(); else showStep(0);
+    // The first view is set: the cards may show (_group-finder.scss keeps them
+    // hidden until now, so they don't flash behind the first question)
+    finder.setAttribute('data-gf-ready', '');
   });
 
   // --- Frame pop-up ([data-group-modal] / [data-staff-modal] links) ------------------

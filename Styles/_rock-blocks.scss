@@ -30,19 +30,23 @@ $ok: ':where(#{$not-admin})';
   box-shadow: var(--shadow-sm);
   color: var(--text);
 }
-#{$in} :is(.panel-block, .panel-default) > .panel-heading#{$ok} {
+// .panel-heading is the WebForms heading; Obsidian blocks write .panel-header
+// (a grey bar with 8px top corners and an h1 .panel-title padded 24px), which
+// would poke out of the card's rounder corners: both become the tile title.
+#{$in} :is(.panel-block, .panel-default) > :is(.panel-heading, .panel-header)#{$ok} {
+  min-height: 0;
   padding: $tile-pad $tile-pad 0;
-  border: 0;
+  border: 0; border-radius: 0;
   background: none;
 }
-#{$in} :is(.panel-block, .panel-default) > .panel-heading .panel-title#{$ok} {
+#{$in} :is(.panel-block, .panel-default) > :is(.panel-heading, .panel-header) .panel-title#{$ok} {
   display: inline-flex; align-items: center; gap: 0.5em;
-  margin: 0;
+  margin: 0; padding: 0;
   font-size: 0.8125rem; font-weight: 800; line-height: 1.3;
   letter-spacing: var(--tracking-wider); text-transform: uppercase;
   color: var(--text);
 }
-#{$in} :is(.panel-block, .panel-default) > .panel-heading .panel-title i#{$ok} { color: var(--brand-text); }
+#{$in} :is(.panel-block, .panel-default) > :is(.panel-heading, .panel-header) .panel-title i#{$ok} { color: var(--brand-text); }
 #{$in} :is(.panel-block, .panel-default) > .panel-body#{$ok} { padding: $tile-pad; }
 
 // Fieldset legends: section titles over a hairline, like the profile form's
@@ -142,6 +146,16 @@ $ok: ':where(#{$not-admin})';
   color: var(--text-muted);
 }
 @media (max-width: #{$bp-sm - 1px}) { #{$in}.prayer-request-entry form > .btn#{$ok} { width: 100%; } }
+
+// Family Pre-Registration (Obsidian; /ministries/kids/family-preregistration):
+// its sections (Visit Information, Adults Information, Children) are panels
+// inside the block's panel. The page title names the form, so the outer
+// panel loses its header and its card, and the sections are the cards, spaced
+// apart, with the Save / Clear row under them.
+#{$in}.family-pre-registration .panel-block > .panel-header#{$ok} { display: none; }
+#{$in}.family-pre-registration .panel-block#{$ok} { border: 0; border-radius: 0; background: none; box-shadow: none; }
+#{$in}.family-pre-registration .panel-block > .panel-body#{$ok} { padding: 0; }
+#{$in}.family-pre-registration .panel-default#{$ok} { margin-bottom: var(--space-lg); }
 
 // ---------------------------------------------------------------------------
 // Rock's admin footer (#cms-admin-footer: the edit toolbar people with edit

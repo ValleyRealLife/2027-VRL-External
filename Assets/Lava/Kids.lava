@@ -44,8 +44,8 @@
 
     SETTINGS below: the Kids audience, how many events the rail shows.
     PHOTOS below: the section photos' Guids (Rock files).
-    LINKS: pre-registration is the current site's form until the new site
-    has one; dedication and baptism questions go by email.
+    LINKS: pre-registration is the Family Pre-Registration page
+    (/ministries/kids/family-preregistration); dedication and baptism questions go by email.
     Styles: Styles/_content.scss (content-feature, content-verse,
     content-subnav, content-bento, content-standfirst, content-tiles--thirds,
     content-split, content-columns, content-aside, content-times,
@@ -54,7 +54,7 @@
 {% endcomment %}
 
 {%- comment -%} ===== LINKS ===== {%- endcomment -%}
-{%- assign preRegisterUrl = 'https://www.vrl.church/familypreregistration' -%}
+{%- assign preRegisterUrl = '/ministries/kids/family-preregistration' -%}{%- comment -%} the Family Pre-Registration page (Rock's block); also KidsHero.lava, Location.lava, DiscoverVRL.lava {%- endcomment -%}
 {%- assign dedicationEmail = 'mbonesteel@vrl.church' -%}
 {%- assign baptismAskUrl = 'mailto:kids@vrl.church?subject=Baptism%20inquiry' -%}
 {%- assign dedicationEventItemId = 145 -%}

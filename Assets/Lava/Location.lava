@@ -94,8 +94,7 @@
       <p class="content-kicker">Birth–5th grade</p>
       <p>Kids love their time at VRL, and we know yours will too. We have classes for birth through 5th grade during every service, with secure check-in and check-out and fully screened staff and volunteers.</p>
       <p>First time? Stop by the New Family kiosk and we'll show you around and help you check in.</p>
-      {%- comment -%} ROCK: Family Pre-Registration lives on the current site; point at the new site's page when it has one {%- endcomment %}
-      <p><a class="btn btn--primary" href="https://www.vrl.church/familypreregistration">Pre-register your kids</a></p>
+      <p><a class="btn btn--primary" href="/ministries/kids/family-preregistration">Pre-register your kids</a></p>
       <div class="content-tile__actions">
         <a class="text-cta" href="/ministries/kids">Explore VRL Kids <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       </div>

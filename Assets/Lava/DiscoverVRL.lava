@@ -41,7 +41,7 @@
 {% endcomment %}
 
 {%- comment -%} ===== LINKS ===== {%- endcomment -%}
-{%- assign preRegisterUrl = 'https://www.vrl.church/familypreregistration' -%}{%- comment -%} as Kids.lava: the current site's form until the new site has one {%- endcomment -%}
+{%- assign preRegisterUrl = '/ministries/kids/family-preregistration' -%}{%- comment -%} as Kids.lava {%- endcomment -%}
 {%- assign kidsUrl = '/ministries/kids' -%}
 {%- assign studentsUrl = '/ministries/students' -%}
 {%- assign pastorFormUrl = '' -%}{%- comment -%} a "meet with a pastor" form, if one is ever made (there's no general contact form): until then, Connecting Point {%- endcomment -%}
