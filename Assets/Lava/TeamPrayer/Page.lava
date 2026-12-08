@@ -25,6 +25,9 @@
                  <form>, and htmx would otherwise post all of it (ViewState
                  included) with every POST
       data-team-prayer-api  the endpoints' path, for theme.js
+      hx-swap    innerHTML after 180ms: the request on screen eases out
+                 (.htmx-swapping, _team-prayer.scss) before the next one comes
+                 in. I've prayed swaps at once (its own hx-swap)
 
     History: every request seen is an entry in the browser's history
     (?request=<id>&since=<pass>), so Back steps back through them and a
@@ -60,7 +63,7 @@
 {%- assign doneCount = 0 -%}
 
 {%- if s.hasAccess == true -%}
-<section class="team-prayer" data-team-prayer data-team-prayer-api="{{ s.api }}" aria-label="Prayer requests" hx-params="id,request,after,before,since,count,restore,back"{% if back != '' %} hx-vals='{"back": "{{ back }}"}'{% endif %}>
+<section class="team-prayer" data-team-prayer data-team-prayer-api="{{ s.api }}" aria-label="Prayer requests" hx-swap="innerHTML swap:180ms" hx-params="id,request,after,before,since,count,restore,back"{% if back != '' %} hx-vals='{"back": "{{ back }}"}'{% endif %}>
     <div class="u-visually-hidden" id="team-prayer-status" role="status"></div>
     <p class="team-prayer__error" data-team-prayer-error role="alert" hidden>
         That didn't go through.
@@ -68,7 +71,7 @@
     </p>
     <div class="team-prayer__stage" id="team-prayer-stage">
     {%- if resumeRequest > 0 or resumeAfter >= 0 %}
-        <div class="team-prayer-loading" hx-get="{{ api }}/next" hx-vals='{ {% if resumeRequest > 0 %}"request": {{ resumeRequest }}{% else %}"after": {{ resumeAfter }}{% endif %}, "since": {{ resumeSince }}, "count": 0, "restore": 1 }' hx-trigger="load" hx-target="#team-prayer-stage">
+        <div class="team-prayer-loading" data-team-prayer-dir="none" hx-get="{{ api }}/next" hx-vals='{ {% if resumeRequest > 0 %}"request": {{ resumeRequest }}{% else %}"after": {{ resumeAfter }}{% endif %}, "since": {{ resumeSince }}, "count": 0, "restore": 1 }' hx-trigger="load" hx-target="#team-prayer-stage">
             <span class="u-visually-hidden">Finding your place…</span>
             <span class="team-prayer-loading__line"></span>
             <span class="team-prayer-loading__line"></span>

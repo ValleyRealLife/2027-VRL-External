@@ -7,9 +7,9 @@
       s, api, count (prayed this session), since (the pass), history
                (push | replace)
 
-    Band     the group finder's band (.group-card__band) in its Lime, the
-             light green (data-tone="mixed", _group-finder.scss): the date on
-             the left, the category on the right.
+    Band     the group finder's band (.group-card__band) in brand green, the
+             primary button's colour: the date on the left, the category on
+             the right.
     Date     when it was entered, absolute and relative; once the request is
              staleDays old the relative part turns into an amber pill, so a
              time-bound request ("surgery Thursday") reads as old at a glance.
@@ -22,6 +22,9 @@
              as text links on the right (Previous only when there's one
              before). No Flag: moderation happens in Rock's internal prayer
              administration.
+    Motion   moving on slides the card out to the left and the next in from
+             the right; data-team-prayer-dir="back" (Previous) reverses it
+             (theme.js "Team prayer", _team-prayer.scss).
     History  data-team-prayer-url is this request's address
              (?request=<id>&since=<pass>); theme.js "Team prayer" adds it to
              the browser's history (or replaces the entry, history=replace),
@@ -57,7 +60,7 @@
 {%- assign barOob = false -%}
 
 {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Bar.lava' %}
-<article class="team-prayer-card" data-tone="mixed" aria-labelledby="team-prayer-name"
+<article class="team-prayer-card" aria-labelledby="team-prayer-name"
          data-team-prayer-view data-team-prayer-history="{{ history }}" data-team-prayer-since="{{ since }}"
          data-team-prayer-url="{{ s.back }}?request={{ req.Id }}&amp;since={{ since }}">
     <header class="team-prayer-card__band">
@@ -87,13 +90,13 @@
     <div class="team-prayer-card__actions" id="team-prayer-actions">
         <button type="button" class="btn btn--primary btn--lg team-prayer-card__pray"
                 hx-post="{{ api }}/prayed" hx-vals='{"id": {{ req.Id }}, "since": {{ since }}, "count": {{ count }}}'
-                hx-target="#team-prayer-actions" hx-sync="closest .team-prayer-card:drop">
+                hx-target="#team-prayer-actions" hx-swap="innerHTML" hx-sync="closest .team-prayer-card:drop">
             <svg width="18" height="18" aria-hidden="true"><use href="#i-heart"/></svg>{% if prayedBefore == 1 %}Pray again{% else %}I've prayed{% endif %}
         </button>
         {%- comment -%} v2: comment — the Add a comment action goes here {%- endcomment %}
         <div class="team-prayer-card__nav">
             {%- if hasPrevious == 1 %}
-            <button type="button" class="text-cta text-cta--back team-prayer-card__previous"
+            <button type="button" class="text-cta text-cta--back team-prayer-card__previous" data-team-prayer-dir="back"
                     hx-get="{{ api }}/next" hx-vals='{"before": {{ req.Id }}, "since": {{ since }}, "count": {{ count }}}'
                     hx-target="#team-prayer-stage" hx-sync="closest .team-prayer-card:drop">
                 <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-left"/></svg>Previous

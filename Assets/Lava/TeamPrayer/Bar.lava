@@ -13,6 +13,6 @@
         <svg width="16" height="16" aria-hidden="true"><use href="#i-heart"/></svg>
         {%- if count > 0 %}<span><strong>{{ count }}</strong> prayed this session</span>{% else %}<span>Prayer session</span>{% endif %}
     </p>
-    <button type="button" class="team-prayer-bar__done"
+    <button type="button" class="team-prayer-bar__done" data-team-prayer-dir="back"
             hx-get="{{ api }}/done" hx-vals='{"count": {{ count }}}' hx-target="#team-prayer-stage">Done</button>
 </div>

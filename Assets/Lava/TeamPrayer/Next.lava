@@ -171,7 +171,7 @@
         {%- if hadCursor == 1 %}
         <button type="button" class="btn btn--primary btn--lg" hx-get="{{ api }}/next" hx-vals='{"after": 0, "count": {{ count }}}' hx-target="#team-prayer-stage">Start over</button>
         {%- endif %}
-        <button type="button" class="text-cta" hx-get="{{ api }}/done" hx-vals='{"count": {{ count }}}' hx-target="#team-prayer-stage">Done<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        <button type="button" class="text-cta" data-team-prayer-dir="back" hx-get="{{ api }}/done" hx-vals='{"count": {{ count }}}' hx-target="#team-prayer-stage">Done<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     </div>
 </div>
 <div id="team-prayer-status" hx-swap-oob="innerHTML">{% if hadCursor == 1 %}You've prayed through every request.{% else %}No requests right now.{% endif %}</div>

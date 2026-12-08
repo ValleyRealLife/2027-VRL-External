@@ -3,16 +3,17 @@
 //
 // One request at a time in a narrow column. Every state is a white panel on
 // the page (the My Account tile's surface): welcome, the card, the end of the
-// list, no access. Each new one deals in (a short rise and
-// fade). `.team-prayer` is in $theme-scope, so headings, paragraphs and lists
+// list, no access. Moving on, the one on screen eases out to the left and the
+// next comes in from the right; going back (Previous, Done, the browser's
+// Back) runs the other way. On page load they fade up. `.team-prayer` is in $theme-scope, so headings, paragraphs and lists
 // inside start reset. Names are prefixed team- because Rock's own prayer
 // blocks use prayer-* classes (.prayer-request-entry).
 //
 //   .team-prayer           the app root (Page.lava): status line, error line, stage
 //   .team-prayer-bar       the quiet line over the card: tally + Done (Bar.lava)
 //   .team-prayer-card      one request: the band (date + category, the group
-//                          finder's .group-card__band in its light green),
-//                          name, text, count, actions
+//                          finder's .group-card__band in brand green), name,
+//                          text, count, actions
 //   .team-prayer-amen      "Amen" in place of the actions; a hairline fills
 //                          across the card until the next request deals in
 //   .team-prayer-panel     the other states (welcome, end, notice, no access)
@@ -21,9 +22,8 @@
 // Text sizes and caps follow the theme: names are uppercase 800 like titles,
 // the date and labels are the small uppercase labels, secondary actions are
 // .text-cta links (_content.scss), and there's one primary pill per state.
-// The card's band borrows the group finder's colours: the card carries
-// data-tone="mixed" (Lime, _group-finder.scss), which sets --tone / --on-tone /
-// --tone-strong.
+// The card's band is the group finder's band in brand green with the
+// primary button's text colour, so it matches I've prayed below it.
 
 @use "config" as *;
 
@@ -31,6 +31,7 @@
   // Stale dates: amber text that holds about 5:1 on white (a white pill on the band)
   --team-prayer-amber: oklch(0.52 0.13 65);
   --team-prayer-pad: clamp(1.5rem, 4vw, 2.75rem);
+  --team-prayer-slide: 2.5rem;   // how far a card travels as it leaves or comes in
 
   max-width: 760px;
   margin-inline: auto;
@@ -80,8 +81,34 @@
   animation: team-prayer-deal var(--duration-slow) var(--ease-out) both;
 }
 @keyframes team-prayer-deal {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  from { opacity: 0; transform: translateY(10px); }
 }
+
+// Moving between states. theme.js "Team prayer" sets data-team-prayer-dir on
+// the stage from what was pressed: forward (Skip, the next one after Amen,
+// Start praying), back (Previous, Done, the browser's Back), none (a resumed
+// session's placeholder). The stage swaps 180ms after the response
+// (hx-swap swap:180ms, Page.lava); for that time htmx marks it .htmx-swapping
+// and the one on screen eases out. The new one then comes in from the other
+// side. The bar above the card stays still.
+$team-prayer-states: ".team-prayer-card, .team-prayer-panel, .team-prayer-loading";
+.team-prayer__stage[data-team-prayer-dir="forward"] > :is(#{$team-prayer-states}) {
+  animation: team-prayer-in-right var(--duration-slow) var(--ease-out) both;
+}
+.team-prayer__stage[data-team-prayer-dir="back"] > :is(#{$team-prayer-states}) {
+  animation: team-prayer-in-left var(--duration-slow) var(--ease-out) both;
+}
+.team-prayer__stage.htmx-swapping > :is(#{$team-prayer-states}) {
+  pointer-events: none;
+  animation: team-prayer-out-left 180ms cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+.team-prayer__stage.htmx-swapping[data-team-prayer-dir="back"] > :is(#{$team-prayer-states}) { animation-name: team-prayer-out-right; }
+.team-prayer__stage.htmx-swapping[data-team-prayer-dir="none"] > :is(#{$team-prayer-states}) { animation-name: team-prayer-out-fade; }
+@keyframes team-prayer-in-right { from { opacity: 0; transform: translateX(var(--team-prayer-slide)); } }
+@keyframes team-prayer-in-left  { from { opacity: 0; transform: translateX(calc(-1 * var(--team-prayer-slide))); } }
+@keyframes team-prayer-out-left  { to { opacity: 0; transform: translateX(calc(-1 * var(--team-prayer-slide))); } }
+@keyframes team-prayer-out-right { to { opacity: 0; transform: translateX(var(--team-prayer-slide)); } }
+@keyframes team-prayer-out-fade  { to { opacity: 0; } }
 
 // ---------------------------------------------------------------------------
 // Bar: tally + Done, quiet, above the card
@@ -118,8 +145,8 @@
   min-height: 3.25rem;
   margin-inline: calc(-1 * var(--team-prayer-pad));
   padding: 0.75rem var(--team-prayer-pad);
-  background: var(--tone, var(--surface));
-  color: var(--on-tone, var(--text));
+  background: var(--brand);
+  color: var(--text-on-brand);
 }
 // The date leads the card: when a request came in decides how to pray for it
 .team-prayer-card__date {
@@ -127,9 +154,9 @@
   margin: 0;
   font-size: 0.875rem; font-weight: 800; line-height: 1.2;
   letter-spacing: var(--tracking-wide); text-transform: uppercase;
-  color: inherit;   // the band's --on-tone, over the site's paragraph colour
+  color: inherit;   // the band's text colour, over the site's paragraph colour
 }
-.team-prayer-card__date svg { flex: none; color: var(--tone-strong, var(--brand-text)); }
+.team-prayer-card__date svg { flex: none; }
 .team-prayer-card__sep,
 .team-prayer-card__age { opacity: 0.78; }
 // Stale: an amber pill, white so it stands out on the green

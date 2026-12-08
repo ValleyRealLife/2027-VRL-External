@@ -15,9 +15,10 @@
     command below — change all three if the site's root page changes.
 
     STATIC FOR NOW: everything that isn't the page tree (visit info, service
-    times, office, social links, the Discover and Privacy
-    links) is hardcoded below and repeated in PageNav.lava. ROCK: make these
-    dynamic later (schedules, campus, global attributes).
+    times, office, the Discover and Privacy links) is hardcoded below and
+    repeated in PageNav.lava. ROCK: make these dynamic later (schedules,
+    campus, global attributes). The Quick links are the footer's own (not in
+    PageNav.lava): the list is in the markup below.
 
     Styled by Styles/_footer.scss (and the shared .mega__* rules in
     _header.scss); the fade-in and runway are driven by Assets/Scripts/theme.js.
@@ -119,24 +120,25 @@
             {%- endfor -%}
         {% endpage %}
 
+        {%- comment -%}
+            QUICK LINKS: places we send people that aren't in the menu, so
+            "scroll to the bottom of the website" always finds them (phones
+            too). One <li> per link, most asked-for first; copy a line to add
+            one. Another site: target="_blank" rel="noopener" and the
+            arrow-up-right icon; a page here: the chevron-right icon.
+        {%- endcomment %}
         <div class="mega__aside">
-            <div class="mega__hours" data-today="true">
-                <div class="mega__hours-head">
-                    <span aria-hidden="true"><svg width="18" height="18"><use href="#i-clock"/></svg></span>
-                    <h3>Playground hours</h3>
+            <nav class="quick-links" aria-labelledby="footer-quick-links">
+                <div class="quick-links__head">
+                    <span aria-hidden="true"><svg width="18" height="18"><use href="#i-link"/></svg></span>
+                    <h3 id="footer-quick-links">Quick links</h3>
                 </div>
-                <dl>
-                    <div><dt>Today · {{ todayName }}</dt><dd>{{ playgroundToday }}</dd></div>
-                </dl>
-                <a href="/ministries/kids#playground">All playground hours</a>
-            </div>
-            <ul class="social" aria-label="Valley Real Life on social media">
-                <li><a href="#" aria-label="Instagram"><svg width="18" height="18" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
-                <li><a href="#" aria-label="Facebook"><svg width="18" height="18" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
-                <li><a href="#" aria-label="YouTube"><svg width="18" height="18" aria-hidden="true"><use href="#i-youtube"/></svg></a></li>
-                <li><a href="#" aria-label="Podcast"><svg width="18" height="18" aria-hidden="true"><use href="#i-microphone"/></svg></a></li>
-                <li><a href="#" aria-label="Blog feed"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a></li>
-            </ul>
+                <ul>
+                    <li><a href="https://app.rightnowmedia.org/en/join/VRL" target="_blank" rel="noopener">RightNow Media<span class="u-visually-hidden"> (opens in a new tab)</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+                    <li><a href="https://vrl.bamboohr.com/careers" target="_blank" rel="noopener">Jobs<span class="u-visually-hidden"> (opens in a new tab)</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+                    <li><a href="/prayer-team">Prayer team <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+                </ul>
+            </nav>
         </div>
     </div>
 </div>

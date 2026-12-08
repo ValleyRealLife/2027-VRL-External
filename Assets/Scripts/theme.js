@@ -1186,6 +1186,12 @@
   //   seen  the ones from earlier passes (a new pass puts them at the back)
   // A pass starts with a `next` request that has no `since` (Start praying,
   // Start over); each card names its pass (data-team-prayer-since).
+  //
+  // Motion: the stage's data-team-prayer-dir says which way the cards move
+  // (_team-prayer.scss): forward (the default) = out to the left, in from the
+  // right; back = the reverse; none = a fade. A control sets it with its own
+  // data-team-prayer-dir (Previous, Done: back). The browser's Back and
+  // Forward compare positions kept in the history entries (teamPrayerPos).
   // Only acts when [data-team-prayer] is on the page.
   (function () {
     var appRoot = function () { return document.querySelector('[data-team-prayer]'); };
@@ -1208,6 +1214,22 @@
     var tally = 0;        // the bar's "prayed this session"
     var here = function () { return location.pathname + location.search; };
     var shown = here();   // the address of what's on screen
+    var pos = 0;          // this entry's place in the browser's history
+    if (appRoot()) {
+      if (history.state && history.state.teamPrayerPos != null) pos = history.state.teamPrayerPos;
+      else { try { history.replaceState({ teamPrayer: true, teamPrayerPos: 0 }, ''); } catch (err) { /* no history API */ } }
+    }
+    var stageDir = function (dir) {
+      var stage = document.getElementById('team-prayer-stage');
+      if (stage) stage.setAttribute('data-team-prayer-dir', dir);
+    };
+
+    document.addEventListener('htmx:beforeRequest', function (e) {
+      var d = e.detail;
+      var stage = document.getElementById('team-prayer-stage');
+      if (!d || !d.elt || !stage || d.target !== stage || d.elt === appRoot()) return;   // the root: Back, set below
+      stageDir(d.elt.getAttribute('data-team-prayer-dir') || 'forward');
+    });
 
     var isAppRequest = function (path) {
       var root = appRoot();
@@ -1257,17 +1279,21 @@
       catch (err) { return; }
       var next = url.pathname + url.search;
       if (view.getAttribute('data-team-prayer-history') === 'replace' || next === here()) {
-        history.replaceState({ teamPrayer: true }, '', next);
+        history.replaceState({ teamPrayer: true, teamPrayerPos: pos }, '', next);
       } else {
-        history.pushState({ teamPrayer: true }, '', next);
+        pos += 1;
+        history.pushState({ teamPrayer: true, teamPrayerPos: pos }, '', next);
       }
       shown = here();
     });
 
-    window.addEventListener('popstate', function () {
+    window.addEventListener('popstate', function (e) {
       var root = appRoot();
       if (!root || here() === shown) return;   // not this app, or only the #hash changed
       shown = here();
+      var to = (e.state && e.state.teamPrayerPos != null) ? e.state.teamPrayerPos : 0;
+      stageDir(to < pos ? 'back' : 'forward');
+      pos = to;
       if (!window.htmx) { location.reload(); return; }
       var q = new URLSearchParams(location.search);
       var values = { count: tally, restore: 1 };
