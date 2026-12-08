@@ -8811,7 +8811,8 @@ html.stage-static .deck .nextstep-card {
     transition: none;
   }
 }
-.content-toc-scope:has(> .content-subnav) > [id] {
+.content-toc-scope:has(> .content-subnav) > [id],
+.content-toc-scope:has(> .content-subnav) > * > .sermons-divider[id] {
   scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + var(--space-md));
 }
 

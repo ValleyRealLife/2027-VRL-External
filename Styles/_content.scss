@@ -368,8 +368,10 @@
 .content-subnav__link:hover { color: var(--text); text-decoration: none; }
 .content-subnav__link[aria-current="true"] { color: var(--text); border-bottom-color: var(--brand); }
 @media (prefers-reduced-motion: reduce) { .content-subnav__link { transition: none; } }
-// Jump targets land below the header and the bar
-.content-toc-scope:has(> .content-subnav) > [id] { scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + var(--space-md)); }
+// Jump targets land below the header and the bar: the page's sections, and a
+// divider inside a wrapped section (the vrlministrycontact shortcode's #contact)
+.content-toc-scope:has(> .content-subnav) > [id],
+.content-toc-scope:has(> .content-subnav) > * > .sermons-divider[id] { scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + var(--space-md)); }
 // The bar follows the intro closely
 .content-page .content-toc-scope > .content-subnav { margin-top: clamp(2rem, 5vw, 3.5rem); }
 .content-toc h2 {

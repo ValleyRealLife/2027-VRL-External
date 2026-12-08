@@ -11,8 +11,10 @@
 
     Sections:
       Welcome         a centred feature: Romans 12:2, the welcome, a tagline
+      Subnav          a sticky in-page nav (.content-subnav) to the sections
+                      below; add a link for any new big section
       Monday nights   Large Group and Small Groups times, Renew's Facebook
-                      and YouTube (photo right)
+                      and YouTube (photo left)
       Photos          4 random Photo Gallery photos with the keyword renew,
                       flipped: the large one on the right (the vrlimagebento
                       shortcode)
@@ -26,7 +28,8 @@
     SETTINGS below: the Renew audience (defined type 16), Renew's email,
     the photos' keyword, the Monday nights photo (a Rock file Guid).
     Styles: Styles/_content.scss (content-feature, content-verse,
-    content-split, content-times, content-social, content-gallery),
+    content-subnav, content-split, content-times, content-social,
+    content-gallery),
     the bento (Styles/_image-block.scss), the staff cards (_staff.scss).
 
     Reader view: one schema.org Article; .content-toc-scope is its articleBody.
@@ -53,7 +56,18 @@
     <p class="content-feature__tagline">Come as you are. There's a place for you here.</p>
   </section>
 
-  <!-- ===== MONDAY NIGHTS: split, photo right ===== -->
+  <!-- In-page nav: sticks under the header; underlines the section being read -->
+  <nav class="content-subnav" aria-label="On this page" data-toc="scope">
+    <ol class="content-subnav__list">
+      <li><a class="content-subnav__link" href="#monday-nights">Monday nights</a></li>
+      <li><a class="content-subnav__link" href="#renew-groups">Renew Groups</a></li>
+      <li><a class="content-subnav__link" href="#contact">Contact</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===== MONDAY NIGHTS: split, photo left ===== -->
+  <div class="sermons-divider" id="monday-nights"><h2>Monday nights</h2></div>
+
   <section class="content-split content-split--reverse" aria-labelledby="renew-monday">
     <div class="content-split__text">
       <h2 id="renew-monday">Join us Monday nights</h2>
