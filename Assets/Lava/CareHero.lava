@@ -12,12 +12,13 @@
   The button opens the same care dialog as the utility bar's Request care
   link (data-care-trigger: theme.js "Care dialog", markup in UtilityBar.lava);
   without JavaScript it goes to the Request help form.
-  No video yet: a labelled green placeholder stands in. When the video is in
-  Rock, delete heroPlaceholder and set heroMediaId to its media element id.
+  No video yet: a photo stands in (heroImageGuid, a Rock image Guid). When
+  the video is in Rock, delete heroImageGuid and set heroMediaId to its media
+  element id.
 
   The page content under it: Assets/Lava/Care.lava (Main zone).
 {%- endcomment -%}
-{%- assign heroPlaceholder = 'Video: Care' -%}
+{%- assign heroImageGuid = 'e5ca6e53-8f50-4446-858d-4ccc73a00b36' -%}
 {%- capture heroActions -%}
   <a class="btn btn--primary" href="/forms/lookup?WorkflowTypeId=426" data-care-trigger>Request care</a>
 {%- endcapture -%}
