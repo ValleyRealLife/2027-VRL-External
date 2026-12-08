@@ -109,7 +109,8 @@ $staff-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 // The staff page
 // ---------------------------------------------------------------------------
 // The bar (OurStaff.lava): Group by (a pill button and the share sheet's
-// menu, a tick on the current view) on the left, the search on the right, in
+// menu, a tick on the current view) and the search together on the left,
+// We're hiring (a small lime button to the job openings) on the right, in
 // a frosted band across the full width that sticks under the site header (as
 // the content subnav, Styles/_content.scss); its content lines up with the
 // page's. Room under it before the first section.
@@ -130,6 +131,19 @@ $frost: oklch(from var(--bg) l c h / 0.82);
 .staff-bar__group { flex: none; }
 .staff-bar__group .share__item[aria-checked="false"] svg { visibility: hidden; }
 .staff-bar__group .share__item[aria-checked="true"] svg { color: var(--brand-text); }
+.staff-bar__hiring { flex: none; margin-left: auto; gap: 0.3rem; }   // pushed to the right end
+.staff-bar__hiring-short { display: none; }
+// Phones: three things in the bar, so "Jobs", and Group by shows its icon
+// and arrow only (the words stay for screen readers), and the search keeps
+// its room
+@media (max-width: #{$bp-sm - 1px}) {
+  .staff-bar { gap: var(--space-sm); }
+  .staff-bar__hiring { padding-inline: 0.875rem; }
+  .staff-bar__hiring-long { display: none; }
+  .staff-bar__hiring-short { display: inline; }
+  .staff-bar__group-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .staff-bar__group .pill-btn { min-height: 2.25rem; }   // as tall as with its words
+}
 
 .staff-bar__search { position: relative; flex: 0 1 17rem; min-width: 0;  }
 .staff-bar__search input {

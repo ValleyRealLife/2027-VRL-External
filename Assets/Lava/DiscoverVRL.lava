@@ -16,12 +16,10 @@
       Intro            a centred welcome, a tagline
       Subnav           a sticky in-page nav (.content-subnav) to the sections
                        below; add a link for any new big section
-      Photos           a bento grid (PLACEHOLDER photos)
       What to expect   a Sunday at VRL (photo beside text)
       Questions        the FAQ (wear, parking, arrival, kids, students,
                        prayer and pastors) beside a photo
-      When you arrive  Connecting Point (with a map of the lobby) and the
-                       Café (first drink on us)
+      When you arrive  Connecting Point and the Café (first drink on us)
       First Step Lunch the event's card beside text: when, lunch, childcare
                        (FIRST STEP LUNCH below)
       Directions       the campus card (map, address, service times) beside
@@ -32,7 +30,7 @@
     LINKS (below): an empty one leaves its link out and the sentence reads
     without it, so nothing on the page is broken while a form is missing.
     Styles: Styles/_content.scss (content-feature, content-verse,
-    content-subnav, content-bento, content-standfirst, content-split,
+    content-subnav, content-standfirst, content-split,
     content-columns, content-faq, content-panel, content-times, content-promo,
     content-place, content-aside, row-link).
     ROCK: the address and times are hardcoded here, on the Location page and
@@ -48,6 +46,12 @@
 {%- assign newGuestFormUrl = '' -%}{%- comment -%} PLACEHOLDER: the New Guest Form (first drink on us) {%- endcomment -%}
 {%- assign cafeHoursUrl = '' -%}{%- comment -%} PLACEHOLDER: the Café's weekday schedule {%- endcomment -%}
 {%- assign mapsQuery = '1831+S+Barker+Rd,+Spokane+Valley,+WA+99016' -%}
+
+{%- comment -%} ===== PHOTOS (Rock file Guids) ===== {%- endcomment -%}
+{%- assign serviceImageGuid = '883a806f-2142-4bbd-89d0-af2986ad4e5f' -%}{%- comment -%} What to expect: a Sunday service {%- endcomment -%}
+{%- assign faqImageGuid = 'dba00d83-fd79-4880-b816-f7886e057dc2' -%}{%- comment -%} Questions, beside the FAQ {%- endcomment -%}
+{%- assign connectingImageGuid = 'c97961c5-c398-4877-b518-080671cf7fba' -%}{%- comment -%} Connecting Point {%- endcomment -%}
+{%- assign cafeImageGuid = '80c30358-c4af-4b36-bd90-2eb85d7778f0' -%}{%- comment -%} the Café {%- endcomment -%}
 
 {%- comment -%} ===== FIRST STEP LUNCH =====
   The event card (Partials/EventPromo.lava, as MSM and HSM on Students and
@@ -96,16 +100,6 @@
     </ol>
   </nav>
 
-  {%- comment -%} PLACEHOLDER: photos of a Sunday at VRL. Swap each figure's <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
-  <div class="content-bento">
-    <figure class="content-photo content-photo--placeholder"><span>Photo: worship, wide</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: greeters at the doors</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: the Café</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: kids check-in</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: friends in the lobby</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: the message</span></figure>
-  </div>
-
   <!-- ===== WHAT TO EXPECT ===== -->
   <div class="sermons-divider" id="expect"><h2>What to expect</h2></div>
 
@@ -119,8 +113,7 @@
       <p>Come early and grab a drink at the Café on your way in. Drinks are welcome in the auditorium, so bring yours along and settle in for worship.</p>
     </div>
     <div class="content-split__media">
-      {%- comment -%} PLACEHOLDER: a photo of a service {%- endcomment %}
-      <figure class="content-photo content-photo--placeholder"><span>Photo: a Sunday service</span></figure>
+      <figure class="content-photo"><img src="/GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -164,8 +157,7 @@
         </div>
       </details>
     </div>
-    {%- comment -%} PLACEHOLDER: a photo of guests being welcomed {%- endcomment %}
-    <figure class="content-photo content-photo--placeholder"><span>Photo: a warm welcome at the doors</span></figure>
+    <figure class="content-photo"><img src="/GetImage.ashx?guid={{ faqImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ faqImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ faqImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
   </div>
 
   <!-- ===== WHEN YOU ARRIVE ===== -->
@@ -180,8 +172,7 @@
       <p>Still have questions when you arrive? Stop by Connecting Point in the lobby. You'll find a friendly person to answer them and help you find your next step.</p>
     </div>
     <div class="content-split__media">
-      {%- comment -%} PLACEHOLDER: a map of the lobby showing where Connecting Point is {%- endcomment %}
-      <figure class="content-photo content-photo--placeholder"><span>Map: where to find Connecting Point</span></figure>
+      <figure class="content-photo"><img src="/GetImage.ashx?guid={{ connectingImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ connectingImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ connectingImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 
@@ -199,8 +190,7 @@
       </div>
     </div>
     <div class="content-split__media">
-      {%- comment -%} PLACEHOLDER: a photo of the Café {%- endcomment %}
-      <figure class="content-photo content-photo--placeholder"><span>Photo: the Café counter</span></figure>
+      <figure class="content-photo"><img src="/GetImage.ashx?guid={{ cafeImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ cafeImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ cafeImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
     </div>
   </section>
 

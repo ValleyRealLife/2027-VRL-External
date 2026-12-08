@@ -28,7 +28,10 @@
       Group by (a menu in the share sheet's style) and a search box that
       filters the cards as you type (theme.js "Staff search"), on name, title
       and team: every word must match. Sections with nobody left hide; a note
-      shows when no one does.
+      shows when no one does. On the right, "We're hiring" opens the
+      open positions (jobsUrl, BambooHR, as the footer's Jobs link) in a new
+      tab: in view the whole way down the page. On phones it reads "Jobs" and
+      Group by shows only its icon, so the search keeps its room.
 
     THE CARD
       As the concept: the cut-out in a panel in a colour (lime, sky, coral,
@@ -45,6 +48,7 @@
 {%- assign staffDetailUrl = '/about/our-staff' -%}{%- comment -%} the detail page's route, about/our-staff/{Staff} (Blank layout, OurStaffDetail.lava): /staff/<item slug> {%- endcomment -%}
 {%- assign tones = 'lime,sky,coral,sand' | Split:',' -%}
 {%- assign views = 'StaffGrouping^Default,StaffTeam^Team' | Split:',' -%}
+{%- assign jobsUrl = 'https://vrl.bamboohr.com/careers' -%}{%- comment -%} the open positions (keep the footer's Jobs link the same) {%- endcomment -%}
 
 {%- contentchannelitem where:'ContentChannelId == {{ staffChannelId }}' sort:'Order, Title' securityenabled:'false' -%}
 {%- assign staffItems = contentchannelitemItems -%}
@@ -57,7 +61,7 @@
     <div class="staff-bar" data-staff-bar hidden>
       <div class="share staff-bar__group">
         <button class="pill-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="staff-group-menu" data-share-toggle>
-          <svg width="14" height="14" aria-hidden="true"><use href="#i-adjustments"/></svg> Group by <svg width="12" height="12" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          <svg width="14" height="14" aria-hidden="true"><use href="#i-adjustments"/></svg><span class="staff-bar__group-label">Group by</span><svg width="12" height="12" aria-hidden="true"><use href="#i-chevron-down"/></svg>
         </button>
         <div class="share__menu share__menu--down" id="staff-group-menu" role="menu" aria-label="Group by" data-open="false">
           {%- for view in views %}
@@ -72,6 +76,7 @@
         <input type="search" id="staff-search-q" placeholder="Search staff" autocomplete="off" enterkeyhint="search" data-staff-search-input>
         <button class="staff-bar__clear" type="button" aria-label="Clear search" data-staff-search-clear hidden><svg width="14" height="14" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
+      <a class="btn btn--primary btn--sm staff-bar__hiring" href="{{ jobsUrl }}" target="_blank" rel="noopener"><span class="staff-bar__hiring-long">We're hiring</span><span class="staff-bar__hiring-short">Jobs</span><span class="u-visually-hidden"> (opens in a new tab)</span><svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
       <p class="u-visually-hidden" role="status" data-staff-search-status></p>
     </div>
 

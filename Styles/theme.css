@@ -12487,6 +12487,41 @@ html.is-framed .group-detail__band {
   color: var(--brand-text);
 }
 
+.staff-bar__hiring {
+  flex: none;
+  margin-left: auto;
+  gap: 0.3rem;
+}
+
+.staff-bar__hiring-short {
+  display: none;
+}
+
+@media (max-width: 559px) {
+  .staff-bar {
+    gap: var(--space-sm);
+  }
+  .staff-bar__hiring {
+    padding-inline: 0.875rem;
+  }
+  .staff-bar__hiring-long {
+    display: none;
+  }
+  .staff-bar__hiring-short {
+    display: inline;
+  }
+  .staff-bar__group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .staff-bar__group .pill-btn {
+    min-height: 2.25rem;
+  }
+}
 .staff-bar__search {
   position: relative;
   flex: 0 1 17rem;
