@@ -38,7 +38,7 @@
 {% endcomment %}
 
 {%- comment -%} ===== LINKS ===== {%- endcomment -%}
-{%- assign interestFormUrl = '/next-steps/baptism/interest' -%}{%- comment -%} PLACEHOLDER: the workflow entry page {%- endcomment -%}
+{%- assign interestFormUrl = '/forms/lookup?WorkflowTypeId=494&Title=start your Baptism journey' -%}{%- comment -%} PLACEHOLDER: the workflow entry page {%- endcomment -%}
 {%- assign interestFormTitle = 'Baptism interest' -%}
 {%- assign journeyUrl = '/next-steps/the-journey' -%}
 {%- assign lifeGroupsUrl = '/ministries/adults#join' -%}
