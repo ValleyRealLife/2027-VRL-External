@@ -110,7 +110,7 @@
       <p class="content-kicker">A Sunday at VRL</p>
       <h2 id="dv-service">Not your traditional church service</h2>
       <p>The music is upbeat and contemporary, and you may even recognize a song or two. Sometimes we're loud, and we guarantee you won't fall asleep.</p>
-      <p>Come early and grab a drink at the Café on your way in. Drinks are welcome in the auditorium, so bring yours along and settle in for worship.</p>
+      <p>Come early and grab some free coffe on your way in. Drinks are welcome in the auditorium, so bring yours along and settle in for worship.</p>
     </div>
     <div class="content-split__media">
       <figure class="content-photo"><img src="/GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
@@ -183,10 +183,12 @@
       <p>Grab a fresh coffee, your favorite drink or a treat on your way in, and bring it into the service with you.</p>
       <p>During the week the Café is a relaxed spot to meet up with friends, catch up on work or hold a casual meeting.{% if cafeHoursUrl != '' %} <a href="{{ cafeHoursUrl }}">See the Café's hours</a>.{% endif %}</p>
       <div class="content-panel">
+        {% comment %}
         <p><strong>New here? Your first drink is on us.</strong> {% if newGuestFormUrl != '' %}Fill out our New Guest Form{% else %}Let us know it's your first time{% endif %}, then stop by the Café for a drink of your choice, our treat.</p>
         {%- if newGuestFormUrl != '' %}
         <p><a class="btn btn--primary" href="{{ newGuestFormUrl }}">Fill out the New Guest Form</a></p>
-        {%- endif %}
+        {%- endif %}{% endcomment %}
+        <p>Starting in January the Café will be closed while the lobby is expanded. Drip coffee will still be available, and the Café will reopen in the spring.</p>
       </div>
     </div>
     <div class="content-split__media">

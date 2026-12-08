@@ -1,14 +1,23 @@
-<!--
-  OUR BELIEFS: the content of the HTML block in the Our Beliefs page's Main
-  zone (InnerDefault, PageHeaderStyle SideImage). Paste it in the block's
-  code editor. Text from Resources/PageContent/OurBeliefsText.md; styles in
-  Styles/_content.scss; the "On this page" highlight is theme.js.
-  Photos: Assets/Images/Theme_Images (on the server, not in git).
-  Reader view: the whole page is ONE <article> marked as a schema.org Article,
-  and .content-toc-scope carries itemprop="articleBody". Safari's Reader
-  follows that label to the full body (without it, it kept only the "God
-  loved" intro). The jump list is role="navigation" so Reader leaves it out.
--->
+{% comment %}
+    OUR BELIEFS — the Our Beliefs page (route `about/beliefs`, InnerDefault,
+    PageHeaderStyle SideImage).
+
+    Block:                    an HTML block in the Main zone
+    Block content:            {% include '~~/Assets/Lava/Beliefs.lava' %}
+    Enabled Lava Commands:    none
+
+    Text from Resources/PageContent/OurBeliefsText.md; styles in
+    Styles/_content.scss; the "On this page" highlight is theme.js.
+    Photos: placeholders for now. To add one, put
+      <img src="/GetImage.ashx?guid=…&amp;w=1200" alt="…" loading="lazy">
+    (a Rock file's Guid, as the other pages) in place of the figure's <span>
+    and drop content-photo--placeholder. Not Assets/Images/Theme_Images: the
+    server doesn't serve that folder (its files redirect to Whoops).
+    Reader view: the whole page is ONE <article> marked as a schema.org Article,
+    and .content-toc-scope carries itemprop="articleBody". Safari's Reader
+    follows that label to the full body (without it, it kept only the "God
+    loved" intro). The jump list is role="navigation" so Reader leaves it out.
+{% endcomment %}
 <article class="content-page beliefs" itemscope itemtype="https://schema.org/Article">
   <meta itemprop="headline" content="Our Beliefs">
 
