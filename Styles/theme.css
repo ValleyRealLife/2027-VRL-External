@@ -5289,6 +5289,53 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   color: var(--text-secondary);
 }
 
+.account-tile--giving > .account-tile__head {
+  align-items: center;
+}
+
+.account-amount-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--duration) var(--ease-out);
+}
+
+.account-amount-toggle:hover {
+  color: var(--brand-text);
+}
+
+.account-amount-toggle:focus-visible {
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+.account-amount-toggle[aria-pressed=true] .account-amount-toggle__shown,
+.account-amount-toggle:not([aria-pressed=true]) .account-amount-toggle__hidden {
+  display: none;
+}
+
+.account-stat__mask {
+  display: none;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+[data-amount-hidden] .account-stat__amount {
+  display: none;
+}
+
+[data-amount-hidden] .account-stat__mask {
+  display: inline;
+}
+
 .account-family {
   display: grid;
   gap: var(--space-xs);
@@ -15104,6 +15151,10 @@ body:has(.photo-gallery) {
   max-width: 46rem;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+body:has(template[data-toolbox-empty]) .group-detail-lava .alert-warning {
+  display: none;
 }
 
 .group-toolbox .alert {

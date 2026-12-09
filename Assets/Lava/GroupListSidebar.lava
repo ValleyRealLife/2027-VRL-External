@@ -17,6 +17,14 @@
         folds into a select-like row showing the group you're on; it opens
         to the list. From 900px it's always open (theme.js "Group picker"
         opens it; without JavaScript it stays open everywhere)
+      - no group asked for (no ?GroupId, e.g. the My Account menu link):
+        redirects to the first group in the list, the first active group
+        you lead (PageRedirect). Leading none, Rock's Group Detail block
+        says "No group was available from the querystring."; that is
+        hidden (Styles/_group-toolbox.scss) and theme.js "Group Toolbox:
+        no group" puts the <template data-toolbox-empty> message below in
+        its place
+      - Active / All keep the group you're on (?GroupId) in their links
     Fixed: "All" never showed as picked (a typo in the core template).
     Styles: Styles/_rock-blocks.scss ("Group Toolbox").
 {% endcomment %}
@@ -30,18 +38,34 @@
     {%- if group.Group.Id == currentGroupId %}{% assign currentName = group.Group.Name %}{% endif -%}
 {%- endfor -%}
 {%- assign otherCount = groupCount | Minus:leaderCount -%}
+{%- assign thisPage = 'Global' | Page:'Path' -%}
+{%- assign detailPage = LinkedPages.DetailPage | Default:thisPage -%}
+{%- assign inactiveParamVal = '' -%}
+{%- if InactiveParameter != empty %}{% assign inactiveParamVal = 'Global' | PageParameter:InactiveParameter | Default:'' %}{% endif -%}
+
+{%- comment -%} No group asked for: open the first group you lead (the list's first link) {%- endcomment -%}
+{%- assign firstLeadId = 0 -%}
+{%- if currentGroupId == 0 -%}
+    {%- for group in Groups -%}
+        {%- if group.IsLeader and group.Group.IsActive == true %}{% assign firstLeadId = group.Group.Id %}{% break %}{% endif -%}
+    {%- endfor -%}
+    {%- if firstLeadId > 0 -%}
+        {%- capture firstGroupUrl %}{{ detailPage }}?GroupId={{ firstLeadId }}{% if inactiveParamVal != '' %}&{{ InactiveParameter }}={{ inactiveParamVal }}{% endif %}{% endcapture -%}
+        {{- firstGroupUrl | PageRedirect -}}
+    {%- endif -%}
+{%- endif -%}
 {%- capture chevronRight %}<svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>{% endcapture -%}
 
 <div class="panel panel-default group-list-sidebar">
   <div class="panel-heading">
     <h2 class="panel-title">My Groups</h2>
     {% if ShowInactive -%}
-    {%- assign inactiveParamVal = 'Global' | PageParameter:InactiveParameter | Default:'' -%}
     {%- assign showingAll = false -%}
     {%- if inactiveParamVal == '1' %}{% assign showingAll = true %}{% elsif inactiveParamVal == '' and InitialActive == 0 %}{% assign showingAll = true %}{% endif %}
     <div class="group-list-sidebar__toggle" role="group" aria-label="Show">
-      <a class="pill-btn" href="{{ 'Global' | Page:'Path' }}?{{ InactiveParameter }}=0"{% unless showingAll %} aria-current="true"{% endunless %}>Active</a>
-      <a class="pill-btn" href="{{ 'Global' | Page:'Path' }}?{{ InactiveParameter }}=1"{% if showingAll %} aria-current="true"{% endif %}>All</a>
+      {%- capture keepGroup %}{% if currentGroupId > 0 %}GroupId={{ currentGroupId }}&amp;{% endif %}{% endcapture %}
+      <a class="pill-btn" href="{{ thisPage }}?{{ keepGroup }}{{ InactiveParameter }}=0"{% unless showingAll %} aria-current="true"{% endunless %}>Active</a>
+      <a class="pill-btn" href="{{ thisPage }}?{{ keepGroup }}{{ InactiveParameter }}=1"{% if showingAll %} aria-current="true"{% endif %}>All</a>
     </div>
     {%- endif %}
   </div>
@@ -97,3 +121,22 @@
   </details>
   {% endif %}
 </div>
+
+{%- comment -%} No group to open: the message that replaces Rock's "No group was available
+     from the querystring." in the Group Detail block (theme.js "Group Toolbox: no group") {%- endcomment -%}
+{%- if currentGroupId == 0 %}
+<template data-toolbox-empty>
+  <div class="group-toolbox">
+    <div class="group-toolbox__head group-toolbox__empty">
+      {%- if firstLeadId > 0 %}
+      <h2 class="group-toolbox__name">Choose a group</h2>
+      <p class="group-toolbox__desc">Pick one of the groups you lead from My Groups to see its members, take attendance and message the group.</p>
+      {%- else %}
+      <h2 class="group-toolbox__name">No group to manage</h2>
+      <p class="group-toolbox__desc">The Group Toolbox is for group leaders: it's where you see your group's members, take attendance and message the group. You aren't leading a group right now, so there's nothing to manage here yet.</p>
+      <div><a class="pill-btn" href="/my-account">Back to My Account</a></div>
+      {%- endif %}
+    </div>
+  </div>
+</template>
+{%- endif %}

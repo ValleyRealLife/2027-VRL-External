@@ -26,6 +26,12 @@
   color: var(--text);
 }
 .group-toolbox__desc { max-width: 46rem; color: var(--text-secondary); line-height: 1.6; }
+
+// No group asked for and none to open (GroupListSidebar.lava): Rock's "No
+// group was available from the querystring." is hidden (the block, Group
+// Detail Lava, has nothing else to show then) and theme.js puts the
+// sidebar's message in its place
+body:has(template[data-toolbox-empty]) .group-detail-lava .alert-warning { display: none; }
 .group-toolbox .alert { margin: 0; }
 .group-toolbox small { font-size: 0.8125rem; color: var(--text-secondary); }
 

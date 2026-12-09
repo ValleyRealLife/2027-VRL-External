@@ -76,7 +76,7 @@
 {%- assign dedicationImageGuid = '044ee9dd-a5a4-4dc5-827d-2a4236ebea7c' -%}
 {%- assign kidsBaptismImageGuid = 'da1abece-bfac-45b9-b90f-5237fc51a6cf' -%}{%- comment -%} the kids baptism banner's photo (blank: the banner is deep green) {%- endcomment -%}
 {%- assign playgroundImageGuid = 'aaeba22a-5e4a-4109-8485-7d679a239188' -%}
-{%- assign bigSplashUrl = '~/Content/Docs/BigSplash.pdf' | ResolveRockUrl -%}
+{%- assign bigSplashUrl = '~/Content/Documents/BigSplash_202108.pdf' | ResolveRockUrl -%}
 
 {%- comment -%}
   Kids events: the next occurrence of each active, approved event on the

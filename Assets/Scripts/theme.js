@@ -579,6 +579,29 @@
     });
   });
 
+  // --- Giving amount: show / hide ([data-amount-toggle]: MyAccount.lava) ----------------
+  // My Account's Giving tile starts with this year's total hidden ($••••• in
+  // its place, set in the Lava); the eye shows / hides it for this visit.
+  document.querySelectorAll('[data-amount-toggle]').forEach(function (btn) {
+    var tile = btn.closest('[data-amount-tile]');
+    if (!tile) return;
+    btn.addEventListener('click', function () {
+      var hide = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(hide));
+      tile.toggleAttribute('data-amount-hidden', hide);
+    });
+  });
+
+  // --- Group Toolbox: no group ([data-toolbox-empty]: GroupListSidebar.lava) -----------
+  // No ?GroupId and no group to open: the sidebar's message takes the place of
+  // the Group Detail Lava block's "No group was available from the querystring."
+  // (hidden by Styles/_group-toolbox.scss).
+  var toolboxEmpty = document.querySelector('template[data-toolbox-empty]');
+  if (toolboxEmpty) {
+    var noGroupAlert = document.querySelector('.group-detail-lava .alert-warning');
+    if (noGroupAlert) noGroupAlert.replaceWith(toolboxEmpty.content.cloneNode(true));
+  }
+
   // --- Group picker ([data-group-picker]: GroupListSidebar.lava) ------------------------
   // The Group Toolbox's My Groups list is a <details>: always open from 900px
   // (the sidebar sits beside the page; its summary is hidden there), folded

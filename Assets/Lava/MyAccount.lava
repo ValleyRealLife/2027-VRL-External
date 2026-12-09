@@ -16,7 +16,9 @@
       Family          the primary family, adults first, each with Edit
       Giving          this year's total and last gift (tax-deductible
                       contributions to the family's giving id), the Merlin
-                      Give button and a link to the manage-giving page
+                      Give button and a link to the manage-giving page. The
+                      total starts hidden ($•••••) on every visit; the eye at
+                      the top right shows it (theme.js "Giving amount")
       Communication   whether email and texts are on at all (email address,
                       active, preference; a texting-enabled mobile), then the
                       lists the person subscribes to (person attributes
@@ -286,11 +288,21 @@ ORDER BY a.[Key], g.[Order], g.Name
   {%- endif %}
 
   {%- comment -%} Giving {%- endcomment %}
-  <div class="account-tile account-tile--giving">
-    <h2 class="account-tile__title"><svg width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg> Giving</h2>
-    {%- if giving.YearTotal and giving.YearTotal > 0 %}
+  {%- assign hasYearTotal = false -%}
+  {%- if giving.YearTotal and giving.YearTotal > 0 %}{% assign hasYearTotal = true %}{% endif %}
+  <div class="account-tile account-tile--giving" data-amount-tile{% if hasYearTotal %} data-amount-hidden{% endif %}>
+    <div class="account-tile__head">
+      <h2 class="account-tile__title"><svg width="18" height="18" aria-hidden="true"><use href="#i-gift"/></svg> Giving</h2>
+      {%- if hasYearTotal %}
+      <button class="account-amount-toggle" type="button" aria-pressed="true" aria-label="Hide amount given" data-amount-toggle>
+        <svg class="account-amount-toggle__shown" width="20" height="20" aria-hidden="true"><use href="#i-eye"/></svg>
+        <svg class="account-amount-toggle__hidden" width="20" height="20" aria-hidden="true"><use href="#i-eye-off"/></svg>
+      </button>
+      {%- endif %}
+    </div>
+    {%- if hasYearTotal %}
     <p class="account-stat">
-      <span class="account-stat__value">{{ giving.YearTotal | FormatAsCurrency }}</span>
+      <span class="account-stat__value"><span class="account-stat__amount">{{ giving.YearTotal | FormatAsCurrency }}</span><span class="account-stat__mask"><span aria-hidden="true">$•••••</span><span class="u-visually-hidden">Amount hidden</span></span></span>
       <span class="account-stat__label">given in {{ 'Now' | Date:'yyyy' }}{% if giving.LastGift %} · last gift {{ giving.LastGift | Date:'MMM d' }}{% endif %}</span>
     </p>
     {%- endif %}
