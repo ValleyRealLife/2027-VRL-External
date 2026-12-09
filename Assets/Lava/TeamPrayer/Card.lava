@@ -13,6 +13,9 @@
     Date     when it was entered, absolute and relative; once the request is
              staleDays old the relative part turns into an amber pill, so a
              time-bound request ("surgery Thursday") reads as old at a glance.
+             Phones show the date alone (no clock, no "2 days ago"); a stale
+             one's date takes the amber pill there.
+    Category a white pill on the right of the band.
     Name     staff: First Last, linked to the requester's profile on the
              internal site (InternalApplicationRoot; a new tab, so the session
              stays where it is). Everyone else: First L., no link.
@@ -64,11 +67,12 @@
          data-team-prayer-view data-team-prayer-history="{{ history }}" data-team-prayer-since="{{ since }}"
          data-team-prayer-url="{{ s.back }}?request={{ req.Id }}&amp;since={{ since }}">
     <header class="team-prayer-card__band">
-        <p class="team-prayer-card__date">
+        {%- assign enteredAgo = req.EnteredDateTime | HumanizeDateTime %}
+        <p class="team-prayer-card__date{% if isStale %} is-stale{% endif %}">
             <svg width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>
-            <time datetime="{{ req.EnteredDateTime | Date:'yyyy-MM-ddTHH:mm' }}">{{ req.EnteredDateTime | Date:'MMM d, yyyy' }}</time>
+            <time datetime="{{ req.EnteredDateTime | Date:'yyyy-MM-ddTHH:mm' }}" title="{{ enteredAgo }}">{{ req.EnteredDateTime | Date:'MMM d, yyyy' }}</time>
             {%- unless isStale %}<span class="team-prayer-card__sep" aria-hidden="true">·</span>{% endunless %}
-            <span class="team-prayer-card__age{% if isStale %} is-stale{% endif %}">{{ req.EnteredDateTime | HumanizeDateTime }}</span>
+            <span class="team-prayer-card__age{% if isStale %} is-stale{% endif %}">{{ enteredAgo }}</span>
         </p>
         {%- if req.CategoryName != null and req.CategoryName != '' %}
         <p class="team-prayer-card__category">{{ req.CategoryName | Escape }}</p>

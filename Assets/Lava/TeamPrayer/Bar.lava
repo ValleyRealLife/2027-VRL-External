@@ -1,7 +1,7 @@
 {% comment %}
     TEAM PRAYER · BAR — the quiet line above the card: how many requests this
-    person has prayed for this session, and Done (the welcome screen with
-    "You prayed for N requests"). Rendered by Card.lava; Prayed.lava sends it
+    person has prayed for this session, and Done (a thank-you with the count,
+    then the welcome screen: Done.lava). Rendered by Card.lava; Prayed.lava sends it
     again out of band with the new count, so Done pressed during the Amen
     state still counts that prayer.
     data-team-prayer-count: the tally, for theme.js (the browser's Back

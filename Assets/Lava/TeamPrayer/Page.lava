@@ -60,7 +60,6 @@
 {%- assign resumeAfter = 'Global' | PageParameter:'after' | AsInteger | Default:'-1' | AsInteger -%}
 {%- assign resumeSince = 'Global' | PageParameter:'since' | AsInteger | Default:'0' | AsInteger -%}
 {%- if resumeSince < 0 -%}{%- assign resumeSince = 0 -%}{%- endif -%}
-{%- assign doneCount = 0 -%}
 
 {%- if s.hasAccess == true -%}
 <section class="team-prayer" data-team-prayer data-team-prayer-api="{{ s.api }}" aria-label="Prayer requests" hx-swap="innerHTML swap:180ms" hx-params="id,request,after,before,since,count,restore,back"{% if back != '' %} hx-vals='{"back": "{{ back }}"}'{% endif %}>

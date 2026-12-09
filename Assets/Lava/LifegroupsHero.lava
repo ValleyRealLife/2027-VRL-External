@@ -10,12 +10,13 @@
 
   The lead line under "Life Groups" is the page's Description (Page
   Properties). The button jumps to Join a group on this page.
-  No video yet: a labelled green placeholder stands in. When the video is in
-  Rock, delete heroPlaceholder and set heroMediaId to its media element id.
+  No video yet: a photo stands in (heroImageGuid, a Rock image Guid). When
+  the video is in Rock, delete heroImageGuid and set heroMediaId to its media
+  element id.
 
   The page content under it: Assets/Lava/Lifegroups.lava (Main zone).
 {%- endcomment -%}
-{%- assign heroPlaceholder = 'Video: Life Groups' -%}
+{%- assign heroImageGuid = '48b68163-a5c0-4fe8-a591-76eb43615942' -%}
 {%- capture heroActions -%}
   <a class="btn btn--primary" href="#join">Find a group</a>
 {%- endcapture -%}

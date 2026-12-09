@@ -16,7 +16,8 @@
 //                          text, count, actions
 //   .team-prayer-amen      "Amen" in place of the actions; a hairline fills
 //                          across the card until the next request deals in
-//   .team-prayer-panel     the other states (welcome, end, notice, no access)
+//   .team-prayer-panel     the other states (welcome, end of the list, the
+//                          thank-you after Done, no access)
 //   .team-prayer-loading   the placeholder while a resumed session loads
 //
 // Text sizes and caps follow the theme: names are uppercase 800 like titles,
@@ -167,14 +168,27 @@ $team-prayer-states: ".team-prayer-card, .team-prayer-panel, .team-prayer-loadin
   color: var(--team-prayer-amber);
   opacity: 1;
 }
-// The category, as the group card's kind of group: lighter, on the right
+// The category: a white pill on the right, so it reads as a tag
 .team-prayer-card__category {
   margin: 0 0 0 auto;
-  font-size: 0.75rem; font-weight: 700; line-height: 1.2;
-  letter-spacing: var(--tracking-wide); text-transform: uppercase;
-  text-align: right;
-  color: inherit;
-  opacity: 0.78;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  font-size: 0.6875rem; font-weight: 800; line-height: 1.2;
+  letter-spacing: var(--tracking-wider); text-transform: uppercase;
+  color: var(--text);
+}
+// Phones: the band keeps the date and the category. The clock and "2 days ago"
+// go; a stale request's date takes the amber pill instead (its relative age is
+// still the date's tooltip)
+@media (max-width: #{$bp-sm - 1px}) {
+  .team-prayer-card__date :is(svg, .team-prayer-card__sep, .team-prayer-card__age) { display: none; }
+  .team-prayer-card__date.is-stale time {
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    color: var(--team-prayer-amber);
+  }
 }
 
 .team-prayer-card__name {
@@ -231,8 +245,14 @@ $team-prayer-states: ".team-prayer-card, .team-prayer-panel, .team-prayer-loadin
   margin-left: auto;
 }
 // Phones: the pill takes the row; Previous and Skip share the next one, at
-// either end (Skip stays on the right when there's no Previous)
+// either end (Skip stays on the right when there's no Previous), with room
+// between the rows. The slot keeps the height of both rows, so the card doesn't
+// shrink while Amen shows
 @media (max-width: #{$bp-sm - 1px}) {
+  .team-prayer-card__actions {
+    row-gap: var(--space-lg);
+    min-height: calc(3.25rem + var(--space-lg) + 1.25rem + var(--space-lg));
+  }
   .team-prayer-card__pray { flex: 1 1 100%; }
   .team-prayer-card__nav { flex: 1 1 100%; justify-content: space-between; }
   .team-prayer-card__skip { margin-left: auto; }
@@ -319,17 +339,28 @@ $team-prayer-states: ".team-prayer-card, .team-prayer-panel, .team-prayer-loadin
   gap: var(--space-md) var(--space-xl);
   margin-top: var(--space-xs);
 }
-// After Done: "You prayed for N requests", in the series tag's green pill
-.team-prayer-panel__summary {
-  display: inline-flex; align-items: center; gap: 0.5em;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-pill);
-  background: var(--brand-wash);
-  border: 1px solid oklch(from var(--brand) l c h / 0.35);
-  font-size: 0.875rem; font-weight: 700;
-  color: var(--text);
+// The thank-you after Done (Done.lava): praying hands in the mark, the number
+// large, and a hairline along the bottom that fills over the 4s before the
+// welcome screen comes back (Done.lava's hx-trigger delay)
+.team-prayer-panel--thanks .team-prayer-panel__mark { width: 76px; height: 76px; }
+.team-prayer-panel__figure {
+  display: grid; justify-items: center; gap: var(--space-2xs);
+  font-size: 0.75rem; font-weight: 800;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text-secondary);
 }
-.team-prayer-panel__summary svg { flex: none; color: var(--brand-text); }
+.team-prayer-panel__figure strong {
+  font-size: clamp(3rem, 12vw, 4.5rem); line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--brand-text);
+}
+.team-prayer-panel__progress {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: var(--brand);
+  transform-origin: left center;
+  animation: team-prayer-advance 4000ms linear both;
+}
 
 // ---------------------------------------------------------------------------
 // Loading placeholder (a resumed session, ?after= in the address)

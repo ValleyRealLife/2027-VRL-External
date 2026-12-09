@@ -1,12 +1,19 @@
 {% comment %}
-    TEAM PRAYER · DONE — Lava Application endpoint `done` (GET): the quiet
-    Done link. Back to the welcome screen, with "You prayed for N requests"
-    when N > 0. theme.js puts the address bar back on the page (the welcome
-    screen's data-team-prayer-url), so a reload shows the welcome screen. The
-    browser's Back to the page itself also lands here (restore=1).
+    TEAM PRAYER · DONE — Lava Application endpoint `done` (GET): Done.
         Code Template          {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Done.lava' %}
         Enabled Lava Commands  Sql (the welcome screen's count)
     Query string: count (prayed this session), restore, back.
+
+    After praying for at least one request: a thank-you (praying hands, "N
+    requests covered in prayer"), then after 4s the welcome screen on its
+    own. A hairline along the bottom fills over those 4s
+    (.team-prayer-panel__progress, which holds the same 4000ms), and the
+    welcome screen fades in (data-team-prayer-dir="none"). With nothing prayed
+    for, or when the browser's Back lands on the page itself (restore=1),
+    it goes straight to the welcome screen.
+
+    theme.js puts the address bar back on the page (data-team-prayer-url = the
+    page's path), so a reload shows the welcome screen.
 {% endcomment %}
 {%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
 {%- assign s = settingsJson | FromJSON -%}
@@ -17,6 +24,17 @@
 {%- assign doneCount = QueryString.count | AsInteger | Default:'0' | AsInteger -%}
 {%- if doneCount < 0 -%}{%- assign doneCount = 0 -%}{%- elsif doneCount > 9999 -%}{%- assign doneCount = 9999 -%}{%- endif -%}
 {%- assign restore = QueryString.restore | AsInteger | Default:'0' | AsInteger -%}
+
+{%- if doneCount > 0 and restore != 1 -%}
+<div class="team-prayer-panel team-prayer-panel--thanks" data-team-prayer-view data-team-prayer-history="push" data-team-prayer-url="{{ s.back }}">
+    <span class="team-prayer-panel__mark" aria-hidden="true"><svg width="40" height="40"><use href="#i-hands-praying"/></svg></span>
+    <h2 class="team-prayer-panel__title">Thank you for praying</h2>
+    <p class="team-prayer-panel__figure"><strong>{{ doneCount | Format:'#,##0' }}</strong> {{ 'request' | PluralizeForQuantity:doneCount }} covered in prayer</p>
+    <span class="team-prayer-panel__progress" aria-hidden="true"></span>
+</div>
+<div hx-get="{{ api }}/done" hx-vals='{"count": 0, "restore": 1}' hx-trigger="load delay:4000ms" hx-target="#team-prayer-stage" data-team-prayer-dir="none"></div>
+<div id="team-prayer-status" hx-swap-oob="innerHTML">Thank you for praying. {{ doneCount }} {{ 'request' | PluralizeForQuantity:doneCount }} covered in prayer.</div>
+{%- else -%}
 {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Welcome.lava' %}
-<div id="team-prayer-status" hx-swap-oob="innerHTML">Session ended.{% if doneCount > 0 %} You prayed for {{ doneCount }} {{ 'request' | PluralizeForQuantity:doneCount }}.{% endif %}</div>
+{%- endif -%}
 {%- endif -%}

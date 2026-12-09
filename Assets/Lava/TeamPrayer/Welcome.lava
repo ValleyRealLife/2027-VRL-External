@@ -1,14 +1,13 @@
 {% comment %}
     TEAM PRAYER · WELCOME — the start screen: how many requests are on the
     list, and Start praying. Included by Page.lava and by the done endpoint
-    (Done.lava, which sets doneCount for "You prayed for N requests").
-    Needs from the including file: s, api, doneCount (optional), restore
-    (optional: Done.lava, from the browser's Back). The including template
-    needs the Sql command.
+    (Done.lava: after the thank-you, or the browser's Back to the page).
+    Needs from the including file: s, api, restore (optional: 1 = replace the
+    history entry). The including template needs the Sql command.
 
     data-team-prayer-url is the page itself (s.back; theme.js falls back to
-    the current path), so after Done or Back to here a reload shows this
-    screen. Start praying starts a new pass (no since: Next.lava).
+    the current path), so a reload shows this screen. Start praying starts a
+    new pass (no since: Next.lava).
 
     No requests: says so, with no button (only show controls that do
     something).
@@ -16,7 +15,6 @@
     v2: the Solo / Group choice goes in .team-prayer-panel__choices (a second
     choice beside Start praying), and the open group sessions in a list under it.
 {% endcomment %}
-{%- assign doneCount = doneCount | AsInteger | Default:'0' | AsInteger -%}
 {%- capture poolWhere -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/PoolWhere.lava' %}{%- endcapture -%}
 {% sql today:'{{ s.today }}' return:'poolStats' %}
     SELECT COUNT(*) AS [Total]
@@ -27,12 +25,6 @@
 {%- assign poolTotal = poolRow.Total | AsInteger | Default:'0' | AsInteger -%}
 
 <div class="team-prayer-panel team-prayer-panel--welcome" data-team-prayer-view data-team-prayer-history="{% if restore == 1 %}replace{% else %}push{% endif %}" data-team-prayer-url="{{ s.back }}">
-    {%- if doneCount > 0 %}
-    <p class="team-prayer-panel__summary">
-        <svg width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg>
-        You prayed for {{ doneCount }} {{ 'request' | PluralizeForQuantity:doneCount }}. Thank you.
-    </p>
-    {%- endif %}
     <h2 class="team-prayer-panel__title">Ready to pray?</h2>
     {%- if poolTotal > 0 %}
     <p class="team-prayer-panel__lede">Requests come one at a time, starting with the ones you haven't prayed for yet, newest first. Take a moment with each one, then mark it prayed or skip to the next.</p>
