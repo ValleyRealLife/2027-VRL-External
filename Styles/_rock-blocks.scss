@@ -96,11 +96,21 @@ $ok: ':where(#{$not-admin})';
 #{$in} .btn.btn-primary#{$ok} { background: var(--brand); border-color: transparent; color: var(--text-on-brand); font-weight: 800; }
 #{$in} .btn.btn-primary#{$ok}:is(:hover, :focus) { background: var(--brand-bright); border-color: transparent; color: var(--text-on-brand); box-shadow: var(--shadow-glow); }
 #{$in} .btn-default#{$ok}:not(.btn-square, .table *) {
-  display: inline-flex; align-items: center; gap: 0.4em;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em;
   border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
   font-weight: 700;
 }
 #{$in} .btn-default#{$ok}:not(.btn-square, .table *):is(:hover, :focus) { border-color: var(--brand); background: var(--brand-wash); color: var(--text); }
+// Full-width buttons stay full width (the default's inline-flex above would shrink them), label centred
+#{$in} .btn-block#{$ok}:not(.btn-square, .table *) { display: flex; width: 100%; justify-content: center; }
+
+// A stack of full-width buttons (the Group Schedule Toolbox's Actions on My
+// Schedule: the view you're on is the primary one): the theme's button type
+// (the footer row's, below), evenly spaced, a long label wrapping
+#{$in} .schedule-toolbox-action-buttons#{$ok} { display: grid; gap: var(--space-xs); }
+#{$in} .schedule-toolbox-action-buttons > .btn#{$ok} { margin: 0; white-space: normal; text-align: center; }
+// Narrower side padding than the footer row (this selector outranks it): the labels fit the sidebar on one line
+#{$in} .schedule-toolbox-action-buttons > .btn.btn-block#{$ok} { padding-inline: var(--space-md); }
 
 // The form's footer row (Save / Cancel …): under a hairline, buttons at the
 // theme's btn--primary / btn--outline size (_base.scss). Phones split the row.
@@ -109,7 +119,7 @@ $ok: ':where(#{$not-admin})';
   margin-top: var(--space-lg); padding-top: var(--space-md);
   border-top: 1px solid var(--border-subtle);
 }
-#{$in} :is(.actions .btn, .prayer-request-entry form > .btn)#{$ok} {
+#{$in} :is(.actions .btn, .prayer-request-entry form > .btn, .schedule-toolbox-action-buttons > .btn)#{$ok} {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0.75rem 1.75rem;
   border-width: 1.5px;
@@ -177,3 +187,76 @@ html.is-framed body.site-body { background: var(--bg-elevated); }
 html.is-framed body.site-body main.page { padding-block: var(--space-sm); }
 html.is-framed #{$in} :is(.panel-block, .panel-default)#{$ok} { border: 0; border-radius: 0; background: none; box-shadow: none; }
 html.is-framed #{$in} :is(.panel-block, .panel-default) > :is(.panel-body, .panel-heading)#{$ok} { padding-inline: 0; }
+
+// ---------------------------------------------------------------------------
+// Group Toolbox: My Groups (Assets/Lava/GroupListSidebar.lava; Rock's Group
+// List Personalized Lava block in the LeftSidebar layout's Sidebar 1). The
+// panel is the tile above with "My Groups" as its title; Active / All are
+// the theme's pills (the one showing marked like a pressed pill). Groups are
+// hairline rows (name bold, role · type under it), the ones you lead first
+// under small-caps subheads. A row that links (a group you lead) hovers like
+// the theme's row links: name green, chevron nudges right, no fill. The
+// group you're on has a green bar. Under 900px the list folds into a
+// select-like summary row (the group you're on); theme.js "Group picker".
+// ---------------------------------------------------------------------------
+#{$in} .group-list-sidebar > .panel-heading#{$ok} { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); }
+#{$in} .group-list-sidebar__toggle#{$ok} { display: flex; gap: 0.35rem; }
+#{$in} .group-list-sidebar__toggle .pill-btn[aria-current="true"]#{$ok} { border-color: var(--brand); background: var(--brand-wash); }
+#{$in} .group-list-sidebar__empty#{$ok} { color: var(--text-secondary); }
+
+#{$in} .group-list-sidebar__picker#{$ok} { padding: var(--space-sm) $tile-pad $tile-pad; }
+#{$in} .group-list-sidebar__picker > summary#{$ok} {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs);
+  min-height: 2.75rem; padding: 0 var(--space-md);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  font-weight: 700; line-height: 1.3;
+  color: var(--text);
+  list-style: none; cursor: pointer;
+}
+#{$in} .group-list-sidebar__picker > summary::-webkit-details-marker#{$ok} { display: none; }
+#{$in} .group-list-sidebar__picker > summary > span#{$ok} { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#{$in} .group-list-sidebar__picker > summary svg#{$ok} { flex: none; color: var(--brand-text); transition: transform var(--duration) var(--ease-out); }
+#{$in} .group-list-sidebar__picker[open] > summary#{$ok} { margin-bottom: var(--space-xs); }
+#{$in} .group-list-sidebar__picker[open] > summary svg#{$ok} { transform: rotate(180deg); }
+#{$in} .group-list-sidebar__picker > summary:focus-visible#{$ok} { outline: 3px solid var(--brand-text); outline-offset: 2px; }
+@media (min-width: $bp-md) {
+  #{$in} .group-list-sidebar__picker > summary#{$ok} { display: none; }
+}
+
+#{$in} .group-list-sidebar__subhead#{$ok} {
+  margin: var(--space-md) 0 var(--space-2xs); padding: 0;
+  font-size: 0.6875rem; font-weight: 800; line-height: 1.3;
+  letter-spacing: var(--tracking-wider); text-transform: uppercase;
+  color: var(--text-muted);
+}
+#{$in} .group-list-sidebar__picker > summary + .group-list-sidebar__subhead#{$ok} { margin-top: var(--space-xs); }
+#{$in} .group-list-sidebar__list#{$ok} { margin: 0; padding: 0; list-style: none; }
+#{$in} .group-list-sidebar__item#{$ok} { margin: 0; padding: 0; border-top: 1px solid var(--border-subtle); }
+#{$in} .group-list-sidebar__item:first-child#{$ok} { border-top: 0; }
+#{$in} .group-list-sidebar__link#{$ok} {
+  display: flex; align-items: center; gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+  line-height: 1.3;
+  color: var(--text); text-decoration: none;
+  transition: padding var(--duration) var(--ease-out);
+}
+#{$in} .group-list-sidebar__text#{$ok} { flex: 1; display: grid; min-width: 0; }
+#{$in} .group-list-sidebar__name#{$ok} { font-weight: 700; overflow-wrap: anywhere; transition: color var(--duration) var(--ease-out); }
+#{$in} .group-list-sidebar__text small#{$ok} { display: block; margin-top: 0.15rem; font-size: 0.8125rem; color: var(--text-secondary); }
+#{$in} a.group-list-sidebar__link > svg#{$ok} { flex: none; color: var(--text-muted); transition: color var(--duration) var(--ease-out), transform var(--duration) var(--ease-out); }
+#{$in} a.group-list-sidebar__link:hover#{$ok} { color: var(--text); text-decoration: none; }
+#{$in} a.group-list-sidebar__link:hover .group-list-sidebar__name#{$ok},
+#{$in} a.group-list-sidebar__link:hover > svg#{$ok} { color: var(--brand-text); }
+#{$in} a.group-list-sidebar__link:hover > svg#{$ok} { transform: translateX(2px); }
+#{$in} a.group-list-sidebar__link:focus-visible#{$ok} { outline: 3px solid var(--brand-text); outline-offset: 2px; border-radius: var(--radius-sm); }
+#{$in} a.group-list-sidebar__link[aria-current="page"]#{$ok} { padding-left: var(--space-sm); box-shadow: inset 3px 0 0 var(--brand); }
+#{$in} a.group-list-sidebar__link[aria-current="page"] .group-list-sidebar__name#{$ok},
+#{$in} a.group-list-sidebar__link[aria-current="page"] > svg#{$ok} { color: var(--brand-text); }
+#{$in} .group-list-sidebar__item.is-inactive .group-list-sidebar__name#{$ok} { font-weight: 600; color: var(--text-muted); }
+#{$in} .group-list-sidebar__pending#{$ok} {
+  flex: none; min-width: 1.5rem; padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--base-danger); color: #fff;
+  font-size: 0.6875rem; font-weight: 800; line-height: 1.4; text-align: center;
+}

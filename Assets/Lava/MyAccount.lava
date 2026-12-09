@@ -7,7 +7,7 @@
     Cache Duration:           0 (every tile is personal)
 
     Tiles, placed by grid areas in Styles/_account.scss (desktop: greeting;
-    family | giving; communication | groups; connections). A tile with
+    family | giving; communication | groups; schedule; connections). A tile with
     nothing to show is left out and its row partner takes the full width:
       Profile         full-width greeting: photo, email / mobile, the
                       family's home address, "Update
@@ -27,6 +27,12 @@
       Groups          active groups of types 23 and 25, and children of group
                       46 (organizational units); leaders first, with a Manage
                       link and the member count
+      Schedule        the next four dates Rock's group scheduler has the
+                      person down to serve (not declined): date, team, time,
+                      place, Confirmed or Needs reply; "Manage schedule" goes
+                      to the My Schedule page (myScheduleUrl). Shown to people
+                      on a team that schedules (group type with scheduling
+                      enabled) or with dates coming up
       Connections     requests assigned to the person as connector, as
                       swipeable cards in up to three tabs (only the ones
                       with cards; no tab row for just one): Open (active /
@@ -47,7 +53,8 @@
 {%- assign commPrefsUrl = '/page/42023?WorkflowTypeId=227' -%}
 {%- assign changePasswordUrl = '/my-account/change-password' -%}
 {%- assign manageGivingUrl = '/my-account/manage-giving' -%}
-{%- assign groupManageUrl = '/page/1128?GroupId=' -%}
+{%- assign groupManageUrl = '/my-account/group-toolbox?GroupId=' -%}
+{%- assign myScheduleUrl = '/my-schedule' -%}
 
 {%- if CurrentPerson == null -%}
 <section class="my-account">
@@ -98,6 +105,35 @@ WHERE gm.PersonId = @personid
   AND (g.GroupTypeId IN (23, 25) OR g.ParentGroupId = 46)
 GROUP BY g.Id, g.Name, gt.Name
 ORDER BY MAX(CAST(r.IsLeader AS int)) DESC, g.Name
+{%- endsql -%}
+
+{%- comment -%} Schedule: the next four dates the group scheduler has me down for
+     (requested or confirmed, not declined: RSVP 0 = No), soonest first {%- endcomment -%}
+{%- sql personid:'{{ me.Id }}' return:'scheduleRows' -%}
+SELECT TOP 4 ao.OccurrenceDate, g.Name AS GroupName, s.Name AS ScheduleName, l.Name AS LocationName,
+    CASE WHEN a.ScheduledToAttend = 1 OR a.RSVP = 1 THEN 1 ELSE 0 END AS IsConfirmed
+FROM Attendance a
+JOIN AttendanceOccurrence ao ON ao.Id = a.OccurrenceId
+JOIN [Group] g ON g.Id = ao.GroupId
+LEFT JOIN Schedule s ON s.Id = ao.ScheduleId
+LEFT JOIN Location l ON l.Id = ao.LocationId
+WHERE a.PersonAliasId IN (SELECT Id FROM PersonAlias WHERE PersonId = @personid)
+  AND (a.RequestedToAttend = 1 OR a.ScheduledToAttend = 1)
+  AND a.RSVP <> 0
+  AND ao.OccurrenceDate >= CAST(GETDATE() AS date)
+  AND g.IsActive = 1 AND g.IsArchived = 0
+ORDER BY ao.OccurrenceDate, s.[Order], s.Name
+{%- endsql -%}
+{%- comment -%} On a team that schedules? (shows the tile even with nothing coming up) {%- endcomment -%}
+{%- sql personid:'{{ me.Id }}' return:'teamRows' -%}
+SELECT TOP 1 1 AS OnTeam
+FROM GroupMember gm
+JOIN [Group] g ON g.Id = gm.GroupId
+JOIN GroupType gt ON gt.Id = g.GroupTypeId
+WHERE gm.PersonId = @personid
+  AND gm.GroupMemberStatus = 1 AND gm.IsArchived = 0
+  AND g.IsActive = 1 AND g.IsArchived = 0
+  AND gt.IsSchedulingEnabled = 1
 {%- endsql -%}
 
 {%- comment -%} Connection requests assigned to me. Bucket: open (active / future follow-up),
@@ -312,6 +348,35 @@ ORDER BY a.[Key], g.[Order], g.Name
       </li>
       {%- endfor %}
     </ul>
+  </div>
+  {%- endif %}
+
+  {%- comment -%} Schedule {%- endcomment %}
+  {%- if scheduleRows != empty or teamRows != empty %}
+  <div class="account-tile account-tile--schedule">
+    <h2 class="account-tile__title"><svg width="18" height="18" aria-hidden="true"><use href="#i-calendar"/></svg> My schedule</h2>
+    {%- if scheduleRows != empty %}
+    <ul class="account-rows">
+      {%- for slot in scheduleRows %}
+      <li class="account-row">
+        <div class="account-row__body">
+          <span class="account-row__title">{{ slot.OccurrenceDate | Date:'dddd, MMM d' }}</span>
+          <span class="account-row__meta">{{ slot.GroupName }}{% if slot.ScheduleName != empty %} · {{ slot.ScheduleName }}{% endif %}{% if slot.LocationName != empty %} · {{ slot.LocationName }}{% endif %}</span>
+        </div>
+        {%- if slot.IsConfirmed == 1 %}
+        <span class="account-badge account-badge--done">Confirmed</span>
+        {%- else %}
+        <span class="account-badge account-badge--attention">Needs reply</span>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <p class="account-tile__lede">You're not scheduled to serve right now.</p>
+    {%- endif %}
+    <div class="account-tile__actions">
+      <a class="pill-btn" href="{{ myScheduleUrl }}">Manage schedule</a>
+    </div>
   </div>
   {%- endif %}
 

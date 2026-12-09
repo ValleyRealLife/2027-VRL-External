@@ -4,9 +4,9 @@
 // tiles in a row stretch to the same height; content stays top-aligned, so a
 // shorter tile ends in white space, not a gap mid-tile.
 //
-//   phone (1 col)    greeting / family / giving / communication / groups / connections
-//   $bp-sm (2 col)   greeting / family / giving | communication / groups / connections
-//   $bp-md (3 col)   greeting / family family | giving / communication | groups groups / connections
+//   phone (1 col)    greeting / family / giving / communication / groups / schedule / connections
+//   $bp-sm (2 col)   greeting / family / giving | communication / groups / schedule / connections
+//   $bp-md (3 col)   greeting / family family | giving / communication | groups groups / schedule / connections
 //
 // A tile with nothing to show isn't rendered; its row partner then takes the
 // full width (the :not(:has()) rules below), so no hole is left.
@@ -18,7 +18,7 @@
 .my-account {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "profile" "family" "giving" "comms" "groups" "requests";
+  grid-template-areas: "profile" "family" "giving" "comms" "groups" "schedule" "requests";
   gap: clamp(1rem, 2vw, 1.5rem);
 }
 .account-tile--profile  { grid-area: profile; }
@@ -26,6 +26,7 @@
 .account-tile--giving   { grid-area: giving; }
 .account-tile--comms    { grid-area: comms; }
 .account-tile--groups   { grid-area: groups; }
+.account-tile--schedule { grid-area: schedule; }
 .account-tile--requests { grid-area: requests; }
 
 @media (min-width: #{$bp-sm}) {
@@ -36,6 +37,7 @@
       "family   family"
       "giving   comms"
       "groups   groups"
+      "schedule schedule"
       "requests requests";
   }
 }
@@ -46,6 +48,7 @@
       "profile  profile  profile"
       "family   family   giving"
       "comms    groups   groups"
+      "schedule schedule schedule"
       "requests requests requests";
   }
   // Row partner missing: take the whole row
@@ -309,6 +312,11 @@
 }
 .account-badge--quiet { background: var(--surface); color: var(--text-secondary); }
 .account-badge--done { background: var(--brand-wash); color: var(--brand-text); }
+// Waiting on the person (a schedule date to confirm or decline)
+.account-badge--attention {
+  background: color-mix(in oklch, var(--base-warning) 16%, var(--bg-elevated));
+  color: color-mix(in oklch, var(--base-warning), black 38%);
+}
 
 // ---------------------------------------------------------------------------
 // Signed out

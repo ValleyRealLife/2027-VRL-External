@@ -2334,6 +2334,20 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+body:not(.zone-highlight, .block-highlight) .page-grid--left-sidebar > .zone-instance:first-child:not(:has(.block-instance)) {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .page-grid--left-sidebar {
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  body:not(.zone-highlight, .block-highlight) .page-grid--left-sidebar:not(:has(> :first-child .block-instance)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 body:not(.zone-highlight, .block-highlight) :is(.page-grid, .page-content):not(:has(.block-instance)) {
   display: none;
 }
@@ -3718,6 +3732,7 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
 :where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .btn-default:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):not(.btn-square, .table *) {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4em;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -3731,6 +3746,27 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
   color: var(--text);
 }
 
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .btn-block:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):not(.btn-square, .table *) {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .schedule-toolbox-action-buttons:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .schedule-toolbox-action-buttons > .btn:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .schedule-toolbox-action-buttons > .btn.btn-block:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  padding-inline: var(--space-md);
+}
+
 :where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .actions:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: flex;
   flex-wrap: wrap;
@@ -3741,7 +3777,7 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
   border-top: 1px solid var(--border-subtle);
 }
 
-:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.actions .btn, .prayer-request-entry form > .btn):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.actions .btn, .prayer-request-entry form > .btn, .schedule-toolbox-action-buttons > .btn):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3852,6 +3888,199 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
 
 html.is-framed :where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.panel-block, .panel-default) > :is(.panel-body, .panel-heading):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   padding-inline: 0;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar > .panel-heading:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__toggle:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: flex;
+  gap: 0.35rem;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__toggle .pill-btn[aria-current=true]:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  border-color: var(--brand);
+  background: var(--brand-wash);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__empty:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  color: var(--text-secondary);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  padding: var(--space-sm) clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  list-style: none;
+  cursor: pointer;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary::-webkit-details-marker:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: none;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary > span:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary svg:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  flex: none;
+  color: var(--brand-text);
+  transition: transform var(--duration) var(--ease-out);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker[open] > summary:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin-bottom: var(--space-xs);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker[open] > summary svg:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  transform: rotate(180deg);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary:focus-visible:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  :where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+    display: none;
+  }
+}
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__subhead:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin: var(--space-md) 0 var(--space-2xs);
+  padding: 0;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__picker > summary + .group-list-sidebar__subhead:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin-top: var(--space-xs);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__list:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__item:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__item:first-child:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  border-top: 0;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__link:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+  line-height: 1.3;
+  color: var(--text);
+  text-decoration: none;
+  transition: padding var(--duration) var(--ease-out);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__text:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__name:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  transition: color var(--duration) var(--ease-out);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__text small:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link > svg:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  flex: none;
+  color: var(--text-muted);
+  transition: color var(--duration) var(--ease-out), transform var(--duration) var(--ease-out);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link:hover:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  color: var(--text);
+  text-decoration: none;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link:hover .group-list-sidebar__name:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)),
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link:hover > svg:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  color: var(--brand-text);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link:hover > svg:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  transform: translateX(2px);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link:focus-visible:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link[aria-current=page]:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  padding-left: var(--space-sm);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link[aria-current=page] .group-list-sidebar__name:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)),
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) a.group-list-sidebar__link[aria-current=page] > svg:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  color: var(--brand-text);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__item.is-inactive .group-list-sidebar__name:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .group-list-sidebar__pending:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+  flex: none;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--base-danger);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .sermons-livebar {
@@ -4834,7 +5063,7 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
 .my-account {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "profile" "family" "giving" "comms" "groups" "requests";
+  grid-template-areas: "profile" "family" "giving" "comms" "groups" "schedule" "requests";
   gap: clamp(1rem, 2vw, 1.5rem);
 }
 
@@ -4858,6 +5087,10 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   grid-area: groups;
 }
 
+.account-tile--schedule {
+  grid-area: schedule;
+}
+
 .account-tile--requests {
   grid-area: requests;
 }
@@ -4865,13 +5098,13 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
 @media (min-width: 560px) {
   .my-account {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "profile  profile" "family   family" "giving   comms" "groups   groups" "requests requests";
+    grid-template-areas: "profile  profile" "family   family" "giving   comms" "groups   groups" "schedule schedule" "requests requests";
   }
 }
 @media (min-width: 900px) {
   .my-account {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas: "profile  profile  profile" "family   family   giving" "comms    groups   groups" "requests requests requests";
+    grid-template-areas: "profile  profile  profile" "family   family   giving" "comms    groups   groups" "schedule schedule schedule" "requests requests requests";
   }
   .my-account:not(:has(.account-tile--family)) .account-tile--giving,
   .my-account:not(:has(.account-tile--groups)) .account-tile--comms {
@@ -5378,6 +5611,11 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
 .account-badge--done {
   background: var(--brand-wash);
   color: var(--brand-text);
+}
+
+.account-badge--attention {
+  background: color-mix(in oklch, var(--base-warning) 16%, var(--bg-elevated));
+  color: color-mix(in oklch, var(--base-warning), black 38%);
 }
 
 .account-tile--signin {
@@ -14836,6 +15074,427 @@ body:has(.photo-gallery) {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
+}
+
+.group-toolbox {
+  display: grid;
+  gap: var(--space-lg);
+  color: var(--text);
+}
+
+.group-toolbox p {
+  margin: 0;
+}
+
+.group-toolbox a:not([class]) {
+  color: var(--brand-text);
+}
+
+.group-toolbox__name {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.group-toolbox__desc {
+  max-width: 46rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.group-toolbox .alert {
+  margin: 0;
+}
+
+.group-toolbox small {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.group-toolbox__label {
+  margin: 0 0 var(--space-sm);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.group-toolbox__label span {
+  color: var(--text-muted);
+}
+
+.group-toolbox__head {
+  display: grid;
+  gap: var(--space-md);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.group-toolbox__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.group-toolbox__title .btn {
+  flex: none;
+}
+
+.group-toolbox__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--space-md) var(--space-lg);
+  margin: 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.group-toolbox__facts dt {
+  margin: 0 0 0.2rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.group-toolbox__facts dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.group-toolbox__fact--leaders {
+  grid-column: 1/-1;
+}
+
+.group-toolbox__fact--leaders:not(:has(li)) {
+  display: none;
+}
+
+.group-toolbox__leaders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem var(--space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-toolbox__leaders li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.group-toolbox__leaders small {
+  font-weight: 500;
+}
+
+.group-toolbox__tabs {
+  display: flex;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.group-toolbox__tab {
+  margin-bottom: -1px;
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color var(--duration) var(--ease-out), border-color var(--duration) var(--ease-out);
+}
+
+.group-toolbox__tab:is(:link, :visited) {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.group-toolbox__tab:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.group-toolbox__tab[aria-current=page] {
+  color: var(--text);
+  border-bottom-color: var(--brand);
+}
+
+.group-toolbox__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.group-toolbox__counts {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.group-toolbox__counts strong {
+  color: var(--text);
+}
+
+.group-toolbox__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.group-toolbox__tools:not(:has(.btn)) {
+  display: none;
+}
+
+.group-toolbox__section--pending {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.group-toolbox__inactive > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.group-toolbox__inactive > summary::-webkit-details-marker {
+  display: none;
+}
+
+.group-toolbox__inactive > summary:hover {
+  color: var(--brand-text);
+}
+
+.group-toolbox__inactive > summary svg {
+  color: var(--brand-text);
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.group-toolbox__inactive[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.group-toolbox__inactive[open] > summary {
+  margin-bottom: var(--space-sm);
+}
+
+.group-toolbox__person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.group-toolbox__person:is(:link, :visited, :hover, :focus) {
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.group-toolbox__person:hover strong {
+  color: var(--brand-text);
+}
+
+.group-toolbox__person img {
+  flex: none;
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  background: var(--surface-hover);
+}
+
+.group-toolbox__person strong {
+  font-weight: 700;
+  transition: color var(--duration) var(--ease-out);
+}
+
+.group-toolbox__contact {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.group-toolbox__rows {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 560px) {
+  .group-toolbox__rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.group-toolbox__row {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  padding-right: 4rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+
+.group-toolbox__row .group-toolbox__contact {
+  padding-left: calc(60px + var(--space-sm));
+}
+
+.group-toolbox__row-actions {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: flex;
+  gap: 0.25rem;
+}
+
+.group-toolbox .group-toolbox__row-actions a {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-circle);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background var(--duration) var(--ease-out), color var(--duration) var(--ease-out), opacity var(--duration) var(--ease-out);
+}
+
+.group-toolbox .group-toolbox__row-actions a:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .group-toolbox__row-actions {
+    opacity: 0;
+    transition: opacity var(--duration) var(--ease-out);
+  }
+  .group-toolbox__row:is(:hover, :focus-within) .group-toolbox__row-actions,
+  .group-toolbox__section--pending .group-toolbox__row-actions {
+    opacity: 1;
+  }
+}
+.group-toolbox__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-md);
+}
+
+.group-toolbox__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.group-toolbox__card .group-toolbox__person {
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: center;
+}
+
+.group-toolbox__card .group-toolbox__person img {
+  margin-bottom: var(--space-xs);
+}
+
+.group-toolbox__card .group-toolbox__person strong {
+  font-size: 1.0625rem;
+}
+
+.group-toolbox__card .group-toolbox__badges {
+  justify-content: center;
+}
+
+.group-toolbox__card-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.group-toolbox .group-toolbox__card-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.group-toolbox .group-toolbox__card-actions a:hover {
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+.group-toolbox__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.group-toolbox__badges:empty {
+  display: none;
+}
+
+.group-toolbox .rockbadge {
+  display: inline-block;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0 2px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.group-toolbox .rockbadge i.badge-icon {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  line-height: normal;
+  vertical-align: middle;
+}
+
+.group-toolbox .rockbadge-disabled {
+  opacity: 0.4;
+}
+
+.group-toolbox .rockbadge-disabled i {
+  color: #999;
+}
+
+.group-toolbox .rockbadge .tooltip-inner {
+  color: #1f2937 !important;
 }
 
 /* CSS Overrides Bottom Start */

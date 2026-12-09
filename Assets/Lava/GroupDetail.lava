@@ -1,0 +1,251 @@
+{% comment %}
+    GROUP TOOLBOX: GROUP DETAIL — the Lava Template of Rock's Group Detail
+    Lava block on the Group Toolbox (a group's details and roster, for its
+    leaders). The block includes ~~/Assets/Lava/GroupDetail.lava, so the
+    theme needs its own copy of Rock's core file.
+
+    Copied from the old theme (VRLAgency2/Assets/Lava/GroupDetail.lava:
+    Rock's core template with VRL's member cards, the groupspersonbadges
+    shortcode and the leaders-only note) and aligned to the theme; the
+    {% stylesheet %} and inline styles are now Styles/_group-toolbox.scss.
+    Fixed: a stray </div> for each mapped location (left over from the
+    disabled map, it closed the page's layout early), a stray </p>, links
+    nested inside the person link, empty mailto links; the Roster /
+    Attendance tabs show only when there are both.
+
+    Arranged roster-first: a header tile (name, Edit group, description,
+    the group's details and leaders as facts; empty details left out), the
+    Roster / Attendance tabs under it, then on the roster a bar (counts, Add
+    Member, Email / Text Roster), Waiting for approval (pending members, Edit
+    and Remove always showing), Active members (the cards) and Inactive
+    members folded away (a <details>).
+
+    Leaders' badges show only to person 28126 (as on the old site, while
+    they're being tried out); every active member's card shows them.
+{% endcomment %}
+
+{% if AllowedActions.View == true or AllowedActions.Edit == true or AllowedActions.ManageMembers == true or AllowedActions.Administrate == true %}
+
+    {% assign countActive = -1 %}
+    {% assign countInactive = -1 %}
+    {% assign countPending = -1 %}
+    {% for member in Group.Members %}
+        {% case member.GroupMemberStatus %}
+            {% when 'Active' %}
+                {% assign countActive = countActive | Plus: 1 %}
+            {% when 'Inactive' %}
+                {% assign countInactive = countInactive | Plus: 1 %}
+            {% when 'Pending' %}
+                {% assign countPending = countPending | Plus: 1 %}
+            {% else %}
+        {% endcase %}
+    {% endfor %}
+
+    {%- assign canManage = false -%}
+    {%- if AllowedActions.Edit == true or AllowedActions.ManageMembers == true %}{% assign canManage = true %}{% endif -%}
+
+<div class="group-toolbox">
+
+    {%- comment -%} The group: name (and Edit group), description, then its details and leaders as facts {%- endcomment %}
+    <header class="group-toolbox__head">
+        <div class="group-toolbox__title">
+            <h2 class="group-toolbox__name">{{ Group.Name }}</h2>
+            {% if AllowedActions.Edit == true %}
+            <a class="btn btn-default btn-sm" href="#" onclick="{{ Group.Id | Postback:'EditGroup' }}"><i class="fa fa-pencil" aria-hidden="true"></i> Edit group</a>
+            {% endif %}
+        </div>
+
+        {%- if Group.Description != '' %}
+        <div class="group-toolbox__desc">{{ Group.Description }}</div>
+        {%- endif %}
+
+        {% if Group.GroupType.GroupCapacityRule != 'None' and  Group.GroupCapacity != '' %}
+            {% assign warningLevel = 'warning' %}
+
+            {% if Group.GroupType.GroupCapacityRule == 'Hard' %}
+                {% assign warningLevel = 'danger' %}
+            {% endif %}
+
+            {% assign activeMemberCount = countActive | Plus:1 %} {% comment %}the counter is zero based{% endcomment %}
+            {% assign overageAmount = activeMemberCount | Minus:Group.GroupCapacity %}
+
+            {% if overageAmount > 0 %}
+                <div class="alert alert-{{ warningLevel }}">This group is over capacity by {{ overageAmount }} {{ 'individual' | PluralizeForQuantity:overageAmount }}.</div>
+            {% endif %}
+        {% endif %}
+
+        <dl class="group-toolbox__facts">
+            {% for attribute in Group.AttributeValues %}
+            {%- assign factValue = attribute.ValueFormatted | StripHtml | Trim -%}
+            {%- if factValue != '' %}
+            <div><dt>{{ attribute.AttributeName }}</dt><dd>{{ attribute.ValueFormatted }}</dd></div>
+            {%- endif %}
+            {% endfor %}
+            <div class="group-toolbox__fact--leaders">
+                <dt>Leaders</dt>
+                <dd>
+                    <ul class="group-toolbox__leaders">
+                        {% for member in Group.Members %}
+                        {% if member.GroupRole.IsLeader %}
+                        <li>
+                            <span>{{ member.Person.FullName }} <small>({{ member.GroupRole.Name }})</small></span>
+                            {% if CurrentPerson.Id == 28126 %}
+                            <span class="group-toolbox__badges">{[ groupspersonbadges person_id:'{{ member.Person.Id }}' ]}</span>
+                            {% endif %}
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
+                </dd>
+            </div>
+        </dl>
+    </header>
+
+    {%- comment -%} Tabs only when there are two: Roster and Attendance (the group type takes attendance) {%- endcomment -%}
+    {% if LinkedPages.RosterPage != '' and LinkedPages.AttendancePage != '' and Group.GroupType.TakesAttendance == 'True' %}
+    <nav class="group-toolbox__tabs" aria-label="{{ Group.Name | Escape }}">
+        <a class="group-toolbox__tab" href="{{ LinkedPages.RosterPage }}?GroupId={{ Group.Id }}"{% if LinkedPages.RosterPage == CurrentPage.Path %} aria-current="page"{% endif %}>Roster</a>
+        <a class="group-toolbox__tab" href="{{ LinkedPages.AttendancePage }}?GroupId={{ Group.Id }}"{% if LinkedPages.AttendancePage == CurrentPage.Path %} aria-current="page"{% endif %}>Attendance</a>
+    </nav>
+    {% endif %}
+
+    {% if LinkedPages.RosterPage == CurrentPage.Path %}
+        {%- assign activeTotal = countActive | Plus:1 -%}
+        {%- assign pendingTotal = countPending | Plus:1 -%}
+        {%- assign inactiveTotal = countInactive | Plus:1 -%}
+
+        {%- comment -%} The roster's bar: the counts, then the tools {%- endcomment %}
+        <div class="group-toolbox__bar">
+            <p class="group-toolbox__counts"><strong>{{ activeTotal }}</strong> active {{ 'member' | PluralizeForQuantity:activeTotal }}{% if pendingTotal > 0 %}<span aria-hidden="true"> · </span><strong>{{ pendingTotal }}</strong> waiting for approval{% endif %}</p>
+            <div class="group-toolbox__tools">
+                {% if AllowedActions.Edit == true %}
+                    <a href="#" onclick="{{ '' | Postback:'AddGroupMember' }}" class="btn btn-primary btn-sm">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Add Member
+                    </a>
+                {% endif %}
+                {% if LinkedPages.CommunicationPage != '' and canManage %}
+                    <a href="#" onclick="{{ '' | Postback:'SendCommunication' }}" class="btn btn-default btn-sm">
+                        <i class="fa fa-envelope-o" aria-hidden="true"></i> Email Roster
+                    </a>
+                {% endif %}
+                {% if LinkedPages.AlternateCommunicationPage and canManage %}
+                    <a href="#" onclick="{{ '' | Postback:'SendAlternateCommunication' }}" class="btn btn-default btn-sm">
+                        <i class="fa fa-mobile-phone" aria-hidden="true"></i> Text Roster
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if countPending > -1 %}
+        <section class="group-toolbox__section group-toolbox__section--pending">
+            <h3 class="group-toolbox__label">Waiting for approval <span>({{ pendingTotal }})</span></h3>
+            <div class="group-toolbox__rows">
+            {% for member in Group.Members %}
+                {% if member.GroupMemberStatus == 'Pending' %}
+                <div class="group-toolbox__row">
+                    {% if LinkedPages.PersonDetailPage %}<a class="group-toolbox__person" href="{{ LinkedPages.PersonDetailPage }}?PersonId={{ member.PersonId }}">{% else %}<div class="group-toolbox__person">{% endif %}
+                        <img src="{{ member.Person.PhotoUrl }}&height=120&width=120&mode=crop&scale=both" width="60" height="60" alt="">
+                        <span><strong>{{ member.Person.FullName }}</strong> <small>({{ member.GroupRole.Name }})</small></span>
+                    {% if LinkedPages.PersonDetailPage %}</a>{% else %}</div>{% endif %}
+                    <div class="group-toolbox__contact">
+                        {% for phone in member.Person.PhoneNumbers %}
+                        <div>{% if phone.IsUnlisted != true %}<a href="tel:{{ phone.NumberFormatted }}">{{ phone.NumberFormatted }}</a>{% else %}Unlisted{% endif %} <small>({{ phone.NumberTypeValue.Value }})</small></div>
+                        {% endfor %}
+                        {% assign memberAddress = member.Person | Address:'Home' %}
+                        {% if memberAddress != '' %}<div>{{ memberAddress }}</div>{% endif %}
+                        {% if member.Person.Email != '' %}<div><a href="mailto:{{ member.Person.Email }}">{{ member.Person.Email }}</a></div>{% endif %}
+                    </div>
+                    {% if canManage %}
+                    <div class="group-toolbox__row-actions">
+                        <a href="#" onclick="{{ member.Id | Postback:'EditGroupMember' }}" title="Edit"><i class="fa fa-pencil" aria-hidden="true"></i><span class="u-visually-hidden">Edit {{ member.Person.FullName }}</span></a>
+                        <a href="#" onclick="{{ member.Id | Postback:'DeleteGroupMember' }}" title="Remove"><i class="fa fa-times" aria-hidden="true"></i><span class="u-visually-hidden">Remove {{ member.Person.FullName }}</span></a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if countActive > -1 %}
+        <section class="group-toolbox__section">
+            <h3 class="group-toolbox__label">Active members <span>({{ activeTotal }})</span></h3>
+            <div class="group-toolbox__cards">
+            {% for member in Group.Members %}
+                {% if member.GroupMemberStatus == 'Active' %}
+                <div class="group-toolbox__card">
+                    {% if LinkedPages.PersonDetailPage %}<a class="group-toolbox__person" href="{{ LinkedPages.PersonDetailPage }}?PersonId={{ member.PersonId }}">{% else %}<div class="group-toolbox__person">{% endif %}
+                        <img src="{{ member.Person.PhotoUrl }}&height=200&width=200&mode=crop&scale=both" width="100" height="100" alt="">
+                        <strong>{{ member.Person.FullName }}</strong>
+                        <small>({{ member.GroupRole.Name }})</small>
+                    {% if LinkedPages.PersonDetailPage %}</a>{% else %}</div>{% endif %}
+
+                    <div class="group-toolbox__contact">
+                        {% for phone in member.Person.PhoneNumbers %}
+                            {% if phone.IsUnlisted != true %}
+                            <div><a href="tel:{{ phone.NumberFormatted }}">{{ phone.NumberFormatted }}</a> <small>({{ phone.NumberTypeValue.Value }})</small></div>
+                            {% endif %}
+                        {% endfor %}
+                        {% assign memberAddress = member.Person | Address:'Home' %}
+                        {% if memberAddress != '' %}<div>{{ memberAddress }}</div>{% endif %}
+                        {% if member.Person.Email != '' %}<div><a href="mailto:{{ member.Person.Email }}">{{ member.Person.Email }}</a></div>{% endif %}
+                    </div>
+
+                    <div class="group-toolbox__badges">
+                        {[ groupspersonbadges person_id:'{{ member.Person.Id }}' ]}
+                    </div>
+
+                    {% if canManage %}
+                    <div class="group-toolbox__card-actions">
+                        <a href="#" onclick="{{ member.Id | Postback:'EditGroupMember' }}"><i class="fa fa-pencil" aria-hidden="true"></i> Edit<span class="u-visually-hidden"> {{ member.Person.FullName }}</span></a>
+                        <a href="#" onclick="{{ member.Id | Postback:'DeleteGroupMember' }}"><i class="fa fa-times" aria-hidden="true"></i> Remove<span class="u-visually-hidden"> {{ member.Person.FullName }}</span></a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if countInactive > -1 %}
+        <details class="group-toolbox__inactive">
+            <summary class="group-toolbox__label">Inactive members <span>({{ inactiveTotal }})</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <div class="group-toolbox__rows">
+            {% for member in Group.Members %}
+                {% if member.GroupMemberStatus == 'Inactive' %}
+                <div class="group-toolbox__row">
+                    {% if LinkedPages.PersonDetailPage %}<a class="group-toolbox__person" href="{{ LinkedPages.PersonDetailPage }}?PersonId={{ member.PersonId }}">{% else %}<div class="group-toolbox__person">{% endif %}
+                        <img src="{{ member.Person.PhotoUrl }}&height=120&width=120&mode=crop&scale=both" width="60" height="60" alt="">
+                        <span><strong>{{ member.Person.FullName }}</strong> <small>({{ member.GroupRole.Name }})</small></span>
+                    {% if LinkedPages.PersonDetailPage %}</a>{% else %}</div>{% endif %}
+                    <div class="group-toolbox__contact">
+                        {% for phone in member.Person.PhoneNumbers %}
+                        <div>{% if phone.IsUnlisted != true %}<a href="tel:{{ phone.NumberFormatted }}">{{ phone.NumberFormatted }}</a>{% else %}Unlisted{% endif %} <small>({{ phone.NumberTypeValue.Value }})</small></div>
+                        {% endfor %}
+                        {% assign memberAddress = member.Person | Address:'Home' %}
+                        {% if memberAddress != '' %}<div>{{ memberAddress }}</div>{% endif %}
+                        {% if member.Person.Email != '' %}<div><a href="mailto:{{ member.Person.Email }}">{{ member.Person.Email }}</a></div>{% endif %}
+                    </div>
+                    {% if canManage %}
+                    <div class="group-toolbox__row-actions">
+                        <a href="#" onclick="{{ member.Id | Postback:'EditGroupMember' }}" title="Edit"><i class="fa fa-pencil" aria-hidden="true"></i><span class="u-visually-hidden">Edit {{ member.Person.FullName }}</span></a>
+                        <a href="#" onclick="{{ member.Id | Postback:'DeleteGroupMember' }}" title="Remove"><i class="fa fa-times" aria-hidden="true"></i><span class="u-visually-hidden">Remove {{ member.Person.FullName }}</span></a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% endfor %}
+            </div>
+        </details>
+        {% endif %}
+    {% endif %}
+
+</div>
+
+{% else %}
+    {% if Group.Id %}
+        <div class="alert alert-warning">Whoops. It looks like you're trying to view a group's details. Only group leaders can view the group roster. If this is a mistake, let us know at <a href="mailto:support@vrl.church">support@vrl.church</a>.</div>
+    {% endif %}
+{% endif %}

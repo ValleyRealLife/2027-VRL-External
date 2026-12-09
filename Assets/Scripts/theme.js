@@ -579,6 +579,17 @@
     });
   });
 
+  // --- Group picker ([data-group-picker]: GroupListSidebar.lava) ------------------------
+  // The Group Toolbox's My Groups list is a <details>: always open from 900px
+  // (the sidebar sits beside the page; its summary is hidden there), folded
+  // under 900px into a select-like row that opens to the list.
+  document.querySelectorAll('[data-group-picker]').forEach(function (picker) {
+    var wide = window.matchMedia('(min-width: 900px)');
+    var sync = function () { picker.open = wide.matches; };
+    sync();
+    if (wide.addEventListener) wide.addEventListener('change', sync);
+  });
+
   // --- Group finder ([data-group-finder]: LifeGroupSearch.lava) ---------------------
   // Every public Life Group is a card whose data-* attributes hold its answers
   // (data-who, -days, -childcare, -dropin, -where; space-separated keys). The

@@ -1,0 +1,99 @@
+{% comment %}
+    GROUP TOOLBOX: MY GROUPS — the Lava Template of Rock's Group List
+    Personalized Lava block on the Group Toolbox page (LeftSidebar layout,
+    Sidebar 1). The block's template includes ~~/Assets/Lava/GroupListSidebar.lava,
+    so the theme needs its own copy of Rock's core file.
+
+    From the old theme's copy (VRLAgency2/Assets/Lava/GroupListSidebar.lava:
+    Rock's core template with one VRL change, only a group's leaders get the
+    link to its page), in the theme's look:
+      - the panel is the Rock blocks' tile, "My Groups" its title; Active /
+        All are the theme's pills
+      - groups you lead first ("Groups you lead", then "Other groups", the
+        headings only when there are both), each a row: name, then role and
+        group type; a leader's rows link to the group (a chevron) and show
+        its pending members as a red count; the group you're on is marked
+      - phones (under 900px, where Sidebar 1 sits above the page): the list
+        folds into a select-like row showing the group you're on; it opens
+        to the list. From 900px it's always open (theme.js "Group picker"
+        opens it; without JavaScript it stays open everywhere)
+    Fixed: "All" never showed as picked (a typo in the core template).
+    Styles: Styles/_rock-blocks.scss ("Group Toolbox").
+{% endcomment %}
+
+{%- assign currentGroupId = 'Global' | PageParameter:'GroupId' | Default:'0' | AsInteger -%}
+{%- assign groupCount = Groups | Size -%}
+{%- assign leaderCount = 0 -%}
+{%- assign currentName = '' -%}
+{%- for group in Groups -%}
+    {%- if group.IsLeader %}{% assign leaderCount = leaderCount | Plus:1 %}{% endif -%}
+    {%- if group.Group.Id == currentGroupId %}{% assign currentName = group.Group.Name %}{% endif -%}
+{%- endfor -%}
+{%- assign otherCount = groupCount | Minus:leaderCount -%}
+{%- capture chevronRight %}<svg width="16" height="16" aria-hidden="true"><use href="#i-chevron-right"/></svg>{% endcapture -%}
+
+<div class="panel panel-default group-list-sidebar">
+  <div class="panel-heading">
+    <h2 class="panel-title">My Groups</h2>
+    {% if ShowInactive -%}
+    {%- assign inactiveParamVal = 'Global' | PageParameter:InactiveParameter | Default:'' -%}
+    {%- assign showingAll = false -%}
+    {%- if inactiveParamVal == '1' %}{% assign showingAll = true %}{% elsif inactiveParamVal == '' and InitialActive == 0 %}{% assign showingAll = true %}{% endif %}
+    <div class="group-list-sidebar__toggle" role="group" aria-label="Show">
+      <a class="pill-btn" href="{{ 'Global' | Page:'Path' }}?{{ InactiveParameter }}=0"{% unless showingAll %} aria-current="true"{% endunless %}>Active</a>
+      <a class="pill-btn" href="{{ 'Global' | Page:'Path' }}?{{ InactiveParameter }}=1"{% if showingAll %} aria-current="true"{% endif %}>All</a>
+    </div>
+    {%- endif %}
+  </div>
+
+  {% if groupCount == 0 %}
+  <div class="panel-body group-list-sidebar__empty">No groups to list.</div>
+  {% else %}
+  <details class="group-list-sidebar__picker" open data-group-picker>
+    <summary>
+      <span>{% if currentName != '' %}{{ currentName }}{% else %}Choose a group{% endif %}</span>
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </summary>
+
+    {%- for pass in (1..2) -%}
+      {%- if pass == 1 %}{% assign passCount = leaderCount %}{% else %}{% assign passCount = otherCount %}{% endif -%}
+      {%- if passCount == 0 %}{% continue %}{% endif -%}
+      {%- if leaderCount > 0 and otherCount > 0 %}
+    <h3 class="group-list-sidebar__subhead">{% if pass == 1 %}Groups you lead{% else %}Other groups{% endif %}</h3>
+      {%- endif %}
+    <ul class="group-list-sidebar__list">
+      {%- for group in Groups -%}
+        {%- if pass == 1 and group.IsLeader != true %}{% continue %}{% endif -%}
+        {%- if pass == 2 and group.IsLeader == true %}{% continue %}{% endif -%}
+
+        {%- assign pending = 0 -%}
+        {%- if group.IsLeader -%}
+          {%- for member in group.Group.Members -%}
+            {%- if member.GroupMemberStatus == 'Pending' %}{% assign pending = pending | Plus:1 %}{% endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- capture rowText -%}
+        <span class="group-list-sidebar__text">
+          <span class="group-list-sidebar__name">{{ group.Group.Name }}</span>
+          <small>{{ group.Role }}{% if group.GroupType != '' %} · {{ group.GroupType }}{% endif %}{% if group.Group.IsActive != true %} · Inactive{% endif %}</small>
+        </span>
+        {%- if pending != 0 %}
+        <span class="group-list-sidebar__pending" title="number of pending members">{{ pending }}<span class="u-visually-hidden"> pending</span></span>
+        {%- endif -%}
+        {%- endcapture %}
+
+      <li class="group-list-sidebar__item{% if group.Group.IsActive != true %} is-inactive{% endif %}">
+        {%- comment -%} An active group you lead links to it; otherwise just its name {%- endcomment -%}
+        {%- if group.Group.IsActive == true and group.IsLeader %}
+        <a class="group-list-sidebar__link" href="{{ LinkedPages.DetailPage }}?GroupId={{ group.Group.Id }}"{% if group.Group.Id == currentGroupId %} aria-current="page"{% endif %}>{{ rowText }}{{ chevronRight }}</a>
+        {%- else %}
+        <div class="group-list-sidebar__link">{{ rowText }}</div>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+  </details>
+  {% endif %}
+</div>

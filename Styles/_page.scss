@@ -268,6 +268,15 @@
   .page-grid--sidebar { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
   body:not(.zone-highlight, .block-highlight) .page-grid--sidebar:not(:has(> :last-child .block-instance)) { grid-template-columns: minmax(0, 1fr); }
 }
+// Sidebar 1 at the left of Main (Layouts/LeftSidebar.aspx, Rock's stock zone
+// names): one quarter | three quarters from the medium breakpoint; phones
+// stack it before Main, as Rock's own layout does. An empty Sidebar 1 (outside
+// edit mode) takes no room: Main takes the row.
+body:not(.zone-highlight, .block-highlight) .page-grid--left-sidebar > .zone-instance:first-child:not(:has(.block-instance)) { display: none; }
+@media (min-width: #{$bp-md}) {
+  .page-grid--left-sidebar { grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+  body:not(.zone-highlight, .block-highlight) .page-grid--left-sidebar:not(:has(> :first-child .block-instance)) { grid-template-columns: minmax(0, 1fr); }
+}
 // Empty zones must not leave a gap. Rock still renders an empty zone's
 // wrappers (.zone-instance > .zone-content), so "empty" means no block in it.
 // Not in edit mode, where the empty zones are where blocks get added.
