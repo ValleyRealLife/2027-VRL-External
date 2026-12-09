@@ -1,0 +1,182 @@
+{% comment %}
+    BAPTISM ARCHIVE — the Lava Template of the Content Channel View block on
+    /baptism-archive (content channel 376, one item per baptism video).
+
+    Lava Template:            {% include '~~/Assets/Lava/BaptismArchive.lava' %}
+    Enabled Lava Commands:    Search, RockEntity
+    Output Cache Duration:    0 (the results depend on ?q=)
+
+    Copied from the old theme (VRLAgency2/Assets/Lava/Dev/BaptismArchive-
+    202512.lava): the same layout, search and Load More, aligned to the
+    design system (the theme's search pill, buttons and icons). Styles are in
+    Styles/_baptism-archive.scss (was {% stylesheet %}); the script is
+    theme.js "Baptism archive" (was inline).
+
+      Search      ?q=<words>: Rock's universal search over this channel (up
+                  to 20 results) in place of the list.
+      Rows        the Vimeo thumbnail, title, date and Download: the largest
+                  MP4 that isn't the source file (Quality 6), through the
+                  download proxy, named "<title>-<M-d-yyyy>.mp4". On phones
+                  the button is just its icon.
+      Load More   fetches the block's next page (?Page=) and adds its rows;
+                  End of Results after the last.
+{% endcomment %}
+
+{%- assign searchTerm = PageParameter.q | Trim -%}
+{%- comment -%} A quote would end the search command's parameter early {%- endcomment -%}
+{%- assign searchQuery = searchTerm | Replace:"'",' ' | Replace:'"',' ' -%}
+{%- assign proxyUrl = 'https://vrl-vimeo-proxy.technology-7ef.workers.dev/?video=' -%}
+{%- capture calendarIcon %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/></svg>{% endcapture -%}
+{%- capture downloadIcon %}<svg width="16" height="16" aria-hidden="true"><use href="#i-download"/></svg>{% endcapture -%}
+
+<div class="baptism-archive" data-baptism-archive>
+
+<div class="baptism-archive__search">
+    <div class="site-search__pill" role="search">
+        <label class="u-visually-hidden" for="baptism-archive-q">Search baptisms</label>
+        <input
+            type="search"
+            id="baptism-archive-q"
+            value="{{ searchTerm | Escape }}"
+            placeholder="Search baptisms..."
+            autocomplete="off"
+            enterkeyhint="search"
+            data-ba-q
+        >
+        <button type="button" class="baptism-archive__clear" aria-label="Clear search" data-ba-clear hidden>
+            <svg width="14" height="14" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+        <button type="button" class="site-search__go" aria-label="Search" data-ba-go>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+    </div>
+</div>
+
+{%- if searchTerm != '' -%}
+    {% search query:'{{ searchQuery }}' entities:'content channel item' fieldcriteria:'ContentChannelId^376' limit:'20' %}
+
+        <div class="baptism-archive__info" role="status">
+            <span>Found <strong>{{ results.size }}</strong> results for <strong>"{{ searchTerm | Escape }}"</strong></span>
+        </div>
+
+        <section class="baptism-archive__list" data-ba-list>
+            {%- for result in results -%}
+                {%- contentchannelitem id:'{{ result.Id }}' -%}
+                    {%- assign item = contentchannelitem -%}
+                    {%- assign vimeoMediaObject = item | Attribute:'VimeoMedia','Object' -%}
+
+                    {%- assign vimeoThumbnailData = vimeoMediaObject.ThumbnailDataJson | FromJSON -%}
+                    {%- assign mediaThumbnail = vimeoThumbnailData[3].Link -%}
+
+                    {%- assign vimeoFileData = vimeoMediaObject.FileDataJson | FromJSON -%}
+                    {%- assign vimeoDownloadLink = '' -%}
+                    {%- assign vimeoDownloadName = '' -%}
+                    {%- assign highestSize = 0 -%}
+                    {%- assign itemDate = item.StartDateTime | Date:'M-d-yyyy' %}
+
+                    {%- for file in vimeoFileData -%}
+                        {%- if file.Format == 'video/mp4' and file.Quality != 6 and file.Size > highestSize -%}
+                            {%- assign vimeoDownloadLink = file.Link | UrlEncode -%}
+                            {%- assign highestSize = file.Size -%}
+                        {%- endif -%}
+                    {%- endfor -%}
+
+                    {%- assign vimeoDownloadName = item.Title | Append:'-' | Append:itemDate | Escape -%}
+                    {%- assign finalDownloadUrl = proxyUrl | Append: vimeoDownloadLink | Append:'&filename=' | Append:vimeoDownloadName | Append:'.mp4' -%}
+
+                    <article class="baptism-archive__item" id="ItemId-{{ item.Id }}">
+                        <img class="baptism-archive__thumb" src="{{ mediaThumbnail }}" alt="" loading="lazy">
+                        <div class="baptism-archive__details">
+                            <h2 class="baptism-archive__title">{{ item.Title }}</h2>
+                            <p class="baptism-archive__date">{{ calendarIcon }}{{ itemDate }}</p>
+                        </div>
+
+                        <div class="baptism-archive__actions">
+                        {%- if vimeoDownloadLink != '' -%}
+                            <a href="{{ finalDownloadUrl }}" download="{{ vimeoDownloadName }}" class="btn btn--primary baptism-archive__download">
+                                <span class="baptism-archive__download-label">Download</span><span class="u-visually-hidden"> {{ item.Title }}</span>{{ downloadIcon }}
+                            </a>
+                        {%- endif -%}
+                        </div>
+
+                    </article>
+                {%- endcontentchannelitem -%}
+            {%- endfor -%}
+        </section>
+
+    {% endsearch %}
+{%- else -%}
+
+    <section class="baptism-archive__list" data-ba-list>
+        {%- for item in Items -%}
+            {%- assign vimeoMediaObject = item | Attribute:'VimeoMedia','Object' -%}
+
+            {%- assign vimeoThumbnailData = vimeoMediaObject.ThumbnailDataJson | FromJSON -%}
+            {%- assign mediaThumbnail = vimeoThumbnailData[3].Link -%}
+
+            {%- assign vimeoFileData = vimeoMediaObject.FileDataJson | FromJSON -%}
+            {%- assign vimeoDownloadLink = '' -%}
+            {%- assign vimeoDownloadName = '' -%}
+            {%- assign highestSize = 0 -%}
+            {%- assign itemDate = item.StartDateTime | Date:'M-d-yyyy' %}
+
+            {%- for file in vimeoFileData -%}
+                {%- if file.Format == 'video/mp4' and file.Quality != 6 and file.Size > highestSize -%}
+                    {%- assign vimeoDownloadLink = file.Link | UrlEncode -%}
+                    {%- assign highestSize = file.Size -%}
+                {%- endif -%}
+            {%- endfor -%}
+
+            {%- assign vimeoDownloadName = item.Title | Append:'-' | Append:itemDate | Escape -%}
+            {%- assign finalDownloadUrl = proxyUrl | Append: vimeoDownloadLink | Append:'&filename=' | Append:vimeoDownloadName | Append:'.mp4' -%}
+
+            <article class="baptism-archive__item" id="ItemId-{{ item.Id }}">
+                <img class="baptism-archive__thumb" src="{{ mediaThumbnail }}" alt="" loading="lazy">
+                <div class="baptism-archive__details">
+                    <h2 class="baptism-archive__title">{{ item.Title }}</h2>
+                    <p class="baptism-archive__date">{{ calendarIcon }}{{ itemDate }}</p>
+                </div>
+
+                <div class="baptism-archive__actions">
+                {%- if vimeoDownloadLink != '' -%}
+                    <a href="{{ finalDownloadUrl }}" download="{{ vimeoDownloadName }}" class="btn btn--primary baptism-archive__download">
+                        <span class="baptism-archive__download-label">Download</span><span class="u-visually-hidden"> {{ item.Title }}</span>{{ downloadIcon }}
+                    </a>
+
+                {%- comment -%}
+                    Future: a Watch button for playing the media element
+                    <a href="{{ vimeoDownloadLink }}" class="btn btn--outline baptism-archive__download">
+                        <span class="baptism-archive__download-label">Watch</span>{{ playIcon }}
+                    </a>
+                {%- endcomment -%}
+                {%- endif -%}
+                </div>
+
+            </article>
+        {%- endfor -%}
+    </section>
+
+    <div class="baptism-archive__more">
+        {% assign currentPage = Pagination.CurrentPage %}
+        {% assign totalPages = Pagination.TotalPages %}
+        {% if currentPage < totalPages %}
+            <button
+                type="button"
+                class="btn btn--outline"
+                data-ba-more
+                data-current-page="{{ currentPage }}"
+                data-total-pages="{{ totalPages }}"
+            >
+                Load More
+            </button>
+        {% else %}
+            <button type="button" class="btn btn--outline" disabled>
+                End of Results
+            </button>
+        {% endif %}
+    </div>
+    <p class="u-visually-hidden" role="status" data-ba-status></p>
+
+{%- endif -%}
+
+</div>

@@ -198,7 +198,7 @@ body.is-locked {
   color: var(--text-on-brand);
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) :is(h1, h2, h3, h4, h5, h6):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) :is(h1, h2, h3, h4, h5, h6):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   margin: 0;
   font-weight: 800;
   line-height: 1.04;
@@ -206,36 +206,36 @@ body.is-locked {
   color: inherit;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) p:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) p:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   margin: 0;
   color: inherit;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) :is(img, svg, video):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) :is(img, svg, video):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: block;
   max-width: 100%;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) img:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) img:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   height: auto;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) button:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) button:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   font: inherit;
   cursor: pointer;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) a:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) a:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   color: inherit;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) :is(ul, ol):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) :is(ul, ol):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer) :where(a, button, [tabindex], summary, input, select):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):focus-visible,
+:where(.utilbar, .site-header, .site-footer, .home, .care-modal, .live, .sermons, .my-account, .manage-giving, .giving-statements, .giving-empty, .events-page, .content-page, .video-hero, .fundraiser, .team-prayer, .baptism-archive) :where(a, button, [tabindex], summary, input, select):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):focus-visible,
 .care-modal:focus-visible {
   outline: 3px solid var(--brand-text);
   outline-offset: 3px;
@@ -8085,12 +8085,26 @@ html.stage-static .deck .nextstep-card {
 }
 
 .events-page__bar {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
-  margin-bottom: var(--space-lg);
+  min-height: 3.5rem;
+  margin: 0 calc(50% - 50vw) var(--space-lg);
+  padding: var(--space-xs) max(var(--gutter), 50vw - 50%);
+  background: oklch(from var(--bg) l c h/0.86);
+  border-block: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.events-page__bar[hidden] {
+  display: none;
+}
+
+.events-page__section:first-child > .events-page__bar:first-of-type {
+  margin-top: var(--space-md);
 }
 
 .events-filter {
@@ -8098,10 +8112,6 @@ html.stage-static .deck .nextstep-card {
   flex-wrap: wrap;
   gap: var(--space-xs);
   min-width: 0;
-}
-
-.events-filter[hidden] {
-  display: none;
 }
 
 .events-filter .pill-btn {
@@ -8122,27 +8132,6 @@ html.stage-static .deck .nextstep-card {
   }
   .events-filter .pill-btn {
     flex: none;
-  }
-}
-@media (max-width: 899px) {
-  .events-page__head {
-    position: sticky;
-    top: var(--header-h);
-    z-index: 5;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: var(--space-sm) var(--gutter) 0;
-    background: var(--bg);
-    box-shadow: 0 1px 0 var(--border-subtle);
-  }
-  .events-page .events-page__head .sermons-divider {
-    margin: 0 0 var(--space-sm);
-  }
-  .events-page__head .events-page__bar {
-    margin-bottom: 0;
-    padding-bottom: var(--space-sm);
-  }
-  .events-page__head + .events-grid {
-    margin-top: var(--space-lg);
   }
 }
 .events-grid {
@@ -8653,6 +8642,12 @@ html.stage-static .deck .nextstep-card {
   color: var(--brand);
 }
 
+.content-band__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
 @media (min-width: 1180px) {
   .content-band__grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -8782,7 +8777,7 @@ html.stage-static .deck .nextstep-card {
   display: flex;
   align-items: center;
   height: var(--subnav-h);
-  border-bottom: 2px solid transparent;
+  border-bottom: 4px solid transparent;
   margin-bottom: -1px;
   font-size: 0.8125rem;
   font-weight: 800;
@@ -9956,6 +9951,13 @@ html.stage-static .deck .nextstep-card {
   font-weight: 700;
   letter-spacing: 0;
   color: var(--text);
+}
+
+.content-times--list dd:has(> span + span) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
 }
 
 .content-mosaic {
@@ -14655,5 +14657,186 @@ body:has(.photo-gallery) {
     background-position: -200% 0;
   }
 }
+.baptism-archive {
+  padding-bottom: var(--space-3xl);
+}
+
+.baptism-archive__search {
+  max-width: 600px;
+  margin: var(--space-xl) auto var(--space-2xl);
+}
+
+.baptism-archive__search .site-search__pill {
+  max-width: none;
+}
+
+.baptism-archive__search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.baptism-archive__clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: var(--space-2xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: transparent;
+  color: var(--text-muted);
+  transition: background var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+}
+
+.baptism-archive__clear:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.baptism-archive__clear[hidden] {
+  display: none;
+}
+
+.baptism-archive__info {
+  max-width: 1200px;
+  margin: var(--space-2xl) auto var(--space-lg);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  animation: baptism-archive-in var(--duration-slow) var(--ease-out) both;
+}
+
+.baptism-archive__info strong {
+  color: var(--text);
+}
+
+@keyframes baptism-archive-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.baptism-archive__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.baptism-archive__item {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 100px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration) var(--ease-out);
+}
+
+.baptism-archive__item:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.baptism-archive__thumb {
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--surface-hover);
+}
+
+.baptism-archive__details {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding-inline: var(--space-md);
+}
+
+.baptism-archive__title {
+  font-size: 1rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.baptism-archive__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.baptism-archive__date svg {
+  flex: none;
+  color: var(--brand-text);
+}
+
+.baptism-archive__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding-inline-end: var(--space-md);
+}
+
+.baptism-archive__download {
+  gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .baptism-archive__download {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .baptism-archive__download-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 768px) {
+  .baptism-archive__item {
+    grid-template-columns: 266px minmax(0, 1fr) auto;
+    height: 150px;
+  }
+  .baptism-archive__title {
+    font-size: 1.375rem;
+  }
+  .baptism-archive__date {
+    font-size: 1rem;
+  }
+}
+.baptism-archive__more {
+  max-width: 1200px;
+  margin: var(--space-2xl) auto 0;
+}
+
+.baptism-archive__more .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.baptism-archive__more .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 /* CSS Overrides Bottom Start */
 /* CSS Overrides Bottom End */

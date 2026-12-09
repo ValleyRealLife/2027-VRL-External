@@ -469,8 +469,9 @@
   // data-audiences include its id (All: every card), shows the empty note
   // when none match, and puts ?audience=<id> in the address so the view can be shared. Today
   // is the same mechanism: Events.lava adds the token "today" to the cards on today's date
-  // (?audience=today). The chips
-  // are hidden in the markup, so without JavaScript every event just shows.
+  // (?audience=today). The chips' bar (sticky under the header) is hidden in
+  // the markup, so without JavaScript every event just shows. After a pick, if
+  // the bar is stuck partway down the list, the list's top comes back up to it.
   document.querySelectorAll('[data-event-filter]').forEach(function (section) {
     var chipRow = section.querySelector('[data-event-filter-chips]');
     var list = section.querySelector('[data-event-list]');
@@ -493,13 +494,89 @@
         history.replaceState(null, '', url);
       }
     };
+    var settle = function () {
+      var gap = parseFloat(getComputedStyle(chipRow).marginBottom) || 0;
+      var over = chipRow.getBoundingClientRect().bottom + gap - list.getBoundingClientRect().top;
+      if (over > 1) window.scrollBy({ top: -over, behavior: 'instant' });   // a jump: the cards just changed
+    };
     chips.forEach(function (chip) {
-      chip.addEventListener('click', function () { apply(chip.getAttribute('data-audience'), true); });
+      chip.addEventListener('click', function () { apply(chip.getAttribute('data-audience'), true); settle(); });
     });
     chipRow.hidden = false;
     var wanted = new URLSearchParams(location.search).get('audience') || '';
     var known = chips.some(function (chip) { return chip.getAttribute('data-audience') === wanted; });
     apply(known ? wanted : '', false);
+  });
+
+  // --- Baptism archive ([data-baptism-archive]: BaptismArchive.lava) ------------------
+  // The old theme's inline script, moved here. Search: the button, or Enter,
+  // loads ?q=<words> (Enter is kept from submitting Rock's page form); the
+  // clear button shows while there's text, and on a search page goes back to
+  // the whole list. Load More: fetches the block's next page (?Page=) and adds
+  // its rows; End of Results after the last.
+  document.querySelectorAll('[data-baptism-archive]').forEach(function (root) {
+    var searchBox = root.querySelector('[data-ba-q]');
+    var searchBtn = root.querySelector('[data-ba-go]');
+    var clearBtn = root.querySelector('[data-ba-clear]');
+    if (searchBox && searchBtn && clearBtn) {
+      var performSearch = function () {
+        var searchValue = searchBox.value.trim();
+        if (searchValue) window.location.href = window.location.pathname + '?q=' + encodeURIComponent(searchValue);
+      };
+      var updateClearButton = function () { clearBtn.hidden = !searchBox.value.trim(); };
+      searchBtn.addEventListener('click', performSearch);
+      searchBox.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        performSearch();
+      });
+      searchBox.addEventListener('input', updateClearButton);
+      clearBtn.addEventListener('click', function () {
+        searchBox.value = '';
+        updateClearButton();
+        searchBox.focus();
+        if (new URLSearchParams(window.location.search).has('q')) window.location.href = window.location.pathname;
+      });
+      updateClearButton();
+    }
+
+    var loadMoreBtn = root.querySelector('[data-ba-more]');
+    var container = root.querySelector('[data-ba-list]');
+    var status = root.querySelector('[data-ba-status]');
+    if (!loadMoreBtn || !container) return;
+    loadMoreBtn.addEventListener('click', function () {
+      var currentPage = parseInt(loadMoreBtn.dataset.currentPage, 10);
+      var totalPages = parseInt(loadMoreBtn.dataset.totalPages, 10);
+      var nextPage = currentPage + 1;
+      if (nextPage > totalPages) return;
+      loadMoreBtn.disabled = true;
+      loadMoreBtn.textContent = 'Loading...';
+      fetch(window.location.pathname + '?Page=' + nextPage, { credentials: 'same-origin' })
+        .then(function (response) { if (!response.ok) throw new Error(response.status); return response.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var newItems = doc.querySelectorAll('[data-ba-list] > .baptism-archive__item');
+          var added = 0;
+          newItems.forEach(function (item) {
+            if (item.id && document.getElementById(item.id)) return;   // already listed (an item added since this page loaded shifts the pages)
+            container.appendChild(document.importNode(item, true));
+            added++;
+          });
+          if (status) status.textContent = added + ' more baptisms loaded';
+          loadMoreBtn.dataset.currentPage = nextPage;
+          if (nextPage >= totalPages) {
+            loadMoreBtn.textContent = 'End of Results';
+            loadMoreBtn.disabled = true;
+          } else {
+            loadMoreBtn.disabled = false;
+            loadMoreBtn.textContent = 'Load More';
+          }
+        })
+        .catch(function () {
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.textContent = 'Try Again';
+        });
+    });
   });
 
   // --- Group finder ([data-group-finder]: LifeGroupSearch.lava) ---------------------

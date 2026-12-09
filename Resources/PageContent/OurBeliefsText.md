@@ -16,7 +16,11 @@ We must strive to find common ground on the topics that matter (many of which ar
 
 Being unified means sharing a common DNA and ours is rooted in our vision to be and make disciples of Jesus.
 
-If you'd like to learn more about VRL's DNA, join us for [the Journey](https://www.vrl.church/next-steps/the-journey). You'll learn more about the vision God has for Valley Real Life, our discipleship process, the beliefs that unify us, and have the chance to ask questions that you may have.
+If you'd like to learn more about what makes VRL distinct, join us for DNA. You'll learn more about the vision God has for Valley Real Life, our discipleship process, the beliefs that unify us, and have the chance to ask questions that you may have.
+
+New to VRL? Start with First Step Lunch for first-time guests, and we'll invite you to DNA from there.
+
+(Buttons: Sign up for DNA · Sign up for First Step Lunch. The Journey is retired, December 2026.)
 
 Find out what makes VRL such a great church to be a part of!
 

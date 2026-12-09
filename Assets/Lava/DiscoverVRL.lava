@@ -23,7 +23,9 @@
       First Step Lunch the event's card beside text: when, lunch, childcare
                        (FIRST STEP LUNCH below)
       Directions       the campus card (map, address, service times) beside
-                       "Can't make it?", as on the Location page
+                       "Can't make it?", as on the Location page (watch
+                       links, then our social accounts:
+                       Partials/SocialLinks.lava)
 
     Prayer: "share a prayer request" opens the care dialog (data-care-
     trigger, theme.js "Care dialog"; Assets/Lava/UtilityBar.lava).
@@ -252,9 +254,12 @@
     <aside class="content-aside" aria-labelledby="dv-online">
       <h2 id="dv-online">Can't make it?</h2>
       <p>Sunday services stream live at 8:00, 9:30 and 11:00am, and every message is online afterward.</p>
-      <nav class="content-aside__links" aria-label="Watch online">
+      <nav class="content-aside__links" aria-label="Watch and follow online">
         <a class="row-link" href="/watch/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="/watch/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-microphone"/></svg></span><span class="row-link__label">Previous messages</span><span class="row-link__chev">{{ chevron }}</span></a>
+        {%- comment -%} Then our social accounts (Partials/SocialLinks.lava, shared with the menus) {%- endcomment -%}
+        {%- assign socialStyle = 'rows' %}
+        {% include '~~/Assets/Lava/Partials/SocialLinks.lava' %}
       </nav>
     </aside>
 

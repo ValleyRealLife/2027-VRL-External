@@ -264,6 +264,8 @@
 }
 .content-band__row h2 { font-size: clamp(1.5rem, 3.4vw, 2.25rem); }
 .content-band__row .content-band__tagline { margin-top: var(--space-sm); font-weight: 700; color: var(--brand); }
+// More than one button beside the row's text: stacked, the same width
+.content-band__actions { display: flex; flex-direction: column; gap: var(--space-sm); }
 @media (min-width: #{$bp-lg}) {
   .content-band__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2.5rem, 6vw, 5rem); }
 }
@@ -357,7 +359,7 @@
 .content-subnav__link {
   display: flex; align-items: center;
   height: var(--subnav-h);
-  border-bottom: 2px solid transparent;
+  border-bottom: 4px solid transparent;   // the current section's underline: thick enough to see at a glance
   margin-bottom: -1px;   // the underline sits on the bar's hairline
   font-size: 0.8125rem; font-weight: 800;
   letter-spacing: var(--tracking-wide); text-transform: uppercase;
@@ -937,6 +939,8 @@
 .content-times--list > div + div { border-top: 1px solid var(--border-subtle); }
 .content-times--list dt { font-size: 0.875rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
 .content-times--list dd { margin: 0; font-size: 0.875rem; font-weight: 700; letter-spacing: 0; color: var(--text); }
+// A day with two sessions (the playground's Thursday): one per line, right-aligned with the rows above
+.content-times--list dd:has(> span + span) { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 
 // ---------------------------------------------------------------------------
 // Mosaic: three photos, one large beside two stacked (phones: the large one

@@ -1,0 +1,38 @@
+{% comment %}
+    EVENT NEXT OCCURRENCE — outputs the id of a calendar event's next
+    occurrence (for a link to its detail page, /events/{id}), or nothing.
+    The same rule as the event cards (Partials/EventPromo.lava): the event is
+    active and approved, and the occurrence's next date is no more than 30
+    minutes past; the soonest such occurrence wins.
+
+    Needs RockEntity on the calling block. An include can't hand a variable
+    back, so capture what it writes:
+
+        {%- assign nextOccItemId = 10 -%}   (the calendar event's id: Rock's Event Detail page)
+        {%- capture dnaOccurrenceId %}{% include '~~/Assets/Lava/Partials/EventNextOccurrence.lava' %}{% endcapture -%}
+        {%- assign dnaOccurrenceId = dnaOccurrenceId | Trim -%}
+        {%- if dnaOccurrenceId != '' %} … /events/{{ dnaOccurrenceId }} … {% endif -%}
+{% endcomment %}
+{%- assign nextOccItemId = nextOccItemId | AsInteger | Default:0 -%}
+{%- assign nextOccId = 0 -%}
+{%- assign nextOccBest = '' -%}
+{%- if nextOccItemId > 0 -%}
+  {%- eventitemoccurrence where:'EventItemId == {{ nextOccItemId }}' securityenabled:'false' -%}
+    {%- for nextOcc in eventitemoccurrenceItems -%}
+      {%- assign nextOccEvent = nextOcc.EventItem -%}
+      {%- assign nextOccStart = nextOcc.NextStartDateTime -%}
+      {%- if nextOccEvent.IsActive and nextOccEvent.IsApproved and nextOccStart -%}
+        {%- assign nextOccAway = 'Now' | DateDiff:nextOccStart,'m' -%}
+        {%- if nextOccAway >= -30 -%}
+          {%- if nextOccBest == '' -%}
+            {%- assign nextOccBest = nextOccStart -%}{%- assign nextOccId = nextOcc.Id -%}
+          {%- else -%}
+            {%- assign nextOccVsBest = nextOccBest | DateDiff:nextOccStart,'m' -%}
+            {%- if nextOccVsBest < 0 -%}{%- assign nextOccBest = nextOccStart -%}{%- assign nextOccId = nextOcc.Id -%}{%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endeventitemoccurrence -%}
+{%- endif -%}
+{%- if nextOccId > 0 %}{{ nextOccId }}{% endif -%}

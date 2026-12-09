@@ -51,6 +51,9 @@
 {%- assign logoUrl = '~~/Assets/Images/vrl_logo.png' | ResolveRockUrl -%}
 {%- assign homeUrl = '~' | ResolveRockUrl -%}
 
+{%- comment -%} The social icon row (menu aside, phone menu foot): the accounts are in Partials/SocialLinks.lava {%- endcomment -%}
+{%- capture socialList %}{% include '~~/Assets/Lava/Partials/SocialLinks.lava' %}{% endcapture -%}
+
 <div class="site-nav" style="--menu-cols: {{ menuCols }}">
 
     <div class="container nav-row">
@@ -121,13 +124,7 @@
                     <p><a href="mailto:hello@vrl.church">hello@vrl.church</a></p>
                 </div>
 
-                <ul class="social" aria-label="Valley Real Life on social media">
-                    <li><a href="#" aria-label="Instagram"><svg width="18" height="18" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
-                    <li><a href="#" aria-label="Facebook"><svg width="18" height="18" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
-                    <li><a href="#" aria-label="YouTube"><svg width="18" height="18" aria-hidden="true"><use href="#i-youtube"/></svg></a></li>
-                    <li><a href="#" aria-label="Podcast"><svg width="18" height="18" aria-hidden="true"><use href="#i-microphone"/></svg></a></li>
-                    <li><a href="#" aria-label="Blog feed"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a></li>
-                </ul>
+                {{ socialList }}
             </div>
         </div>
         {%- comment -%} Touch devices (no hover): a way out of the panel. theme.js handles [data-mega-close]. {%- endcomment %}
@@ -174,13 +171,7 @@
                 <div>
                     <h3>Join us this week</h3>
                     <a class="mega__address" href="https://maps.google.com/?q=1831+S+Barker+Rd+Spokane+Valley+WA" target="_blank" rel="noopener">1831 S. Barker Rd.<br />Spokane Valley, WA 99016<span class="u-visually-hidden">(opens map in a new tab)</span></a>
-                    <ul class="social" aria-label="Valley Real Life on social media">
-                        <li><a href="#" aria-label="Instagram"><svg width="18" height="18" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
-                        <li><a href="#" aria-label="Facebook"><svg width="18" height="18" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
-                        <li><a href="#" aria-label="YouTube"><svg width="18" height="18" aria-hidden="true"><use href="#i-youtube"/></svg></a></li>
-                        <li><a href="#" aria-label="Podcast"><svg width="18" height="18" aria-hidden="true"><use href="#i-microphone"/></svg></a></li>
-                        <li><a href="#" aria-label="Blog feed"><svg width="18" height="18" aria-hidden="true"><use href="#i-rss"/></svg></a></li>
-                    </ul>
+                    {{ socialList }}
                 </div>
                 <div>
                     <strong>Service times</strong>

@@ -167,7 +167,8 @@
   …), opens at …, closed for the day, or closed today (nothing today).
   Normal hours: the week as scheduled, ignoring exclusions; neighbouring days
   with the same hours share a row ("Sunday to Tuesday", "Sunday & Monday"),
-  and a closed day breaks the run.
+  and a closed day breaks the run. A day with more than one session lists
+  each on its own line (an "and" between them for screen readers only).
 {%- endcomment -%}
 {%- capture playgroundHoursSql %}{% include '~~/Assets/Lava/Partials/PlaygroundHoursSql.lava' %}{% endcapture -%}
 {%- assign todayName = 'Now' | Date:'dddd' -%}
@@ -181,8 +182,8 @@
 {% sql return:'playgroundDays' securityenabled:'false' %}
     WITH {{ playgroundHoursSql }}
     SELECT f.[DayNum], f.[DayName],
-           STUFF((SELECT ' &amp; <span>' + g.[Span] + '</span>' FROM [f] g WHERE g.[DayNum] = f.[DayNum] ORDER BY g.[StartHm]
-                  FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), 1, 7, '') AS [Hours]
+           STUFF((SELECT '<span class="u-visually-hidden"> and </span><span>' + g.[Span] + '</span>' FROM [f] g WHERE g.[DayNum] = f.[DayNum] ORDER BY g.[StartHm]
+                  FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), 1, 44, '') AS [Hours]
     FROM [f]
     GROUP BY f.[DayNum], f.[DayName]
     ORDER BY f.[DayNum];

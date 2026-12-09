@@ -4,7 +4,7 @@
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/Beliefs.lava' %}
-    Enabled Lava Commands:    none
+    Enabled Lava Commands:    RockEntity  (the DNA and First Step Lunch dates)
 
     Text from Resources/PageContent/OurBeliefsText.md; styles in
     Styles/_content.scss; the "On this page" highlight is theme.js.
@@ -13,11 +13,31 @@
     (a Rock file's Guid, as the other pages) in place of the figure's <span>
     and drop content-photo--placeholder. Not Assets/Images/Theme_Images: the
     server doesn't serve that folder (its files redirect to Whoops).
+    VRL DNA (the ink band): DNA, the class on what makes VRL distinct (The
+    Journey is retired), and First Step Lunch for first-time guests, who are
+    invited to DNA from there. Each button opens the event's next occurrence
+    (/events/{id}, Partials/EventNextOccurrence.lava); with none scheduled,
+    the events list. SETTINGS below: the two calendar events' ids.
     Reader view: the whole page is ONE <article> marked as a schema.org Article,
     and .content-toc-scope carries itemprop="articleBody". Safari's Reader
     follows that label to the full body (without it, it kept only the "God
     loved" intro). The jump list is role="navigation" so Reader leaves it out.
 {% endcomment %}
+
+{%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
+{%- assign dnaEventId = 10 -%}{%- comment -%} DNA (calendar event id: Rock's Event Detail page) {%- endcomment -%}
+{%- assign firstStepEventId = 259 -%}{%- comment -%} First Step Lunch (as DiscoverVRL.lava) {%- endcomment -%}
+{%- assign eventsUrl = '/next-steps/events' -%}{%- comment -%} where a button goes while its event has no date {%- endcomment -%}
+
+{%- assign nextOccItemId = dnaEventId -%}
+{%- capture dnaOccurrenceId %}{% include '~~/Assets/Lava/Partials/EventNextOccurrence.lava' %}{% endcapture -%}
+{%- assign dnaOccurrenceId = dnaOccurrenceId | Trim -%}
+{%- if dnaOccurrenceId != '' %}{% assign dnaUrl = '/events/' | Append:dnaOccurrenceId %}{% else %}{% assign dnaUrl = eventsUrl %}{% endif -%}
+{%- assign nextOccItemId = firstStepEventId -%}
+{%- capture firstStepOccurrenceId %}{% include '~~/Assets/Lava/Partials/EventNextOccurrence.lava' %}{% endcapture -%}
+{%- assign firstStepOccurrenceId = firstStepOccurrenceId | Trim -%}
+{%- if firstStepOccurrenceId != '' %}{% assign firstStepUrl = '/events/' | Append:firstStepOccurrenceId %}{% else %}{% assign firstStepUrl = eventsUrl %}{% endif -%}
+
 <article class="content-page beliefs" itemscope itemtype="https://schema.org/Article">
   <meta itemprop="headline" content="Our Beliefs">
 
@@ -75,10 +95,14 @@
         <div>
           <h2 class="content-num" id="vrl-dna">VRL DNA</h2>
           <p>Being unified means sharing a common DNA and ours is rooted in our vision to be and make disciples of Jesus.</p>
-          <p>If you'd like to learn more about VRL's DNA, join us for the Journey. You'll learn more about the vision God has for Valley Real Life, our discipleship process, the beliefs that unify us, and have the chance to ask questions that you may have.</p>
+          <p>If you'd like to learn more about what makes VRL distinct, join us for DNA. You'll learn more about the vision God has for Valley Real Life, our discipleship process, the beliefs that unify us, and have the chance to ask questions that you may have.</p>
+          <p>New to VRL? Start with First Step Lunch for first-time guests, and we'll invite you to DNA from there.</p>
           <p class="content-band__tagline">Find out what makes VRL such a great church to be a part of!</p>
         </div>
-        <a class="btn btn--primary btn--lg" href="/next-steps/the-journey">Join the Journey</a>
+        <div class="content-band__actions">
+          <a class="btn btn--primary btn--lg" href="{{ dnaUrl }}">Sign up for DNA</a>
+          <a class="btn btn--ghost btn--lg" href="{{ firstStepUrl }}">Sign up for First Step Lunch</a>
+        </div>
       </div>
     </div>
   </section>

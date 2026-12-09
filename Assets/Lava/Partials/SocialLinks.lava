@@ -1,0 +1,37 @@
+{%- comment -%}
+    VRL's social accounts, in order: the menus' icon row (PageNav.lava) and
+    Discover VRL's "Can't make it?" rows (DiscoverVRL.lava). Change a link
+    here and it changes everywhere.
+
+    One "Name|icon|url" per line; no url leaves that one out. Icons:
+    Partials/IconSprite.lava. Set `socialStyle` before the include:
+      (not set)   the icon row, <ul class="social">
+      'rows'      row links (.row-link) for a .content-aside__links nav; the
+                  arrow says it's another site
+{%- endcomment -%}
+{%- capture socialSettings -%}
+Facebook|i-facebook|https://www.facebook.com/valleyreallife
+YouTube|i-youtube|https://www.youtube.com/valleyreallife
+Instagram|i-instagram|https://www.instagram.com/valleyreallife
+TikTok|i-tiktok|https://www.tiktok.com/@valleyreallife
+Spotify|i-spotify|https://open.spotify.com/user/k8evoauf6vm8sebec8ey4h0p2
+{%- endcapture -%}
+{%- assign socialLines = socialSettings | Split:'
+' -%}
+{%- if socialStyle == 'rows' -%}
+{%- for socialLine in socialLines -%}
+    {%- assign socialParts = socialLine | Trim | Split:'|' -%}
+    {%- assign socialUrl = socialParts[2] | Default:'' | Trim -%}
+    {%- if socialUrl == '' %}{% continue %}{% endif %}
+        <a class="row-link" href="{{ socialUrl }}" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#{{ socialParts[1] | Trim }}"/></svg></span><span class="row-link__label">{{ socialParts[0] }}<span class="u-visually-hidden"> (opens in a new tab)</span></span><span class="row-link__chev"><svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></span></a>
+{%- endfor -%}
+{%- else -%}
+<ul class="social" aria-label="Valley Real Life on social media">
+{%- for socialLine in socialLines -%}
+    {%- assign socialParts = socialLine | Trim | Split:'|' -%}
+    {%- assign socialUrl = socialParts[2] | Default:'' | Trim -%}
+    {%- if socialUrl == '' %}{% continue %}{% endif %}
+    <li><a href="{{ socialUrl }}" target="_blank" rel="noopener" aria-label="{{ socialParts[0] }} (opens in a new tab)"><svg width="18" height="18" aria-hidden="true"><use href="#{{ socialParts[1] | Trim }}"/></svg></a></li>
+{%- endfor %}
+</ul>
+{%- endif -%}

@@ -1,9 +1,10 @@
 // EVENTS PAGE  (Assets/Lava/Events.lava; filter in theme.js "Events filter")
 //
-// Featured: the homepage's events rail and cards (_home.scss). All events:
-// the same cards in a grid, under a row of audience chips (.pill-btn, the
-// pressed one green) and a count. Section titles reuse the messages page's
-// divider (.sermons-divider, _sermons.scss).
+// Featured (hidden for now: showFeatured in Events.lava): the homepage's
+// events rail and cards (_home.scss). All events: the same cards in a grid,
+// under a sticky bar of audience chips (.pill-btn, the pressed one green).
+// Section titles reuse the messages page's divider (.sermons-divider,
+// _sermons.scss).
 
 @use "config" as *;
 
@@ -13,18 +14,27 @@
 .events-page__section:first-child .sermons-divider { margin-top: var(--space-md); }
 .events-page .events__rail-wrap { margin-top: 0; }
 
-// Filter chips. On phones the chips are one row that swipes, out to
-// the screen edges.
+// Filter chips: a frosted bar pinned under the header while the list
+// scrolls (as the staff page's and the group finder's), out to the screen
+// edges, the chips lined up with the cards. On phones the chips are one row
+// that swipes, out to the screen edges.
 .events-page__bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: var(--space-sm) var(--space-md);
-  margin-bottom: var(--space-lg);
+  position: sticky; top: var(--header-h); z-index: 20;
+  display: flex; align-items: center;
+  min-height: 3.5rem;
+  margin: 0 calc(50% - 50vw) var(--space-lg);
+  padding: var(--space-xs) max(var(--gutter), calc(50vw - 50%));
+  background: oklch(from var(--bg) l c h / 0.86);
+  border-block: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
+.events-page__bar[hidden] { display: none; }
+.events-page__section:first-child > .events-page__bar:first-of-type { margin-top: var(--space-md); }
 .events-filter {
   display: flex; flex-wrap: wrap; gap: var(--space-xs);
   min-width: 0;
 }
-.events-filter[hidden] { display: none; }
 .events-filter .pill-btn { cursor: pointer; }
 @media (max-width: #{$bp-sm - 1px}) {
   .events-filter {
@@ -39,21 +49,6 @@
   .events-filter .pill-btn { flex: none; }
 }
 
-// Phones and tablets: the All events title and chips stay pinned under
-// the fixed header while the list scrolls, on the page background out to the
-// screen edges, with a hairline under them.
-@media (max-width: #{$bp-md - 1px}) {
-  .events-page__head {
-    position: sticky; top: var(--header-h); z-index: 5;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: var(--space-sm) var(--gutter) 0;
-    background: var(--bg);
-    box-shadow: 0 1px 0 var(--border-subtle);
-  }
-  .events-page .events-page__head .sermons-divider { margin: 0 0 var(--space-sm); }
-  .events-page__head .events-page__bar { margin-bottom: 0; padding-bottom: var(--space-sm); }
-  .events-page__head + .events-grid { margin-top: var(--space-lg); }
-}
 
 // The grid: as many across as fit, three at most (each column at least a
 // third of the row)

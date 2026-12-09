@@ -9,14 +9,17 @@
     Three sections:
       Featured     events with audience `featuredAudienceId` (150) as photo
                    cards (event-card--feature: date top left, View details
-                   bottom right) in a swipe rail (rail arrows: theme.js)
-      Filter       one chip per audience (defined type 16, minus 150) that
+                   bottom right) in a swipe rail (rail arrows: theme.js).
+                   HIDDEN FOR NOW (`showFeatured` false); with it off, the
+                   All events title is for screen readers only.
+      Filter       a bar pinned under the header while the list scrolls:
+                   one chip per audience (defined type 16, minus 150) that
                    an upcoming event has, plus All, and Today (events whose
                    next date is today, Rock's clock; only when there are
                    some). Filters the list below in
                    the browser (theme.js "Events filter"); ?audience=<id> in
                    the address picks one on load, so a view can be shared.
-                   Without JavaScript the chips stay hidden and every event
+                   Without JavaScript the bar stays hidden and every event
                    shows.
       All events   every upcoming event as a grid of the same cards (up to
                    three across), with a time row. Featured events are
@@ -38,6 +41,8 @@
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
 {%- assign calendarId = 1 -%}
 {%- assign featuredAudienceId = 150 -%}
+{%- comment -%} The Featured rail: hidden for now; true brings it back (and the All events title over the list) {%- endcomment -%}
+{%- assign showFeatured = false -%}
 {%- assign audienceTypeId = 16 -%}
 {%- assign maxFeatured = 12 -%}
 {%- assign maxAll = 120 -%}
@@ -145,7 +150,7 @@
     {%- assign gridImage = cardItemImage -%}
 
     {%- comment -%} Featured rail: the wide card, full-size photo, no audience tag {%- endcomment -%}
-    {%- if event.IsFeatured == 1 and featuredCount < maxFeatured -%}
+    {%- if showFeatured and event.IsFeatured == 1 and featuredCount < maxFeatured -%}
         {%- assign featuredCount = featuredCount | Plus:1 -%}
         {%- assign cardItemMeta = false -%}
         {%- assign cardItemFeature = true -%}
@@ -198,18 +203,21 @@
   {%- endif %}
 
   <section class="events-page__section" aria-labelledby="events-all-title" data-event-filter>
-    <div class="events-page__head">
+    {%- if featuredCount > 0 %}
     <div class="sermons-divider">
       <h2 id="events-all-title">All events</h2>
     </div>
+    {%- else %}
+    <h2 id="events-all-title" class="u-visually-hidden">All events</h2>
+    {%- endif %}
 
     {%- if eventCount == 0 %}
     <p class="events__empty">There are no upcoming events right now. Check back soon.</p>
     {%- else %}
-    <div class="events-page__bar">
-      {%- assign audienceCount = audiences | Size -%}
-      {%- if audienceCount > 1 or todayCount > 0 %}
-      <div class="events-filter" role="group" aria-label="Filter events" data-event-filter-chips hidden>
+    {%- assign audienceCount = audiences | Size -%}
+    {%- if audienceCount > 1 or todayCount > 0 %}
+    <div class="events-page__bar" data-event-filter-chips hidden>
+      <div class="events-filter" role="group" aria-label="Filter events">
         <button type="button" class="pill-btn" data-audience="" aria-pressed="true">All</button>
         {%- if todayCount > 0 %}
         <button type="button" class="pill-btn" data-audience="today" aria-pressed="false">Today</button>
@@ -218,11 +226,8 @@
         <button type="button" class="pill-btn" data-audience="{{ audience.Id }}" aria-pressed="false">{{ audience.Value }}</button>
         {%- endfor %}
       </div>
-      {%- endif %}
     </div>
     {%- endif %}
-    </div>
-    {%- if eventCount > 0 %}
 
     <ul class="events-grid" role="list" data-event-list>
       {{ allHtml }}

@@ -1,0 +1,91 @@
+// BAPTISM ARCHIVE  (Assets/Lava/BaptismArchive.lava, the Content Channel View
+// block's template on /baptism-archive; behaviour in theme.js "Baptism archive")
+//
+// The old theme's layout (VRLAgency2 Dev/BaptismArchive-202512.lava), on the
+// design system's tokens: the search pill (.site-search__pill, _search.scss)
+// with a clear button, the search's result line, one row per video
+// (thumbnail, title and date, Download), and a full-width Load More.
+// From 768px (the old template's breakpoint) the rows grow to 150px with a
+// 16:9 thumbnail and the button gets its label; below, it's just the icon.
+// `.baptism-archive` is in $theme-scope, so headings, paragraphs and lists
+// inside start reset.
+
+@use "config" as *;
+
+$ba-wide: 768px;
+
+.baptism-archive { padding-bottom: var(--space-3xl); }
+
+// Search
+.baptism-archive__search { max-width: 600px; margin: var(--space-xl) auto var(--space-2xl); }
+.baptism-archive__search .site-search__pill { max-width: none; }
+.baptism-archive__search input::-webkit-search-cancel-button { display: none; }   // the clear button instead
+.baptism-archive__clear {
+  flex: none;
+  display: grid; place-items: center;
+  width: 2rem; height: 2rem; margin-right: var(--space-2xs); padding: 0;
+  border: 0; border-radius: var(--radius-circle);
+  background: transparent; color: var(--text-muted);
+  transition: background var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+}
+.baptism-archive__clear:hover { background: var(--surface); color: var(--text); }
+.baptism-archive__clear[hidden] { display: none; }
+
+// The search's result line
+.baptism-archive__info {
+  max-width: 1200px;
+  margin: var(--space-2xl) auto var(--space-lg);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  animation: baptism-archive-in var(--duration-slow) var(--ease-out) both;
+}
+.baptism-archive__info strong { color: var(--text); }
+@keyframes baptism-archive-in { from { opacity: 0; transform: translateY(-10px); } }
+
+// The rows
+.baptism-archive__list {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.baptism-archive__item {
+  display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center;
+  min-height: 100px;
+  overflow: hidden;   // the thumbnail takes the card's rounded corners
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration) var(--ease-out);
+}
+.baptism-archive__item:hover { box-shadow: var(--shadow-md); }
+.baptism-archive__thumb { align-self: stretch; width: 100%; height: 100%; object-fit: cover; background: var(--surface-hover); }
+.baptism-archive__details { display: grid; gap: var(--space-2xs); min-width: 0; padding-inline: var(--space-md); }
+.baptism-archive__title {
+  font-size: 1rem; line-height: 1.2;
+  text-transform: uppercase;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text);
+}
+.baptism-archive__date { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.8125rem; color: var(--text-secondary); }
+.baptism-archive__date svg { flex: none; color: var(--brand-text); }
+.baptism-archive__actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); padding-inline-end: var(--space-md); }
+.baptism-archive__download { gap: 0.5rem; }
+// Phones: the icon alone, in a round button
+@media (max-width: #{$ba-wide - 1px}) {
+  .baptism-archive__download { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; }
+  .baptism-archive__download-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: $ba-wide) {
+  .baptism-archive__item { grid-template-columns: 266px minmax(0, 1fr) auto; height: 150px; }
+  .baptism-archive__title { font-size: 1.375rem; }
+  .baptism-archive__date { font-size: 1rem; }
+}
+
+// Load More / End of Results
+.baptism-archive__more { max-width: 1200px; margin: var(--space-2xl) auto 0; }
+.baptism-archive__more .btn { width: 100%; justify-content: center; }
+.baptism-archive__more .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
