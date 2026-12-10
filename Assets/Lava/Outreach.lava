@@ -23,9 +23,11 @@
     Local and Global; add a link there for any new big section.
       Local outreach  a short intro (TODO: new copy coming), pray for and
                       support those VRL has sent out (PLACEHOLDER, HIDDEN:
-                      showPrayForSent), then photos (PLACEHOLDER) and a Care
+                      showPrayForSent), then photos and a Care
                       cross-link beside an aside of the partners by focus
-      Global outreach the same shape as Local: photos (PLACEHOLDER) with a
+      Contact         the staff with the Outreach audience (the
+                      vrlministrycontact shortcode; no email yet)
+      Global outreach the same shape as Local: photos with a
                       Global Opportunities cross-link under them, beside a
                       Global Partners tile (content-columns--side-tile)
     The detail lives on two subpages (child pages of this one):
@@ -68,6 +70,7 @@
     <ol class="content-subnav__list">
       <li><a class="content-subnav__link" href="#local">Local outreach</a></li>
       <li><a class="content-subnav__link" href="#global">Global outreach</a></li>
+      <li><a class="content-subnav__link" href="#contact">Contact</a></li>
     </ol>
   </nav>
 
@@ -95,11 +98,11 @@
   <!-- Local: photos and the Care cross-link, with the partners as an aside -->
   <div class="content-columns">
     <div class="content-columns__main">
-      {%- comment -%} PLACEHOLDER: local outreach photos. Swap each <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
+      {%- comment -%} Local outreach photos (Rock image Guids) {%- endcomment %}
       <div class="content-mosaic">
-        <figure class="content-photo content-photo--placeholder"><span>Photo: serving with a local partner</span></figure>
-        <figure class="content-photo content-photo--placeholder"><span>Photo: food drive</span></figure>
-        <figure class="content-photo content-photo--placeholder"><span>Photo: school supply drive</span></figure>
+        <figure class="content-photo"><img src="/GetImage.ashx?guid=259a671f-96eb-4591-91bd-c6a55b2eba05&amp;w=1200" srcset="/GetImage.ashx?guid=259a671f-96eb-4591-91bd-c6a55b2eba05&amp;w=800 800w, /GetImage.ashx?guid=259a671f-96eb-4591-91bd-c6a55b2eba05&amp;w=1200 1200w" sizes="(min-width: 900px) 40vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
+        <figure class="content-photo"><img src="/GetImage.ashx?guid=d43fc2ce-9176-4852-b168-b89e9abf4c75&amp;w=1200" srcset="/GetImage.ashx?guid=d43fc2ce-9176-4852-b168-b89e9abf4c75&amp;w=800 800w, /GetImage.ashx?guid=d43fc2ce-9176-4852-b168-b89e9abf4c75&amp;w=1200 1200w" sizes="(min-width: 900px) 20vw, 50vw" alt="" loading="lazy" decoding="async"></figure>
+        <figure class="content-photo"><img src="/GetImage.ashx?guid=4eedb80c-427f-4f03-92b3-d766cfdafaff&amp;w=1200" srcset="/GetImage.ashx?guid=4eedb80c-427f-4f03-92b3-d766cfdafaff&amp;w=800 800w, /GetImage.ashx?guid=4eedb80c-427f-4f03-92b3-d766cfdafaff&amp;w=1200 1200w" sizes="(min-width: 900px) 20vw, 50vw" alt="" loading="lazy" decoding="async"></figure>
       </div>
 
       <section class="content-tile content-crosslink" aria-labelledby="out-care">
@@ -108,7 +111,16 @@
           <h3 id="out-care">Going through a hard time?</h3>
           <p>Our Care team is here to listen, pray with you and walk with you through it.</p>
         </div>
-        <a class="btn btn--primary" href="/ministries/care">Visit VRL Care</a>
+        <a class="btn btn--primary" href="/ministries/care">Get help</a>
+      </section>
+
+      <section class="content-tile content-crosslink" aria-labelledby="out-get-involved">
+        <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-heart"/></svg></span>
+        <div>
+          <h3 id="out-get-involved">Want to make a difference?</h3>
+          <p>Serve with our local partners on one of our outreach teams.</p>
+        </div>
+        <a class="btn btn--primary" href="/next-steps/volunteer#serve-outreach">Get involved</a>
       </section>
     </div>
 
@@ -148,11 +160,11 @@
   <!-- Global: photos with Global Opportunities under them, Global Partners beside
        (as Local). Phones: photos, Partners, then Opportunities full width -->
   <div class="content-columns content-columns--side-tile">
-    {%- comment -%} PLACEHOLDER: global outreach photos. Swap each <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
+    {%- comment -%} Global outreach photos (Rock image Guids) {%- endcomment %}
     <div class="content-mosaic">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: with our partners overseas</span></figure>
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Fort Portal, Uganda</span></figure>
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Baguio, Philippines</span></figure>
+      <figure class="content-photo"><img src="/GetImage.ashx?guid=b7e7b03e-eb75-4e83-92db-3754515bf46b&amp;w=1200" srcset="/GetImage.ashx?guid=b7e7b03e-eb75-4e83-92db-3754515bf46b&amp;w=800 800w, /GetImage.ashx?guid=b7e7b03e-eb75-4e83-92db-3754515bf46b&amp;w=1200 1200w" sizes="(min-width: 900px) 40vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
+      <figure class="content-photo"><img src="/GetImage.ashx?guid=fa474134-505a-4fb1-8a13-4fbe92a60841&amp;w=1200" srcset="/GetImage.ashx?guid=fa474134-505a-4fb1-8a13-4fbe92a60841&amp;w=800 800w, /GetImage.ashx?guid=fa474134-505a-4fb1-8a13-4fbe92a60841&amp;w=1200 1200w" sizes="(min-width: 900px) 20vw, 50vw" alt="" loading="lazy" decoding="async"></figure>
+      <figure class="content-photo"><img src="/GetImage.ashx?guid=e7463ca3-923c-43c1-90b3-5db13bd55ae6&amp;w=1200" srcset="/GetImage.ashx?guid=e7463ca3-923c-43c1-90b3-5db13bd55ae6&amp;w=800 800w, /GetImage.ashx?guid=e7463ca3-923c-43c1-90b3-5db13bd55ae6&amp;w=1200 1200w" sizes="(min-width: 900px) 20vw, 50vw" alt="" loading="lazy" decoding="async"></figure>
     </div>
 
     <section class="content-tile" aria-labelledby="out-global-partners">
@@ -174,6 +186,9 @@
       <a class="btn btn--primary" href="{{ opportunitiesUrl }}">Support a trip</a>
     </section>
   </div>
+
+  <!-- ===== CONTACT: the staff with the Outreach audience (the vrlministrycontact shortcode, Partials/MinistryContact.lava) ===== -->
+  {[ vrlministrycontact audience:'Outreach' ]}
 
   </div>
 </article>

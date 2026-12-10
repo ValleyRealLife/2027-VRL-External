@@ -98,10 +98,15 @@
   gap: var(--space-md) var(--space-lg);
   margin-top: var(--space-xl);
 }
-// MediaBanner (the hero first in <main>, printed by the layout): the band runs
-// up under the header bar, which is clear over it (_header.scss, data-clear)
-.page:has(> .video-hero:first-child) { padding-top: 0; }
-.page > .video-hero:first-child { --hero-pad-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)); }
+// The hero at the top of the page runs up under the header bar, which is
+// clear over it (_header.scss, data-clear; theme.js "Header over a hero"):
+//   MediaBanner   the hero first in <main>, printed by the layout
+//   Feature zone  a hero block first in the Feature zone (Give, Kids, …:
+//                 PageHeaderStyle Hidden, so no page header before it)
+.page:has(> .video-hero:first-child),
+.page:not(:has(> .page-head)):has(> .page-feature .zone-content > .block-instance:first-child .video-hero) { padding-top: 0; }
+.page > .video-hero:first-child,
+.page:not(:has(> .page-head)) > .page-feature .zone-content > .block-instance:first-child .video-hero { --hero-pad-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)); }
 
 // MediaBanner's buttons (CTAButtons: primary, then outline) sit close as a pair
 .video-hero__buttons { display: flex; flex-wrap: wrap; gap: var(--space-sm); }

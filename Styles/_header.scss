@@ -117,9 +117,9 @@
 .site-header[data-tone="dark"] .nav__logo-ink { opacity: 0; }
 .site-header[data-tone="dark"] .nav__logo-light { opacity: 1; }
 
-// Clear bar over a MediaBanner hero (the homepage's header technique, as
-// home-concept.scss does it there): theme.js "Header over a MediaBanner
-// hero" sets data-clear while the hero's ink band is under the bar. No bar
+// Clear bar over a page's hero (MediaBanner, or a hero block first in the
+// Feature zone; the homepage's header technique, as home-concept.scss does it
+// there): theme.js "Header over a hero" sets data-clear while the hero's ink band is under the bar. No bar
 // then, just the light links over the band; the bar fades in (--bar-fill
 // 0 → 1) as the band's bottom edge rises to it, the links swap to ink
 // partway, and past the band it's the theme's own light bar. Following the

@@ -119,7 +119,7 @@
     window.addEventListener('resize', onScroll);
   }
 
-  // --- Header over a MediaBanner hero (.page > .video-hero: Partials/MediaBanner.lava) ---
+  // --- Header over a hero (MediaBanner, or a hero block first in the Feature zone) ---
   // The homepage's technique (home-concept.js "The header over dark
   // sections"): at the top, no bar, just the light links over the ink band
   // (data-clear, data-tone="dark"); the bar fades in (--bar-fill 0 → 1,
@@ -128,13 +128,19 @@
   // runs under a clear bar. The links swap to ink before it's half in;
   // from there it's the theme's own light bar. Site.Master sets the dark tone
   // server-side, so the first paint already has light links.
+  // The same pages as Styles/_video-hero.scss runs up under the bar: the
+  // MediaBanner hero (Partials/MediaBanner.lava), or on a page without a page
+  // header, a hero block first in the Feature zone (Give, Kids, …)
   var clearHero = document.querySelector('.page > .video-hero:first-child');
+  if (!clearHero && !document.querySelector('.page > .page-head')) {
+    clearHero = document.querySelector('.page > .page-feature .zone-content > .block-instance:first-child .video-hero');
+  }
   if (header && clearHero) {
     var clearTicking = false;
     var updateClear = function () {
       clearTicking = false;
       var line = header.getBoundingClientRect().bottom;
-      var title = clearHero.querySelector('h1') || clearHero;
+      var title = clearHero.querySelector('.video-hero__head') || clearHero.querySelector('h1') || clearHero;   // the title, with the small line above it if there is one
       var titleTop = title.getBoundingClientRect().top + window.scrollY;   // its place in the page
       var runway = Math.max(1, (titleTop - line) * 0.85);                  // full a little before the title meets the bar
       var fill = Math.max(0, Math.min(1, window.scrollY / runway));
