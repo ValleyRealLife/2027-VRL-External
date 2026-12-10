@@ -1050,6 +1050,22 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
   opacity: 1;
 }
 
+.site-header[data-clear=true]:not([data-menu=open])::before {
+  background-color: color-mix(in oklch, var(--site-header-background) calc(68% * var(--bar-fill, 0)), transparent);
+  border-bottom-color: oklch(0 0 0/calc(0.06 * var(--bar-fill, 0)));
+  -webkit-backdrop-filter: blur(calc(16px * var(--bar-fill, 0))) saturate(calc(1 + 0.4 * var(--bar-fill, 0)));
+  backdrop-filter: blur(calc(16px * var(--bar-fill, 0))) saturate(calc(1 + 0.4 * var(--bar-fill, 0)));
+  transition: none;
+}
+
+.site-header[data-clear=true]:not([data-menu=open]) {
+  box-shadow: none;
+}
+
+.site-header[data-clear] .nav__burger {
+  transition: color var(--bar-swap);
+}
+
 @media (min-width: 1000px) {
   .nav-row {
     grid-template-columns: minmax(190px, 1.1fr) repeat(var(--menu-cols, 4), minmax(0, 1fr)) minmax(180px, 0.95fr);
@@ -2345,6 +2361,20 @@ body:not(.zone-highlight, .block-highlight) .page-grid--left-sidebar > .zone-ins
     align-items: start;
   }
   body:not(.zone-highlight, .block-highlight) .page-grid--left-sidebar:not(:has(> :first-child .block-instance)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+body:not(.zone-highlight, .block-highlight) .page-grid--right-sidebar > .zone-instance:last-child:not(:has(.block-instance)) {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .page-grid--right-sidebar {
+    grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  body:not(.zone-highlight, .block-highlight) .page-grid--right-sidebar:not(:has(> :last-child .block-instance)) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -11150,6 +11180,20 @@ html.stage-static .deck .nextstep-card {
   align-items: center;
   gap: var(--space-md) var(--space-lg);
   margin-top: var(--space-xl);
+}
+
+.page:has(> .video-hero:first-child) {
+  padding-top: 0;
+}
+
+.page > .video-hero:first-child {
+  --hero-pad-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem));
+}
+
+.video-hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
 }
 
 .video-hero__links {

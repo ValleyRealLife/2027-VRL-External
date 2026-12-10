@@ -23,7 +23,8 @@
         //                       alert's blocks never reach the page.
         //   DarkHeader          the header bar renders dark (data-tone="dark",
         //                       Styles/_header.scss), for pages that open on a
-        //                       dark band such as the live page.
+        //                       dark band such as the live page. Pages with the
+        //                       MediaBanner header style get it too (the band).
         var rockPage = Page as Rock.Web.UI.RockPage;
         if ( rockPage != null )
         {
@@ -32,11 +33,54 @@
             {
                 siteAlert.Visible = false;
             }
-            if ( pageCache != null && pageCache.GetAttributeValue( "DarkHeader" ).AsBoolean() )
+            if ( pageCache != null && ( pageCache.GetAttributeValue( "DarkHeader" ).AsBoolean() || IsMediaBanner( pageCache ) ) )
             {
                 siteHeader.Attributes["data-tone"] = "dark";
             }
         }
+    }
+
+    /// <summary>
+    /// Raises the <see cref="E:System.Web.UI.Control.Load" /> event.
+    /// </summary>
+    /// <param name="e">An <see cref="T:System.EventArgs" /> object that contains the event data.</param>
+    protected override void OnLoad( EventArgs e )
+    {
+        base.OnLoad( e );
+        RenderMediaBanner();
+    }
+
+    // MediaBanner page header (page attribute PageHeaderStyle = MediaBanner):
+    // Assets/Lava/Partials/MediaBanner.lava, the ministry-page video hero from
+    // the page's PageMedia and CTAButtons attributes. Rendered here at page
+    // load, not in the layout as it renders, so Rock's media player shortcode
+    // can still add its scripts (plyr.js, mediaplayer.js). The inner layouts
+    // print Page.Items["VrlMediaBanner"] in the page header's place; without
+    // it (an error, logged to Rock's exception list) they show their usual
+    // page header instead.
+    void RenderMediaBanner()
+    {
+        var rockPage = Page as Rock.Web.UI.RockPage;
+        var pageCache = rockPage != null ? Rock.Web.Cache.PageCache.Get( rockPage.PageId ) : null;
+        if ( pageCache == null || !IsMediaBanner( pageCache ) )
+        {
+            return;
+        }
+
+        try
+        {
+            var mergeFields = Rock.Lava.LavaHelper.GetCommonMergeFields( rockPage, rockPage.CurrentPerson );
+            Page.Items["VrlMediaBanner"] = "{% include '~~/Assets/Lava/Partials/MediaBanner.lava' %}".ResolveMergeFields( mergeFields, "RockEntity" );
+        }
+        catch ( Exception ex )
+        {
+            Rock.Model.ExceptionLogService.LogException( ex );
+        }
+    }
+
+    bool IsMediaBanner( Rock.Web.Cache.PageCache pageCache )
+    {
+        return ( pageCache.GetAttributeValue( "PageHeaderStyle" ) ?? "" ).Trim().ToLowerInvariant() == "mediabanner";
     }
 
     /// <summary>

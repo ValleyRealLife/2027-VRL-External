@@ -119,6 +119,37 @@
     window.addEventListener('resize', onScroll);
   }
 
+  // --- Header over a MediaBanner hero (.page > .video-hero: Partials/MediaBanner.lava) ---
+  // The homepage's technique (home-concept.js "The header over dark
+  // sections"): at the top, no bar, just the light links over the ink band
+  // (data-clear, data-tone="dark"); the bar fades in (--bar-fill 0 → 1,
+  // Styles/_header.scss) with the scroll, fully in just before the title
+  // reaches it (as the homepage's does by its title), so the title never
+  // runs under a clear bar. The links swap to ink before it's half in;
+  // from there it's the theme's own light bar. Site.Master sets the dark tone
+  // server-side, so the first paint already has light links.
+  var clearHero = document.querySelector('.page > .video-hero:first-child');
+  if (header && clearHero) {
+    var clearTicking = false;
+    var updateClear = function () {
+      clearTicking = false;
+      var line = header.getBoundingClientRect().bottom;
+      var title = clearHero.querySelector('h1') || clearHero;
+      var titleTop = title.getBoundingClientRect().top + window.scrollY;   // its place in the page
+      var runway = Math.max(1, (titleTop - line) * 0.85);                  // full a little before the title meets the bar
+      var fill = Math.max(0, Math.min(1, window.scrollY / runway));
+      var clear = fill < 1;
+      header.setAttribute('data-clear', clear ? 'true' : 'false');
+      header.style.setProperty('--bar-fill', fill.toFixed(3));
+      if (clear && fill < 0.45) header.setAttribute('data-tone', 'dark');
+      else header.removeAttribute('data-tone');
+    };
+    var onClearScroll = function () { if (!clearTicking) { clearTicking = true; requestAnimationFrame(updateClear); } };
+    updateClear();
+    window.addEventListener('scroll', onClearScroll, { passive: true });
+    window.addEventListener('resize', onClearScroll);
+  }
+
   // --- 2. Mega menu ------------------------------------------------------------
 
   var closedAt = 0;

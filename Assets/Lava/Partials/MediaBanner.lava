@@ -1,0 +1,82 @@
+{% comment %}
+    MEDIA BANNER — the page header style MediaBanner (page attribute
+    PageHeaderStyle): the ministry-page video hero (Partials/VideoHero.lava,
+    Styles/_video-hero.scss) built from the page's own settings, so the page
+    needs no hero block in its Feature zone.
+
+      title       the page's title
+      lead        the page's Description (Page Properties)
+      PageMedia   (Page Media) the video: a Rock media element, played in
+                  Rock's media player (a media element id or an embed URL
+                  work too). None: the PageImage photo; neither: no media
+      CTAButtons  (CTA Buttons; matrix "List of links": LinkTitle, LinkURL)
+                  the buttons, at most two, in the matrix's order: the first
+                  primary, the second outline. Rows missing either are skipped
+
+    Rendered by Layouts/Site.Master at page load (OnLoad: the common merge
+    fields and the RockEntity command; the page's attributes are read from
+    the page entity, as CurrentPage isn't among the merge fields there) rather than
+    as the layout renders, so Rock's media player can still add its
+    scripts. The inner layouts (InnerDefault, InnerSidebar, LeftSidebar,
+    RightSidebar) print it in the page header's place, without breadcrumbs;
+    Site.Master also turns the header bar dark (as DarkHeader does).
+
+    Review: ?hero=stacked shows the other VideoHero layout.
+{% endcomment %}
+
+{%- comment -%} The page itself (CurrentPage isn't among the merge fields at page load) {%- endcomment -%}
+{%- assign bannerPageId = 'Global' | Page:'Id' | AsInteger -%}
+{%- page id:'{{ bannerPageId }}' -%}{%- assign bannerPage = page -%}{%- endpage -%}
+
+{%- comment -%} Video: a media element (by Guid, as the Media Element field stores it,
+     or by id), else an embed URL {%- endcomment -%}
+{%- assign heroMediaId = 0 -%}
+{%- assign heroEmbedUrl = '' -%}
+{%- assign mediaValue = bannerPage | Attribute:'PageMedia','RawValue' | Default:'' | Trim -%}
+{%- if mediaValue != '' -%}
+    {%- assign mediaValueId = mediaValue | AsInteger | Default:0 -%}
+    {%- if mediaValue contains 'http' -%}
+        {%- assign heroEmbedUrl = mediaValue -%}
+    {%- elsif mediaValueId > 0 -%}
+        {%- assign heroMediaId = mediaValueId -%}
+    {%- else -%}
+        {%- mediaelement where:'Guid == "{{ mediaValue }}"' limit:'1' -%}
+            {%- for mediaElement in mediaelementItems %}{% assign heroMediaId = mediaElement.Id %}{% endfor -%}
+        {%- endmediaelement -%}
+    {%- endif -%}
+{%- endif -%}
+
+{%- comment -%} No video: the page's photo {%- endcomment -%}
+{%- assign heroImageGuid = '' -%}
+{%- if heroMediaId == 0 and heroEmbedUrl == '' -%}
+    {%- assign heroImageGuid = bannerPage | Attribute:'PageImage','RawValue' | Default:'' | Trim -%}
+{%- endif -%}
+
+{%- comment -%} Buttons: the CTAButtons matrix's rows in order, at most two {%- endcomment -%}
+{%- assign ctaMatrixGuid = bannerPage | Attribute:'CTAButtons','RawValue' | Default:'' | Trim -%}
+{%- assign ctaMatrixId = 0 -%}
+{%- if ctaMatrixGuid != '' -%}
+    {%- attributematrix where:'Guid == "{{ ctaMatrixGuid }}"' limit:'1' -%}
+        {%- for ctaMatrix in attributematrixItems %}{% assign ctaMatrixId = ctaMatrix.Id %}{% endfor -%}
+    {%- endattributematrix -%}
+{%- endif -%}
+{%- capture ctaButtons -%}
+    {%- if ctaMatrixId > 0 -%}
+        {%- assign ctaShown = 0 -%}
+        {%- attributematrixitem where:'AttributeMatrixId == {{ ctaMatrixId }}' sort:'Order' -%}
+            {%- for ctaItem in attributematrixitemItems -%}
+                {%- if ctaShown >= 2 %}{% break %}{% endif -%}
+                {%- assign ctaTitle = ctaItem | Attribute:'LinkTitle','RawValue' | Default:'' | Trim -%}
+                {%- assign ctaUrl = ctaItem | Attribute:'LinkURL','RawValue' | Default:'' | Trim -%}
+                {%- if ctaTitle == '' or ctaUrl == '' %}{% continue %}{% endif %}
+        <a class="btn {% if ctaShown == 0 %}btn--primary{% else %}btn--outline{% endif %}" href="{{ ctaUrl | Escape }}">{{ ctaTitle | Escape }}</a>
+                {%- assign ctaShown = ctaShown | Plus:1 -%}
+            {%- endfor -%}
+        {%- endattributematrixitem -%}
+    {%- endif -%}
+{%- endcapture -%}
+{%- assign ctaButtons = ctaButtons | Trim -%}
+{%- assign heroActions = '' -%}
+{%- if ctaButtons != '' %}{% capture heroActions %}<div class="video-hero__buttons">{{ ctaButtons }}</div>{% endcapture %}{% endif -%}
+
+{%- include '~~/Assets/Lava/Partials/VideoHero.lava' -%}

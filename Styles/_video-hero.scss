@@ -1,8 +1,11 @@
 // ===========================================================================
 // VIDEO HERO — a page's opening band with its featured video
 // (Assets/Lava/Partials/VideoHero.lava; first used on Give). For ministry
-// pages: an HTML block in InnerDefault's Feature zone, with PageHeaderStyle
-// Hidden (the hero carries the page's h1) and DarkHeader checked.
+// pages: the MediaBanner page header style (Partials/MediaBanner.lava, from
+// the page's PageMedia and CTAButtons; printed by the inner layouts in the
+// page header's place), or an HTML block in InnerDefault's Feature zone with
+// PageHeaderStyle Hidden (the hero carries the page's h1) and DarkHeader
+// checked.
 //
 // An ink band (the design system's edge glows + 5px brand stripe) holds the
 // title, a lead line and the actions; the video sits in the band but hangs
@@ -95,6 +98,13 @@
   gap: var(--space-md) var(--space-lg);
   margin-top: var(--space-xl);
 }
+// MediaBanner (the hero first in <main>, printed by the layout): the band runs
+// up under the header bar, which is clear over it (_header.scss, data-clear)
+.page:has(> .video-hero:first-child) { padding-top: 0; }
+.page > .video-hero:first-child { --hero-pad-top: calc(var(--header-h) + clamp(2.5rem, 6vw, 5rem)); }
+
+// MediaBanner's buttons (CTAButtons: primary, then outline) sit close as a pair
+.video-hero__buttons { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 // Secondary links travel together (they wrap as a pair under the button)
 .video-hero__links { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
 

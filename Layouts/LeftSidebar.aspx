@@ -32,6 +32,12 @@
                 //   SideImage          a card with the PageImage overlapping a gray stripe
                 //   Banner             the PageImage as an ultrawide photo, the title and
                 //                      description over it at the bottom left
+                //   MediaBanner        the ministry-page video hero: the title, the
+                //                      description, up to two CTAButtons and the
+                //                      PageMedia video on an ink band; no breadcrumbs.
+                //                      Assets/Lava/Partials/MediaBanner.lava, rendered
+                //                      at page load by Site.Master (Page.Items); if
+                //                      that failed, the SideImage header instead
                 //   None               no page header
                 // Empty (or an unknown value): SideImage.
                 // The old value SimpleStripe reads as SimpleGradStripe. One markup for
@@ -41,6 +47,8 @@
                 if ( headerStyle == "" ) { headerStyle = "sideimage"; }
                 if ( headerStyle == "simplestripe" ) { headerStyle = "simplegradstripe"; }
                 if ( headerStyle == "hidden" ) { headerStyle = "none"; }   // Rock's own "None" radio option clears the value (= layout default), so hiding needs a real value
+                var mediaBannerHtml = Page.Items["VrlMediaBanner"] as string ?? "";
+                if ( headerStyle == "mediabanner" && mediaBannerHtml == "" ) { headerStyle = "sideimage"; }
                 string headerClass;
                 switch ( headerStyle )
                 {
@@ -48,6 +56,7 @@
                     case "simplegreenstripe": headerClass = "page-head--simple page-head--simple-green"; break;
                     case "simplegradstripe":  headerClass = "page-head--simple page-head--simple-grad"; break;
                     case "banner":            headerClass = "page-head--banner"; break;
+                    case "mediabanner":       headerClass = ""; break;
                     case "none":              headerClass = ""; break;
                     default:                  headerStyle = "sideimage"; headerClass = "page-head--side-image"; break;
                 }
@@ -75,7 +84,9 @@
                     pageImageUrl = "/GetImage.ashx?guid=" + System.Web.HttpUtility.UrlEncode( pageImageGuid ) + ( headerStyle == "banner" ? "&w=2400" : "&w=1400&h=900&mode=crop" );
                 }
             %>
-            <% if ( showPageTitle && headerStyle != "none" ) { %>
+            <% if ( headerStyle == "mediabanner" ) { %>
+                <%= mediaBannerHtml %>
+            <% } else if ( showPageTitle && headerStyle != "none" ) { %>
                 <header class="page-head <%= headerClass %>">
                     <div class="container">
                         <div class="page-head__card">
@@ -96,7 +107,7 @@
                     </div>
                 </header>
             <% } %>
-            <% if(showPageBreadcrumbs) { %>
+            <% if ( showPageBreadcrumbs && headerStyle != "mediabanner" ) { %>
                 <%
                     // A block that retitles the page (Workflow Entry with
                     // ?WorkflowTypeId=, …) leaves the last crumb on the page's

@@ -117,6 +117,23 @@
 .site-header[data-tone="dark"] .nav__logo-ink { opacity: 0; }
 .site-header[data-tone="dark"] .nav__logo-light { opacity: 1; }
 
+// Clear bar over a MediaBanner hero (the homepage's header technique, as
+// home-concept.scss does it there): theme.js "Header over a MediaBanner
+// hero" sets data-clear while the hero's ink band is under the bar. No bar
+// then, just the light links over the band; the bar fades in (--bar-fill
+// 0 → 1) as the band's bottom edge rises to it, the links swap to ink
+// partway, and past the band it's the theme's own light bar. Following the
+// scroll, so no transition. With the menu open it's the menu's ink bar.
+.site-header[data-clear="true"]:not([data-menu="open"])::before {
+  background-color: color-mix(in oklch, var(--site-header-background) calc(68% * var(--bar-fill, 0)), transparent);
+  border-bottom-color: oklch(0 0 0 / calc(0.06 * var(--bar-fill, 0)));
+  -webkit-backdrop-filter: blur(calc(16px * var(--bar-fill, 0))) saturate(calc(1 + 0.4 * var(--bar-fill, 0)));
+  backdrop-filter: blur(calc(16px * var(--bar-fill, 0))) saturate(calc(1 + 0.4 * var(--bar-fill, 0)));
+  transition: none;
+}
+.site-header[data-clear="true"]:not([data-menu="open"]) { box-shadow: none; }
+.site-header[data-clear] .nav__burger { transition: color var(--bar-swap); }
+
 @media (min-width: #{$bp-nav}) {
   .nav-row { grid-template-columns: $menu-grid; gap: var(--menu-gap); }
   .nav__list {

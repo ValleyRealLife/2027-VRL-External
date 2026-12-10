@@ -3,6 +3,10 @@
     hanging out of the band into the page (Styles/_video-hero.scss). For
     ministry pages; first used on Give.
 
+    The simple way: the page header style MediaBanner builds this hero from
+    the page's own settings (Partials/MediaBanner.lava: PageMedia, CTAButtons),
+    no block needed. As a block (for the options below, such as heroTheme):
+
     Page setup: InnerDefault, PageHeaderStyle = Hidden (this carries the h1),
     DarkHeader checked (the header bar matches the band). Breadcrumbs above a
     hero are hidden by the theme.
