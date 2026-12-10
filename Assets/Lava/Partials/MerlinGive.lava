@@ -17,7 +17,7 @@
     what the old block fell back to as well ('rockLoggedInNoSdPerson').
 {% endcomment %}
 {%- assign merlinKey = '01JB2RYN938GRYZTXJKXWM9RV9' -%}
-{%- assign merlinColor = '97ca41' -%}
+{%- assign merlinColor = '#97ca41' -%}
 {%- assign merlinPersonId = '' -%}
 {%- if merlinPersonId == '' %}{% assign merlinPersonId = 'rockLoggedInNoSdPerson' %}{% endif -%}
 <button type="button" class="btn btn--primary merlin-give open-merlin {{ merlinClass }}" data-merlin-key="{{ merlinKey }}" data-merlin-primary-color="{{ merlinColor }}"><svg width="16" height="16" aria-hidden="true"><use href="#i-gift"/></svg> {{ merlinLabel | Default:'Give now' }}</button>

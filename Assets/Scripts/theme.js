@@ -379,6 +379,47 @@
     if (box && !box.contains(e.relatedTarget)) setAccount(false);
   });
 
+  // --- Give: Merlin on demand ([data-merlin-on-demand]: UtilityBar.lava) -----------------
+  // The utility bar's Give link has Merlin's open-merlin class and widget key,
+  // but Merlin's install script loads only when the link is pointed at,
+  // focused or touched, not on every page (it also loads Stripe and the
+  // widget, turns off pinch-zoom and adds a body.modal-open rule). Once the
+  // script has run, Merlin's own click handler opens the widget. A click
+  // before then waits for the script and clicks again; if it can't load, the
+  // link goes to /give. Pages that load Merlin themselves
+  // (Partials/MerlinGive.lava) share the one script.
+  var merlinLoading = null;
+  function loadMerlin() {
+    if (window.merlinInstallScriptExecuted) return Promise.resolve();
+    if (merlinLoading) return merlinLoading;
+    merlinLoading = new Promise(function (resolve, reject) {
+      var script = document.querySelector('script[src*="merlin.simpledonation.com/js/installScript"]');
+      if (!script) {
+        script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://merlin.simpledonation.com/js/installScript.js';
+        script.setAttribute('data-merlin-install', '');
+        document.head.appendChild(script);
+      }
+      var settle = function () { if (window.merlinInstallScriptExecuted) resolve(); else reject(); };
+      script.addEventListener('load', settle);
+      script.addEventListener('error', reject);
+      setTimeout(settle, 8000);
+    }).catch(function (err) { merlinLoading = null; throw err; });
+    return merlinLoading;
+  }
+  document.querySelectorAll('[data-merlin-on-demand]').forEach(function (link) {
+    var warm = function () { loadMerlin().catch(function () {}); };
+    link.addEventListener('pointerenter', warm);
+    link.addEventListener('focus', warm);
+    link.addEventListener('touchstart', warm, { passive: true });
+    link.addEventListener('click', function (e) {
+      if (window.merlinInstallScriptExecuted) return;   // Merlin's handler opens the widget
+      e.preventDefault();
+      loadMerlin().then(function () { link.click(); }, function () { window.location.href = link.href; });
+    });
+  });
+
   // --- Delegated clicks (drawer, care dialog, share, account) ----------------------
 
   document.addEventListener('click', function (e) {

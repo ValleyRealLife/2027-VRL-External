@@ -14,6 +14,15 @@
     Rock form — and JS loads it into the dialog's <iframe>, so the care and
     prayer forms are plain Rock pages that also work on their own.
 
+    Give opens Simple Donation's Merlin widget in place: the link carries
+    Merlin's install code (class open-merlin, the widget key and colour), and
+    stays a link to /give so it works before and without Merlin. Nothing in
+    it is per-person or per-request, so no page needs No-Store for it.
+    theme.js "Give: Merlin on demand" loads Merlin's script when the link is
+    pointed at, focused or touched rather than on every page (the script
+    also loads Stripe and the widget, turns off pinch-zoom and adds a
+    body.modal-open rule).
+
     ROCK: point the hrefs / data-care-frame values at the real routes once the
     pages exist. The Login link uses Rock's default /login route.
 {% endcomment %}
@@ -24,7 +33,7 @@
             Request care
         </a>
         <span class="utilbar__sep" aria-hidden="true"></span>
-        <a class="utilbar__link" href="/give">
+        <a class="utilbar__link open-merlin" href="/give" data-merlin-key="01JB2RYN938GRYZTXJKXWM9RV9" data-merlin-primary-color="#97ca41" data-merlin-on-demand>
             <svg width="15" height="15" aria-hidden="true"><use href="#i-gift"/></svg>
             Give
         </a>
