@@ -287,6 +287,9 @@
 
 // Menu aside (today's hours, office, social)
 .mega__aside { display: grid; gap: var(--space-lg); align-content: start; }
+// The hours card rises by its padding (less the columns' 0.35rem), so its
+// title sits level with the columns' first line; the panel doesn't grow
+.mega .mega__aside > .mega__hours:first-child { margin-top: -1rem; }
 .mega__contact { font-size: 0.75rem; line-height: 1.5; color: var(--on-ink-muted); }
 .mega__contact p + p { margin-top: 0.15rem; }
 .mega__contact-label {

@@ -51,6 +51,8 @@
 //   .content-faq        questions that open in place (<details>)
 //   .content-split      a photo beside the text (--reverse: photo left)
 //   .content-verse      a scripture pull quote on the light page
+//   .content-hotlines   numbers to call right now (three tel: links), in
+//                       a feature
 //   .content-times      meeting times as small cards (--list: rows in one card; __status, __head)
 //   .content-mosaic     three photos, one large and two small
 //   .content-gallery    image cards that link somewhere (--swipe on phones)
@@ -59,6 +61,8 @@
 //                       the two the same height (two cards side by side);
 //                       --side-tile: photos + a cross-link under them, a
 //                       tile beside both
+//                       --flip: the narrow column first (1:2)
+//   .content-stack      pieces of one section stacked with the columns' gap
 //   .content-place      a location card: map, name, address, times, actions
 //   .content-aside      a quiet light panel for a side note (e.g. watching
 //                       online, beside a place); __group labels a set of
@@ -533,7 +537,7 @@
 }
 .content-defs > div:first-child { padding-top: 0; border-top: 0; }
 .content-defs > div:last-child { padding-bottom: 0; }
-.content-defs h4 {
+.content-defs :is(h3, h4) {
   font-size: 0.875rem; font-weight: 800;
   letter-spacing: var(--tracking-widest); text-transform: uppercase;
   color: var(--brand-deep);
@@ -541,7 +545,7 @@
 .content-defs .content-refs { color: var(--brand-deep); }
 @media (min-width: #{$bp-lg}) {
   .content-defs > div { grid-template-columns: 9rem minmax(0, 1fr); }
-  .content-defs h4 { padding-top: 0.3rem; }
+  .content-defs :is(h3, h4) { padding-top: 0.3rem; }
 }
 
 // Bullet list: small green dots
@@ -873,6 +877,25 @@
 .content-feature > p { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); text-align: left; }   // paragraphs read left-aligned; the verse and the tagline stay centred
 .content-feature > p:first-of-type { color: var(--text); }
 .content-feature > .content-feature__tagline { margin-top: var(--space-lg); font-weight: 700; color: var(--brand-text); text-align: center; }
+// Hotlines: numbers to call right now (Care: 911 / 988 / 211), three
+// across at every width; each a tel: link, a phone icon and the number
+// over what it's for
+.content-hotlines {
+  display: grid; gap: var(--space-sm);
+  margin-top: var(--space-xl);
+  padding: var(--space-md) clamp(1rem, 3vw, 1.75rem);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+.content-page .content-hotlines__title { font-size: 1rem; font-weight: 700; line-height: 1.4; color: var(--text); text-wrap: balance; }
+.content-hotlines__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.content-hotlines__link { display: grid; gap: 0.15rem; text-decoration: none; }
+.content-hotlines__number { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; line-height: 1.1; color: var(--text); }
+.content-hotlines__number svg { flex: none; width: 0.7em; height: 0.7em; color: var(--brand-text); }
+.content-page .content-hotlines__label { font-size: 0.875rem; line-height: 1.35; color: var(--text-muted); }
+.content-hotlines__link:hover .content-hotlines__number { color: var(--brand-text); }
 // A centred row of buttons closing a section (Life Groups: Launch the group finder)
 .content-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-xl); }
 
@@ -1013,6 +1036,13 @@
 // too shallow at two-thirds width) and a crosslink stacks, its button at the
 // bottom.
 .content-columns--stretch { align-items: stretch; }
+// --flip: the narrow column first (1:2), e.g. Care's "We're ready to help"
+// beside its photos
+@media (min-width: #{$bp-md}) { .content-columns--flip { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+// Stack: pieces of one section one under another with the columns' gap
+// (Care's VRL Care: services and aside, help and photos, serve)
+.content-stack { display: grid; gap: var(--space-lg); }
+@media (min-width: #{$bp-md}) { .content-stack { gap: clamp(1.5rem, 3vw, 2.5rem); } }
 // --side-tile: three children, no wrappers: a wide piece (photos), a tile
 // beside it spanning both rows, and a cross-link under the wide piece
 // (Outreach's Global section). Phones: in source order, the cross-link
@@ -1130,8 +1160,9 @@
 // Aside: a quiet panel beside the main column, for a secondary note (it
 // supports the main card rather than competing with it)
 .content-aside {
+  --aside-pad: clamp(1.25rem, 3vw, 1.75rem);
   display: grid; gap: var(--space-sm); align-content: start;
-  padding: clamp(1.25rem, 3vw, 1.75rem);
+  padding: var(--aside-pad);
   border-radius: var(--radius-2xl);
   background: var(--surface);
   border: 1px solid var(--border-subtle);
@@ -1140,6 +1171,15 @@
 .content-aside p { margin: 0; color: var(--text-muted); }
 .content-aside__links { display: grid; gap: var(--space-xs); margin-top: var(--space-sm); }
 .content-aside .row-link:hover { background: var(--bg-elevated); border-color: var(--border); }
+// Beside unboxed text (Care: the services list), side by side from $bp-md:
+// the aside rises by its padding, so its first line sits level with the
+// text's first line and its frame stands proud above it (nothing moves down).
+// Beside a photo, tile or card the two edges already line up: no change.
+@media (min-width: #{$bp-md}) {
+  .content-columns:has(> .content-columns__main > :first-child:not(.content-photo, .content-mosaic, .content-tile, .content-place, .content-banner, .content-gallery, figure)) > .content-aside {
+    margin-top: calc(0.1rem - var(--aside-pad));
+  }
+}
 // A group label over a set of row links in an aside (e.g. partners by focus)
 .content-aside__group {
   margin-top: var(--space-sm);

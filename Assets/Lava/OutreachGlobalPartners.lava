@@ -12,12 +12,18 @@
       Intro           a standfirst: community development that leads to
                       church planting
       Partners        Uganda, Philippines and Other locations (photo beside
-                      text: left, right, left). Uganda and Philippines each
-                      open a pop-up with the partner's photo and bio
-                      (PLACEHOLDER); Other locations has none (partners we
-                      can't name)
+                      text: left, right, left). Each opens a pop-up: Uganda
+                      and Philippines the partners' photo and bio; Other
+                      locations (Middle East / North Africa) a map of the
+                      region (Assets/Images/MenaMap.svg, drawn by
+                      tools/mena-map.mjs; bump its ?v= when redrawn), no
+                      faces or names (security)
       Cross-link      to Global Opportunities
     The partner pop-ups (<dialog>) sit at the end of the article.
+    Copy from the Outreach pastor (2026-12). Photos and the map: placeholders
+    for now. To add one, put <img src="/GetImage.ashx?guid=…&amp;w=1200"
+    alt="…" loading="lazy"> in place of the figure's <span> and drop
+    content-photo--placeholder.
 
     Styles: Styles/_content.scss (content-standfirst, content-split,
     content-kicker, content-photo, content-placeholder, content-modal,
@@ -36,11 +42,11 @@
     <div class="content-split__text">
       <p class="content-kicker">Fort Portal</p>
       <h2 id="out-uganda">Uganda</h2>
-      <p>We partner with Ronald and Muzina Kizito and Living Spring Church to care for widows and orphans, plant churches and make disciples through a relational process.</p>
+      <p>We partner with Ronald and Muzina Kizito and Living Spring Church to plant churches, care for widows and orphans, and make disciples through a relational process.</p>
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-uganda" aria-haspopup="dialog">Meet Ronald &amp; Muzina</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Fort Portal, Uganda</span></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Living Spring Church</span></figure>
     </div>
   </section>
 
@@ -48,22 +54,23 @@
     <div class="content-split__text">
       <p class="content-kicker">Baguio</p>
       <h2 id="out-philippines">Philippines</h2>
-      <p>We partner with John and Hannah Bagalawis and Covenant City Church to reach the community, connect people relationally, find opportunities to serve and create disciple-making movements.</p>
+      <p>We partner with Pastor John and Hannah Bagalawis and Covenant City Church to disciple people and plant churches by building relationships in the community and loving people well.</p>
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-philippines" aria-haspopup="dialog">Meet John &amp; Hannah</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Valley Real Life's partners in Baguio, Philippines</span></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: Covenant City Church</span></figure>
     </div>
   </section>
 
   <section class="content-split content-split--reverse" id="other-locations" aria-labelledby="out-other">
     <div class="content-split__text">
-      <p class="content-kicker">Around the world</p>
+      <p class="content-kicker">Middle East &amp; North Africa</p>
       <h2 id="out-other">Other locations</h2>
-      <p>We also work alongside indigenous leaders in other areas, leading movements that are reaching many for Christ. Because of the sensitive nature of that work, we only share the details face to face.</p>
+      <p>We also work alongside indigenous leaders in some closed and creative-access countries. Because of security concerns, we don't share personal details of these workers.</p>
+      <p><button type="button" class="btn btn--outline" data-modal-open="partner-mena" aria-haspopup="dialog">Meet our partners</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: no faces or places (sensitive work)</span></figure>
+      <figure class="content-photo content-photo--placeholder"><span>Photo: The pyramids</span></figure>
     </div>
   </section>
 
@@ -78,17 +85,14 @@
 
   </div>
 
-  <!-- Partner pop-ups: photo + bio (PLACEHOLDER until the Outreach team sends them) -->
+  <!-- Partner pop-ups: photo + bio; Middle East / North Africa: a map, no faces -->
   <dialog class="content-modal" id="partner-uganda" aria-labelledby="partner-uganda-title">
     <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
     <figure class="content-photo content-photo--placeholder"><span>Photo: Ronald and Muzina Kizito</span></figure>
     <div class="content-modal__body">
       <p class="content-kicker">Living Spring Church · Fort Portal, Uganda</p>
       <h2 id="partner-uganda-title">Ronald &amp; Muzina Kizito</h2>
-      <div class="content-placeholder">
-        <p class="content-placeholder__label">Placeholder</p>
-        <p>A short bio of Ronald and Muzina (to come from the Outreach team).</p>
-      </div>
+      <p>Ronald and Muzina are faithful followers of Christ with five kids. Together they have an incredible heart for their community: they've made room for widows and orphans in their church, and they have a sincere passion for planting churches around the region. In 19 years, Living Spring Church has planted three dozen churches and seen thousands of broken lives restored as people discover Jesus and community.</p>
     </div>
   </dialog>
 
@@ -98,10 +102,17 @@
     <div class="content-modal__body">
       <p class="content-kicker">Covenant City Church · Baguio, Philippines</p>
       <h2 id="partner-philippines-title">John &amp; Hannah Bagalawis</h2>
-      <div class="content-placeholder">
-        <p class="content-placeholder__label">Placeholder</p>
-        <p>A short bio of John and Hannah (to come from the Outreach team).</p>
-      </div>
+      <p>John and Hannah Bagalawis love people well. They've found significant favor in their community, which has given them the privilege of planting several churches and preaching the Gospel to thousands of students each year. They have three kids, all walking with the Lord and active in ministry. John and Hannah continue to be champions for the Gospel, excited to keep investing in discipling people.</p>
+    </div>
+  </dialog>
+
+  <dialog class="content-modal" id="partner-mena" aria-labelledby="partner-mena-title">
+    <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <figure class="content-photo"><img src="{{ '~~/Assets/Images/MenaMap.svg' | ResolveRockUrl }}?v=1" width="1600" height="900" alt="Map of the Middle East and North Africa, the region highlighted" loading="lazy"></figure>
+    <div class="content-modal__body">
+      <p class="content-kicker">Various areas</p>
+      <h2 id="partner-mena-title">Middle East &amp; North Africa</h2>
+      <p>VRL works with leaders and church planters in the toughest-to-reach regions of the world. Through discipleship and leadership training, these leaders go back to their home countries to plant churches, with the goal of reaching every tribe, tongue and nation.</p>
     </div>
   </dialog>
 </article>

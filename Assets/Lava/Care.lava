@@ -14,18 +14,22 @@
     Sections:
       Intro           a centred feature: Matthew 11:28 (MSG, as the current
                       page; shortened at "Come to me…" to fit the feature
-                      size) and the welcome
+                      size), the welcome, and numbers to call right now
+                      (911 / 988 / 211, .content-hotlines)
       Subnav          a sticky in-page nav (.content-subnav) to the sections
                       below; add a link for any new big section
       Prayer          near the top: Request prayer (opens the care dialog
                       straight to the prayer form)
-      Photos          4 random Photo Gallery photos with the keyword care
-                      (the vrlimagebento shortcode; nothing shows until
-                      photos have the keyword)
-      VRL Care        a short intro, then what we help with (two lists) and
-                      Request care (opens the care dialog straight to the
-                      care form), beside an aside: counseling with The Couch
-                      (a partner)
+      VRL Care        a short intro; what we help with (named services as
+                      heading | text rows, .content-defs; prayer is the
+                      tile above) beside an aside: counseling with The
+                      Couch and community partners. Then a row: "We're
+                      ready to help" (Request care: opens the care dialog
+                      straight to the care form) on the left, 3 photos
+                      (.content-mosaic; labelled placeholders until the
+                      photos exist: see the note there) on the right
+                      (content-columns--stretch --flip); then "Want to
+                      care for others?" (the Volunteer page's #serve-care)
       Contact         care@vrl.church and the staff with the Care audience,
                       as the staff page's cards (the vrlministrycontact
                       shortcode)
@@ -37,11 +41,12 @@
     Why it's laid out this way (for explaining it): Resources/PageContent/
     Care-notes.md.
     SETTINGS below: the two forms (as the care dialog's), the Care audience
-    (defined type 16), the care email, the photos' keyword.
+    (defined type 16), the care email.
     Styles: Styles/_content.scss (content-feature, content-verse,
     content-subnav, content-crosslink, content-standfirst, content-columns,
-    content-lists, content-bullets, content-aside, row-links, row-link),
-    the bento (Styles/_image-block.scss), the staff cards (_staff.scss).
+    content-columns--stretch/--flip, content-defs, content-hotlines, content-aside, row-links, row-link,
+    content-mosaic, content-photo), the staff cards
+    (_staff.scss).
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
@@ -51,7 +56,6 @@
 {%- assign careFormTitle = 'Request help' -%}
 {%- assign careAudienceId = 2896 -%}
 {%- assign careEmail = 'care@vrl.church' -%}
-{%- assign photoKeyword = 'care' -%}
 {%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
 {%- assign extIcon = '<svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>' -%}
 
@@ -65,8 +69,16 @@
       <p>Are you tired? Worn out? Burned out on religion? Come to me…</p>
       <cite>Matthew 11:28 (MSG)</cite>
     </blockquote>
-    <p>This life is full of twists and turns, and it's easy to lose heart. We have teams of people to help you, persevere with you and encourage you, in the church and in our community.</p>
-    <p class="content-feature__tagline">You don't have to go through it alone.</p>
+    <p>Life brings seasons when we need someone to pray with us, listen to us, encourage us or lend a helping hand. VRL Care walks alongside you through life's challenges with the love, wisdom and compassion of Jesus.</p>
+    <p class="content-feature__tagline">Whatever you're facing, we'd love to take the next step with you.</p>
+    <div class="content-hotlines">
+      <p class="content-hotlines__title">If you're experiencing an emergency, please call:</p>
+      <ul class="content-hotlines__list">
+        <li><a class="content-hotlines__link" href="tel:911"><span class="content-hotlines__number"><svg width="20" height="20" aria-hidden="true"><use href="#i-phone"/></svg>911</span><span class="content-hotlines__label">Emergencies</span></a></li>
+        <li><a class="content-hotlines__link" href="tel:988"><span class="content-hotlines__number"><svg width="20" height="20" aria-hidden="true"><use href="#i-phone"/></svg>988</span><span class="content-hotlines__label">Mental health crisis</span></a></li>
+        <li><a class="content-hotlines__link" href="tel:211"><span class="content-hotlines__number"><svg width="20" height="20" aria-hidden="true"><use href="#i-phone"/></svg>211</span><span class="content-hotlines__label">Food, housing and more</span></a></li>
+      </ul>
+    </div>
   </section>
 
   <!-- In-page nav: sticks under the header; underlines the section being read -->
@@ -83,60 +95,89 @@
     <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-heart"/></svg></span>
     <div>
       <h2 id="care-prayer">Prayer requests</h2>
-      <p>We'd be honored to pray with you and for you, whatever you're facing. Our team prays together through the week, and there's always someone to pray with you at our weekend services.</p>
+      <p>We'd be honored to pray with you, whatever you're facing. Ask for prayer at any weekend service or at Renew, or send us a request and our prayer team will pray for you through the week.</p>
     </div>
     <a class="btn btn--primary" href="{{ prayerFormUrl }}" data-care-frame="{{ prayerFormUrl }}" data-care-title="{{ prayerFormTitle }}">Request prayer</a>
   </section>
 
-  {%- comment -%} Photos: 4 random Photo Gallery photos with the keyword care (the vrlimagebento shortcode, Partials/ImageBentoPhotos.lava); none yet: nothing shows {%- endcomment %}
-  {[ vrlimagebento count:'4' keyword:'{{ photoKeyword }}' ]}
-
   <!-- ===== VRL CARE: what the Care Team helps with ===== -->
   <div class="sermons-divider" id="vrl-care"><h2>VRL Care</h2></div>
 
-  <p class="content-standfirst">VRL Care walks with you <strong>through crisis and life's hard seasons</strong>, from guidance and prayer to meals, visits and help with bills.</p>
+  <p class="content-standfirst">VRL Care walks with you <strong>through crisis and life's hard seasons</strong>. Here's how we can help.</p>
 
-  <div class="content-columns">
-    <div class="content-columns__main">
-      <div class="content-lists">
-        <section aria-labelledby="care-support">
-          <h3 class="content-subhead" id="care-support">Support and guidance</h3>
-          <ul class="content-bullets">
-            <li>Emotional and spiritual guidance through crisis</li>
-            <li>Pastoral and biblical guidance</li>
-            <li>Intentional prayer and encouragement</li>
-            <li>Ongoing one-on-one support</li>
-            <li>Groups focused on personal healing</li>
-            <li>Help finding the right community resources</li>
-          </ul>
-        </section>
-        <section aria-labelledby="care-practical">
-          <h3 class="content-subhead" id="care-practical">Practical help</h3>
-          <ul class="content-bullets">
-            <li>Visits for those who are homebound or in the hospital</li>
-            <li>Meals and help during a hospital stay or chronic illness</li>
-            <li>Help around the home for widows and widowers</li>
-            <li>Financial help in a crisis (mainly utilities, gas and food)</li>
-          </ul>
-        </section>
+  <div class="content-stack">
+    <div class="content-columns">
+      <div class="content-columns__main">
+        <div class="content-defs">
+          <div>
+            <h3 id="care-visitation">Visitation</h3>
+            <p>In the hospital, in assisted living or in hospice? Our visitation team will come to you to pray with you and encourage you and your family.</p>
+          </div>
+          <div>
+            <h3 id="care-one-on-one">One-on-one</h3>
+            <p>Going through a crisis or a hard season? Sit down with someone who will listen, encourage you and help you take the next step with God.</p>
+          </div>
+          <div>
+            <h3 id="care-marriage">Marriage mentoring</h3>
+            <p>Mentoring couples will walk alongside you, whether your marriage is struggling or you simply want it to grow.</p>
+          </div>
+          <div>
+            <h3 id="care-helping-hands">Helping hands</h3>
+            <p>Our skilled volunteers help with projects around the home for people who are chronically ill, disabled, elderly or leaving an unsafe situation.</p>
+          </div>
+          <div>
+            <h3 id="care-community">Community connections</h3>
+            <p>When money is tight, we can help you find resources in the community and, in smaller ways, help with financial needs.</p>
+          </div>
+        </div>
       </div>
 
-      <div class="content-place__actions">
+      <!-- Counseling: a partnership with The Couch -->
+      <aside class="content-aside" aria-labelledby="care-counseling">
+        <p class="content-kicker">Our partners</p>
+        <h2 id="care-counseling">Counseling with The Couch</h2>
+        <p>The Couch provides professional counseling: faith-based counselors offering in-person and online therapy for individuals, couples and families. Every counselor is licensed or pursuing licensure.</p>
+        <nav class="row-links" aria-label="Contact The Couch">
+          <a class="row-link" href="https://www.thecouch.us" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-link"/></svg></span><span class="row-link__label">thecouch.us</span><span class="row-link__chev">{{ extIcon }}</span></a>
+          <a class="row-link" href="mailto:office@thecouch.us"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="row-link__label">office@thecouch.us</span><span class="row-link__chev">{{ chevron }}</span></a>
+          <a class="row-link" href="tel:+15096559843"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="row-link__label">509.655.9843</span><span class="row-link__chev">{{ chevron }}</span></a>
+        </nav>
+        <h3 class="content-aside__group" id="care-partners">Community partners</h3>
+        <nav class="row-links" aria-labelledby="care-partners">
+          <a class="row-link" href="https://partnersinw.org" target="_blank" rel="noopener"><span class="row-link__label">Partners INW</span><span class="row-link__chev">{{ extIcon }}</span></a>
+          <a class="row-link" href="https://fbhwa.org" target="_blank" rel="noopener"><span class="row-link__label">Frontier Behavioral Health</span><span class="row-link__chev">{{ extIcon }}</span></a>
+        </nav>
+      </aside>
+    </div>
+
+    <!-- Ask for care (left) beside the photos (right), the same height -->
+    <div class="content-columns content-columns--stretch content-columns--flip">
+      <section class="content-tile content-crosslink" aria-labelledby="care-ready">
+        <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-lifebuoy"/></svg></span>
+        <div>
+          <h3 id="care-ready">We're ready to help</h3>
+          <p>Tell us a little about what you're going through, and someone from our Care team will reach out to you.</p>
+        </div>
         <a class="btn btn--primary" href="{{ careFormUrl }}" data-care-frame="{{ careFormUrl }}" data-care-title="{{ careFormTitle }}">Request care</a>
+      </section>
+
+      {%- comment -%} Serve photos: placeholders for now. To add one, put <img src="/GetImage.ashx?guid=…&amp;w=1200" alt="" loading="lazy"> (a Rock file's Guid, as Outreach's mosaic) in place of the figure's <span> and drop content-photo--placeholder {%- endcomment %}
+      <div class="content-mosaic">
+        <figure class="content-photo content-photo--placeholder"><span>Photo: Praying with someone</span></figure>
+        <figure class="content-photo content-photo--placeholder"><span>Photo: A hospital visit</span></figure>
+        <figure class="content-photo content-photo--placeholder"><span>Photo: A home project</span></figure>
       </div>
     </div>
 
-    <!-- Counseling: a partnership with The Couch -->
-    <aside class="content-aside" aria-labelledby="care-counseling">
-      <p class="content-kicker">Our partner</p>
-      <h2 id="care-counseling">Counseling with The Couch</h2>
-      <p>The Couch provides professional counseling: faith-based counselors offering in-person and online therapy for individuals, couples and families. Every counselor is licensed or pursuing licensure.</p>
-      <nav class="row-links" aria-label="Contact The Couch">
-        <a class="row-link" href="https://www.thecouch.us" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-link"/></svg></span><span class="row-link__label">thecouch.us</span><span class="row-link__chev">{{ extIcon }}</span></a>
-        <a class="row-link" href="mailto:office@thecouch.us"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="row-link__label">office@thecouch.us</span><span class="row-link__chev">{{ chevron }}</span></a>
-        <a class="row-link" href="tel:+15096559843"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="row-link__label">509.655.9843</span><span class="row-link__chev">{{ chevron }}</span></a>
-      </nav>
-    </aside>
+    <!-- Serve: the Care team's section of the Volunteer page -->
+    <section class="content-tile content-crosslink" id="serve" aria-labelledby="care-serve">
+      <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-heart"/></svg></span>
+      <div>
+        <h3 id="care-serve">Want to care for others?</h3>
+        <p>Handy with tools, a good listener, at ease in a hospital or love praying with people? Join the Prayer &amp; Care Team.</p>
+      </div>
+      <a class="btn btn--primary" href="/next-steps/volunteer#serve-care">Get involved</a>
+    </section>
   </div>
 
   <!-- ===== CONTACT: care@vrl.church and the staff with the Care audience (the vrlministrycontact shortcode, Partials/MinistryContact.lava) ===== -->

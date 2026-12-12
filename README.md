@@ -139,7 +139,7 @@ Rock v18's NextGen theme system: `theme.json` registers the theme and its admin 
 | `Styles/_account.scss` | The My Account bento grid: tiles, family people, rows and badges |
 | `Styles/_giving.scss` | The manage-giving page: pill tabs (any number of tabs), panel cards, summary stats (swipe rail on phones), statement year list |
 | `Archive/` | Retired versions kept for reference, by date (not loaded by the theme): `2026-10-28-live-offair/` is the live page before the off-air redesign |
-| `tools/` | `build.mjs` (the theme build), `check-theme.mjs` and `check-master-bindings.mjs` (gates) |
+| `tools/` | `build.mjs` (the theme build), `check-theme.mjs` and `check-master-bindings.mjs` (gates), `mena-map.mjs` (draws `Assets/Images/MenaMap.svg`, the Global Partners pop-up map) |
 | `Resources/RockNextgenThemeTemplate/` | The boilerplate NextGen starter theme, kept as reference only |
 
 ### Rock setup

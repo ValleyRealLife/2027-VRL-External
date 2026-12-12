@@ -171,7 +171,7 @@
       <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-users"/></svg></span>
       <h3 id="out-global-partners">Global partners</h3>
       <p class="content-kicker">Who we serve with</p>
-      <p>The leaders and churches we partner with in Uganda, the Philippines and beyond.</p>
+      <p>The leaders and churches we partner with in Uganda, the Philippines and the Middle East.</p>
       <div class="content-tile__actions">
         <a class="btn btn--outline" href="{{ partnersUrl }}">Meet our partners</a>
       </div>
