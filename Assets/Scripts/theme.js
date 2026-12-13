@@ -130,10 +130,11 @@
   // server-side, so the first paint already has light links.
   // The same pages as Styles/_video-hero.scss runs up under the bar: the
   // MediaBanner hero (Partials/MediaBanner.lava), or on a page without a page
-  // header, a hero block first in the Feature zone (Give, Kids, …)
+  // header, a hero block first in the Feature zone (Give, Kids, …) or the
+  // live page's stage (LiveService.lava, .live-stage)
   var clearHero = document.querySelector('.page > .video-hero:first-child');
   if (!clearHero && !document.querySelector('.page > .page-head')) {
-    clearHero = document.querySelector('.page > .page-feature .zone-content > .block-instance:first-child .video-hero');
+    clearHero = document.querySelector('.page > .page-feature .zone-content > .block-instance:first-child :is(.video-hero, .live-stage)');
   }
   if (header && clearHero) {
     var clearTicking = false;

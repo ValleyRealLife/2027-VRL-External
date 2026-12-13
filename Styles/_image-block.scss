@@ -18,6 +18,8 @@
 //                 at the shape and most width it's given, or in one of the
 //                 photo layouts (--square-right / --square-left / --ultrawide).
 //   All three share the photo query: Assets/Lava/Partials/ImageQuery.lava.
+//   Photo Gallery Pro's shortcodes (photo, photobento, photobanner): its own
+//                 stylesheet, themed by the custom properties at the end
 // ===========================================================================
 
 @use "config" as *;
@@ -98,3 +100,31 @@
 @media (min-width: #{$bp-md}) {
   .image-block:is(.content-photo--square-right, .content-photo--square-left) { margin-block: 0.35rem var(--space-md); }
 }
+
+// ---------------------------------------------------------------------------
+// Photo Gallery Pro's shortcodes (photo, photobento, photobanner), in the
+// theme's terms. The plugin's stylesheet
+// (/Plugins/dev_uplands/PhotoGalleryPro/shortcodes.css, loaded by the
+// shortcode) is deliberately light and reads these custom properties; the
+// theme sets them here, so its corners, gaps, spacing and colours win.
+// Its layouts match the content bento (.content-bento) except the switch to
+// four columns: the plugin's 768px, not $bp-md.
+// ---------------------------------------------------------------------------
+:root {
+  --pgp-radius: var(--radius-lg);             // as .content-bento's photos
+  --pgp-gap: var(--space-sm);                 // phones; --space-md from 768px (below)
+  --pgp-space: clamp(2rem, 6vw, 4rem);        // as .image-block, outside a content page
+  --pgp-placeholder: var(--brand-deep);       // as .content-photo while it loads
+  --pgp-banner-bg: var(--ink);
+  --pgp-banner-color: var(--on-ink);
+  --pgp-accent: var(--brand);                 // the banner's eyebrow, as .image-banner__kicker
+}
+@media (min-width: 768px) { :root { --pgp-gap: var(--space-md); } }   // the plugin's breakpoint
+// The bento's photos lift off the page as the theme's photos do (.content-photo)
+.pgp-bento > .pgp-photo { box-shadow: var(--shadow-card); }
+// Spacing, as .image-block above: in a content page the page's own rhythm
+// spaces the blocks (its grid, or the "on this page" flow), so theirs is off
+.content-page > .pgp-block,
+.block-instance.content-component .pgp-block { margin-block: 0; }
+.content-toc-scope > .pgp-block { margin-bottom: 0; }
+.content-toc-scope > .pgp-block:not(:first-child) { margin-top: var(--flow-gap); }

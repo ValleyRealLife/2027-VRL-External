@@ -3,7 +3,11 @@
 
     Block:                    an HTML block in the Feature zone of a page on
                               InnerDefault.aspx with PageHeaderStyle = Hidden (the
-                              stage is full-bleed and carries the page's h1)
+                              stage is full-bleed and carries the page's h1) and
+                              DarkHeader checked. First in the Feature zone, the
+                              stage runs up under the header bar, which is clear
+                              over it and fades in on scroll, as over a ministry
+                              page's hero (_live.scss, theme.js "Header over a hero")
     Block content:            {% include '~~/Assets/Lava/LiveService.lava' %}
     Enabled Lava Commands:    RockEntity, Calendar Events  (messages; featured events)
     Page Cacheability:        No-Store. The page changes with the clock (the

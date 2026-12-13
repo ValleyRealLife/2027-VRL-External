@@ -36,6 +36,13 @@
   border-bottom: 5px solid var(--brand);
 }
 @media (min-width: #{$bp-md}) { .live-stage { padding-block: var(--space-2xl) var(--space-3xl); } }
+// First in the Feature zone (the live page): the band runs up under the
+// header bar, which is clear over it, as over a ministry page's hero
+// (_video-hero.scss, _header.scss data-clear; theme.js "Header over a hero")
+.page:not(:has(> .page-head)) > .page-feature .zone-content > .block-instance:first-child .live-stage { padding-top: calc(var(--header-h) + var(--space-xl)); }
+@media (min-width: #{$bp-md}) {
+  .page:not(:has(> .page-head)) > .page-feature .zone-content > .block-instance:first-child .live-stage { padding-top: calc(var(--header-h) + var(--space-2xl)); }
+}
 
 // Green glow at each edge: the homepage hero's glow exactly (_home.scss,
 // .stage__vp::before/::after). The glow boxes are a screen tall, centred on

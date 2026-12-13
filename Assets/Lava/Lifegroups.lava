@@ -21,14 +21,17 @@
     Subnav: a sticky in-page nav (.content-subnav) after the intro links to
     Start with Rooted (while it's scheduled), Find a group, Group resources
     and Contact; add a link there for any new big section.
-      Photos          a bento of four (PLACEHOLDER photos)
+      Photos          a bento of Photo Gallery Pro photos with the keyword
+                      adults (its photobento shortcode)
       Start here      Rooted, from its event, while it's scheduled (ROOTED
                       below)
       Find a group    Men, Women and Young adults tiles (TILES below), then
                       the finder by place: on campus, off campus, drop in
                       (FINDER below), then a button straight to the finder
       Group resources this week's group questions (from the latest message
-                      that has them; hidden if none), more resources, and a
+                      that has them; hidden if none; the button goes to the
+                      Study Questions page, sermons/study-questions,
+                      StudyQuestions.lava), more resources, and a
                       "Leading a group?" aside linking to My groups in My Account
       Contact         groups@vrl.church and the staff with the Life Groups
                       audience (the vrlministrycontact shortcode)
@@ -152,6 +155,8 @@
   This week's group questions: the newest message (channel 5) that has
   started and has a GroupQuestions link or a GroupQuestionsFile, as the
   message pages' Group questions pill (Partials/MessageResources.lava).
+  It names the week on the tile and shows the tile only when there is one;
+  the button itself goes to the Study Questions page (every week, by series).
 {%- endcomment -%}
 {%- assign questionsUrl = '' -%}
 {%- assign questionsItem = null -%}
@@ -201,13 +206,8 @@
     </ol>
   </nav>
 
-  {%- comment -%} PLACEHOLDER: Life Group photos. Swap each figure's <span> for <img src="…" alt="…" loading="lazy"> and drop content-photo--placeholder. {%- endcomment %}
-  <div class="content-bento content-bento--4">
-    <figure class="content-photo content-photo--placeholder"><span>Photo: a group around a table, wide</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: praying for each other</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: a home group</span></figure>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: a group at VRL</span></figure>
-  </div>
+  {%- comment -%} Photos: a bento of Photo Gallery Pro photos with the keyword adults (Photo Gallery Pro's photobento shortcode) {%- endcomment %}
+  {[ photobento keyword:'adults' ]}
 
   {%- if rootedHtml != '' %}
   <!-- ===== START HERE: ROOTED (only while it's scheduled) ===== -->
@@ -295,7 +295,7 @@
           <h3 id="lg-questions">This week's group questions</h3>
           <p>For “{{ questionsItem.Title }}”, {{ questionsItem.StartDateTime | Date:'MMMM d' }}</p>
         </div>
-        <a class="btn btn--primary" href="{{ questionsUrl }}" target="_blank" rel="noopener">Open the questions<span class="u-visually-hidden"> (opens in a new tab)</span></a>
+        <a class="btn btn--primary" href="/sermons/study-questions">Open the questions</a>
       </section>
       {%- endif %}
 
