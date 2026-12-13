@@ -8749,6 +8749,13 @@ html.stage-static .deck .nextstep-card {
   object-fit: cover;
 }
 
+.content-photo > .pgp-photo {
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  margin: 0;
+}
+
 .content-photo--ultrawide {
   aspect-ratio: 3/1;
 }
@@ -9374,6 +9381,10 @@ html.stage-static .deck .nextstep-card {
 }
 
 .content-item > .text-cta {
+  margin-top: var(--space-lg);
+}
+
+.content-item > .content-columns {
   margin-top: var(--space-lg);
 }
 
@@ -10304,6 +10315,10 @@ html.stage-static .deck .nextstep-card {
   margin-top: var(--space-xs);
 }
 
+.content-aside > h2 + .content-times__head {
+  margin-top: var(--space-2xs);
+}
+
 .content-times--list > div {
   display: flex;
   flex-wrap: wrap;
@@ -10496,7 +10511,7 @@ html.stage-static .deck .nextstep-card {
   }
 }
 @media (min-width: 900px) {
-  .content-columns--stretch > .content-banner {
+  .content-columns--stretch > :is(.content-banner, .content-photo) {
     aspect-ratio: 16/9;
   }
   .content-columns--stretch > .content-crosslink {
@@ -10672,7 +10687,7 @@ html.stage-static .deck .nextstep-card {
   gap: var(--space-md);
 }
 
-.content-crosslink :is(h2, h3) {
+.content-crosslink :is(h2, h3, h4) {
   font-size: 1.25rem;
   text-transform: uppercase;
   color: var(--text);

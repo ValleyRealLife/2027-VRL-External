@@ -4,7 +4,8 @@
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/Location.lava' %}
-    Enabled Lava Commands:    RockEntity  (the student-night events)
+    Enabled Lava Commands:    RockEntity  (the student-night events),
+                              Sql  (office and playground hours)
 
     Content from www.vrl.church/about/locations, tightened for a first-time
     guest. Barker is the one campus (Riverside was already hidden on the old
@@ -18,8 +19,11 @@
       Visit          the Barker campus card (map, address, times, directions)
                       beside a quiet "Can't make it?" aside (watching online is
                       a convenience, not its own community: stream times and
-                      where to watch, as row links)
-      What to expect  photo + text (photo placeholder for now)
+                      where to watch, as row links), and under it an
+                      Hours aside: office and playground hours (the Rock
+                      schedules, through Partials/WeeklyHours.lava)
+      What to expect  photo + text (a Photo Gallery Pro photo: the photo
+                      shortcode in the theme's frame)
       For your family Kids and Students tiles
 
     Styles: Styles/_content.scss (content-columns, content-place,
@@ -37,6 +41,7 @@
 {%- assign studentEvents = '618^Middle school|617^High school' -%}
 {%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}
 {%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
+{%- assign firstTimeLink = '/about/discover-vrl'%}
 
 <article class="content-page location" itemscope itemtype="https://schema.org/Article">
   <meta itemprop="headline" content="Location">
@@ -61,6 +66,7 @@
       </div>
     </section>
 
+    <div class="content-stack">
     <aside class="content-aside" aria-labelledby="loc-online">
       <h2 id="loc-online">Can't make it?</h2>
       <p>Sunday services stream live at 8:00, 9:30 and 11:00am, and every message is online afterward.</p>
@@ -72,16 +78,32 @@
       </nav>
     </aside>
 
+    {%- comment -%} Office and playground hours: the Rock schedules in each category (Partials/WeeklyHours.lava); no schedules in either, no box {%- endcomment -%}
+    {%- capture locHours -%}
+      {%- assign hoursCategoryId = 864 -%}{%- assign hoursTitle = 'Office hours' -%}
+      {% include '~~/Assets/Lava/Partials/WeeklyHours.lava' %}
+      {%- assign hoursCategoryId = 863 -%}{%- assign hoursTitle = 'Playground hours' -%}
+      {% include '~~/Assets/Lava/Partials/WeeklyHours.lava' %}
+    {%- endcapture -%}
+    {%- if locHours contains '<dl' %}
+    <aside class="content-aside" aria-labelledby="loc-hours">
+      <h2 id="loc-hours">Hours</h2>
+      {{ locHours }}
+    </aside>
+    {%- endif %}
+    </div>
+
   </div>
 
   <section class="content-split content-split--reverse" aria-labelledby="loc-expect">
     <div class="content-split__text">
       <h2 id="loc-expect">What to expect</h2>
       <p>You'll be greeted by smiling faces from all walks of life. Wear your Sunday best or jeans and a hoodie, whatever's comfortable. We'll spend about an hour together in a mix of music and a biblically-centered message.</p>
-      <p>First time here? Park up front (we have a spot just for you) and stop by the Connecting Point in the lobby. We have a gift for you.</p>
+      <p><a href="{{ firstTimeLink }}">First time here?</a> Park up front (we have a spot just for you) and stop by the Connecting Point in the lobby. We have a gift for you.</p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: greeters at the front doors</span></figure>
+      {%- comment -%} Photo Gallery Pro (the photo shortcode: the resized copy, srcset, its description as alt; never GetImage/GetFile from this Guid). width: the widest it's shown (736px, tablets; 545px on desktop) {%- endcomment %}
+      <div class="content-photo">{[ photo guid:'e2bcce7c-89e1-4b21-bf57-e24d4004682d' width:'740' ]}</div>
     </div>
   </section>
 

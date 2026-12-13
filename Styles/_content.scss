@@ -152,6 +152,13 @@
   box-shadow: var(--shadow-card);   // as the theme's other photo-led pieces (homepage photo cards, message player)
 }
 .content-photo img { width: 100%; height: 100%; object-fit: cover; }
+// A Photo Gallery Pro photo in a frame: <div class="content-photo">{[ photo
+// guid:'' width:'' ]}</div>. The shortcode's <figure class="pgp-photo"
+// style="aspect-ratio; max-width"> fills the frame, so the frame's own shape
+// wins (4:3, 5:4, a mosaic cell): a set width and height make its inline
+// aspect-ratio moot; !important is the only way past its inline max-width.
+// Its width:'' only sets the srcset sizes (the widest the frame is shown)
+.content-photo > .pgp-photo { width: 100%; height: 100%; max-width: none !important; margin: 0; }
 .content-photo--ultrawide { aspect-ratio: 3 / 1; }
 .content-photo--slant { border-radius: var(--radius-2xl) var(--radius-2xl) var(--radius-2xl) 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 88%); }
 .content-photo--square-right,
@@ -520,6 +527,7 @@
 .content-item > :is(.content-photo:not(.content-photo--square-right, .content-photo--square-left), .content-panel) { margin-block: var(--space-lg) var(--space-xs); }
 .content-item > :is(.content-photo--square-right, .content-photo--square-left) { margin-bottom: var(--space-lg); }
 .content-item > .text-cta { margin-top: var(--space-lg); }
+.content-item > .content-columns { margin-top: var(--space-lg); }   // e.g. Beliefs' Stewardship: photo + Join us
 
 // Soft green panel with sub-topics
 .content-panel {
@@ -954,6 +962,7 @@
   background: var(--bg-elevated); box-shadow: var(--shadow-xs);
 }
 .content-times__head + .content-times--list { margin-top: var(--space-xs); }
+.content-aside > h2 + .content-times__head { margin-top: var(--space-2xs); }   // the first set right under the aside's heading (Location's Hours)
 .content-times--list > div {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-md);
   padding: var(--space-xs) 0;
@@ -1052,7 +1061,7 @@
   .content-columns--side-tile > :nth-child(3) { grid-column: 1; grid-row: 2; }
 }
 @media (min-width: #{$bp-md}) {
-  .content-columns--stretch > .content-banner { aspect-ratio: 16 / 9; }
+  .content-columns--stretch > :is(.content-banner, .content-photo) { aspect-ratio: 16 / 9; }
   .content-columns--stretch > .content-crosslink { flex-direction: column; align-items: flex-start; }
   .content-columns--stretch > .content-crosslink > div { flex: none; }
   .content-columns--stretch > .content-crosslink .btn { margin-top: auto; }
@@ -1133,7 +1142,7 @@
 // Cross-link: a tile pointing to another ministry's page (icon, a line, one
 // button); a row from tablet up
 .content-crosslink { gap: var(--space-md); }
-.content-crosslink :is(h2, h3) { font-size: 1.25rem; text-transform: uppercase; color: var(--text); }
+.content-crosslink :is(h2, h3, h4) { font-size: 1.25rem; text-transform: uppercase; color: var(--text); }
 .content-crosslink p { margin-top: var(--space-2xs); color: var(--text-secondary); }
 @media (min-width: #{$bp-sm}) {
   .content-crosslink { flex-direction: row; align-items: center; }

@@ -5,6 +5,8 @@
     from [f] (Rock's include doesn't hand variables set in here back):
       {%- capture playgroundHoursSql %}{% include '~~/Assets/Lava/Partials/PlaygroundHoursSql.lava' %}{% endcapture -%}
     Used by Kids.lava ("Playground hours": today's, then the normal week),
+    Partials/WeeklyHours.lava (any category: Location's office and
+    playground hours),
     and PageNav.lava and Footer.lava ("Today's hours"; their blocks have the
     Sql command).
 

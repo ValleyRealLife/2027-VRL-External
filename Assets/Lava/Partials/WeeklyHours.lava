@@ -1,0 +1,57 @@
+{% comment %}
+    WEEKLY HOURS — a set of opening hours as a week, from the Rock schedules
+    in one schedule category (as Kids.lava's playground "Normal hours"): a
+    small heading over a list card (.content-times__head, .content-times--list).
+    Neighbouring days with the same hours share a row ("Monday to Thursday",
+    "Sunday & Monday"); a closed day breaks the run; a day with more than one
+    session lists each on its own line. No schedules: nothing at all.
+
+    The calling block needs the Sql command. Set these, then include:
+      {%- assign hoursCategoryId = 864 -%}{%- assign hoursTitle = 'Office hours' -%}
+      {% include '~~/Assets/Lava/Partials/WeeklyHours.lava' %}
+    Categories (Rock schedules): office hours 864, playground hours 863.
+    The schedules are read by Partials/PlaygroundHoursSql.lava (its notes say
+    how to set them up; despite the name it reads any category).
+    Used by Location.lava (its Hours aside).
+{% endcomment %}
+{%- assign playgroundScheduleCategoryId = hoursCategoryId -%}
+{%- capture weeklyHoursSql %}{% include '~~/Assets/Lava/Partials/PlaygroundHoursSql.lava' %}{% endcapture -%}
+{% sql return:'hoursDays' securityenabled:'false' %}
+    WITH {{ weeklyHoursSql }}
+    SELECT f.[DayNum], f.[DayName],
+           STUFF((SELECT '<span class="u-visually-hidden"> and </span><span>' + g.[Span] + '</span>' FROM [f] g WHERE g.[DayNum] = f.[DayNum] ORDER BY g.[StartHm]
+                  FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), 1, 44, '') AS [Hours]
+    FROM [f]
+    GROUP BY f.[DayNum], f.[DayName]
+    ORDER BY f.[DayNum];
+{% endsql %}
+{%- assign hoursRows = '' -%}
+{%- assign runHours = '' -%}
+{%- assign runFirst = '' -%}
+{%- assign runLast = '' -%}
+{%- assign runLength = 0 -%}
+{%- assign lastDayNum = -9 -%}
+{%- for day in hoursDays -%}
+    {%- assign dayNum = day.DayNum | AsInteger -%}
+    {%- assign nextDayNum = lastDayNum | Plus:1 -%}
+    {%- if day.Hours == runHours and dayNum == nextDayNum -%}
+        {%- assign runLast = day.DayName -%}
+        {%- assign runLength = runLength | Plus:1 -%}
+    {%- else -%}
+        {%- if runLength > 0 -%}
+            {%- capture hoursRows %}{{ hoursRows }}<div><dt>{{ runFirst }}{% if runLength == 2 %} &amp; {{ runLast }}{% elseif runLength > 2 %} to {{ runLast }}{% endif %}</dt><dd>{{ runHours }}</dd></div>{% endcapture -%}
+        {%- endif -%}
+        {%- assign runHours = day.Hours -%}
+        {%- assign runFirst = day.DayName -%}
+        {%- assign runLast = day.DayName -%}
+        {%- assign runLength = 1 -%}
+    {%- endif -%}
+    {%- assign lastDayNum = dayNum -%}
+    {%- if forloop.last -%}
+        {%- capture hoursRows %}{{ hoursRows }}<div><dt>{{ runFirst }}{% if runLength == 2 %} &amp; {{ runLast }}{% elseif runLength > 2 %} to {{ runLast }}{% endif %}</dt><dd>{{ runHours }}</dd></div>{% endcapture -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- if hoursRows != '' %}
+      <h3 class="content-times__head">{{ hoursTitle }}</h3>
+      <dl class="content-times content-times--list">{{ hoursRows }}</dl>
+{%- endif %}

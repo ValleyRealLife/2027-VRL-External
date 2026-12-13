@@ -8,11 +8,13 @@
 
     Text from Resources/PageContent/OurBeliefsText.md; styles in
     Styles/_content.scss; the "On this page" highlight is theme.js.
-    Photos: placeholders for now. To add one, put
-      <img src="/GetImage.ashx?guid=…&amp;w=1200" alt="…" loading="lazy">
-    (a Rock file's Guid, as the other pages) in place of the figure's <span>
-    and drop content-photo--placeholder. Not Assets/Images/Theme_Images: the
-    server doesn't serve that folder (its files redirect to Whoops).
+    Photos: Photo Gallery Pro photos, the photo shortcode inside the theme's
+    frame (<div class="content-photo …">; the shortcode's description is the
+    alt). Never GetImage/GetFile from these Guids: they're the originals.
+    width sets the srcset sizes: squares 560 (352px on desktop, up to 827px
+    on tablets, where they stack), ultrawide 890 (the column's widest).
+    Stewardship ends with the building photo (2/3) beside a "Join us" card
+    to the Location page (1/3), content-columns--stretch as on Baptism.
     VRL DNA (the ink band): DNA, the class on what makes VRL distinct (The
     Journey is retired), and First Step Lunch for first-time guests, who are
     invited to DNA from there. Each button opens the event's next occurrence
@@ -136,9 +138,7 @@
 
       <section class="content-item" id="salvation">
         <h3>Salvation</h3>
-        <figure class="content-photo content-photo--square-right content-photo--placeholder">
-          <span>Photo: A baptism during a Sunday service</span>
-        </figure>
+        <div class="content-photo content-photo--square-right">{[ photo guid:'6530f728-b210-47ff-83db-599d44a72432' width:'560' ]}</div>
         <p>Salvation is a free gift of God. The death of Christ on the cross is the only sufficient payment for our sins. Every person has sinned, but every person also can be forgiven and saved by Christ. By placing your faith in Jesus you will have your sins forgiven, you will be filled with the Holy Spirit, and you will receive eternal life. Faith is both internally experienced and externally displayed through belief, repentance, a public confession of faith, and baptism.</p>
         <p class="content-refs"><svg width="16" height="16" aria-hidden="true"><use href="#i-book"/></svg> <span>Romans 3:23, 6:23; John 3:16; Romans 10:9; Acts 2:38; Matthew 28:19; Matthew 3:13-17</span></p>
         <a class="text-cta" href="/next-steps/baptism">Explore baptism <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -154,9 +154,7 @@
         <h3>The Church</h3>
         <p>The church is the body of Christ on earth, empowered by the Holy Spirit to continue the task of leading others to faith in Christ and teaching followers of Christ to obey and serve Him. Involvement in a local church is critical to individual growth, fellowship, and support for life's day-to-day challenges.</p>
         <p class="content-refs"><svg width="16" height="16" aria-hidden="true"><use href="#i-book"/></svg> <span>Matthew 28:19-20; I Corinthians 12:12-27; Ephesians 4:1-16; Ephesians 2:19</span></p>
-        <figure class="content-photo content-photo--ultrawide content-photo--placeholder">
-          <span>Photo: The church worshipping together on a Sunday</span>
-        </figure>
+        <div class="content-photo content-photo--ultrawide">{[ photo guid:'540fa86b-8934-4243-99c4-4ff458da4541' width:'890' ]}</div>
       </section>
 
       <section class="content-item" id="eternity">
@@ -219,9 +217,7 @@
 
       <section class="content-item" id="priesthood">
         <h3>Priesthood of Every Believer</h3>
-        <figure class="content-photo content-photo--square-left content-photo--placeholder">
-          <span>Photo: Volunteers gathered in a circle before serving</span>
-        </figure>
+        <div class="content-photo content-photo--square-left">{[ photo guid:'6df8ee00-172b-42c4-8a7e-34dd16ff5614' width:'560' ]}</div>
         <p>Every Christian is called to "full-time" Christian service, regardless of his or her vocation. We practice the truth that every believer is a minister by encouraging every person to find a place of service and ministry. Every believer has direct access to God through prayer and Bible reading. Every Christian is an evangelist as they share their faith with those around them by word and by action.</p>
         <p class="content-refs"><svg width="16" height="16" aria-hidden="true"><use href="#i-book"/></svg> <span>Revelation 1:6; 1 Peter 2:9</span></p>
       </section>
@@ -229,9 +225,7 @@
       <section class="content-item" id="communion">
         <h3>Communion</h3>
         <p class="content-item__subtitle">The Lord's Supper</p>
-        <figure class="content-photo content-photo--square-right content-photo--placeholder">
-          <span>Photo: Pastors leading communion on stage</span>
-        </figure>
+        <div class="content-photo content-photo--square-right">{[ photo guid:'5042adae-8974-4547-aa0b-e7d00418be97' width:'560' ]}</div>
         <p>Communion is the remembrance of Christ's death on the cross. The bread symbolically represents His broken body and the juice symbolically represents His shed blood. Communion is offered to all believers upon personal reflection.</p>
         <p class="content-refs"><svg width="16" height="16" aria-hidden="true"><use href="#i-book"/></svg> <span>1 Corinthians 11:23-28</span></p>
       </section>
@@ -240,9 +234,18 @@
         <h3>Stewardship</h3>
         <p>The church is to exist on the tithes and offerings of the people attending the church. Tithing is the practice of giving 10% of your income for the support of Christ's body, the church, and doing so because you believe it is God's command and is a part of worship. Offerings are gifts given that are above and beyond the tithe. These gifts are often sacrificial and/or spontaneous. Both tithes and offerings are critical to Christian stewardship.</p>
         <p class="content-refs"><svg width="16" height="16" aria-hidden="true"><use href="#i-book"/></svg> <span>Numbers 18:6, 21; Malachi 3:7-12; 1 Corinthians 9:3-10, 13-14; 2 Corinthians 9:6-9</span></p>
-        <figure class="content-photo content-photo--ultrawide content-photo--placeholder">
-          <span>Photo: The Valley Real Life building</span>
-        </figure>
+        <!-- The building (2/3) beside "Join us" (1/3), as Baptism's verse banner -->
+        <div class="content-columns content-columns--stretch">
+          <div class="content-photo">{[ photo guid:'32aab3f2-ffa4-4a95-812c-be2ec65f9aa0' width:'600' ]}</div>
+          <section class="content-tile content-crosslink" aria-labelledby="beliefs-join">
+            <span class="content-tile__icon" aria-hidden="true"><svg width="22" height="22"><use href="#i-map-pin"/></svg></span>
+            <div>
+              <h4 id="beliefs-join">Join us</h4>
+              <p>Come worship with us this weekend at our Barker campus.</p>
+            </div>
+            <a class="btn btn--primary" href="/about/location">Plan your visit</a>
+          </section>
+        </div>
       </section>
 
   </div><!-- /content-toc-scope -->
