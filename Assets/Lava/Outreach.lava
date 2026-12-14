@@ -160,11 +160,11 @@
   <!-- Global: photos with Global Opportunities under them, Global Partners beside
        (as Local). Phones: photos, Partners, then Opportunities full width -->
   <div class="content-columns content-columns--side-tile">
-    {%- comment -%} Global outreach photos (Rock image Guids) {%- endcomment %}
+    {%- comment -%} Global outreach photos (Photo Gallery Pro's photo shortcode in the theme's frame; width: the most each cell is shown, 736 and 362px on tablets) {%- endcomment %}
     <div class="content-mosaic">
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=b7e7b03e-eb75-4e83-92db-3754515bf46b&amp;w=1200" srcset="/GetImage.ashx?guid=b7e7b03e-eb75-4e83-92db-3754515bf46b&amp;w=800 800w, /GetImage.ashx?guid=b7e7b03e-eb75-4e83-92db-3754515bf46b&amp;w=1200 1200w" sizes="(min-width: 900px) 40vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=fa474134-505a-4fb1-8a13-4fbe92a60841&amp;w=1200" srcset="/GetImage.ashx?guid=fa474134-505a-4fb1-8a13-4fbe92a60841&amp;w=800 800w, /GetImage.ashx?guid=fa474134-505a-4fb1-8a13-4fbe92a60841&amp;w=1200 1200w" sizes="(min-width: 900px) 20vw, 50vw" alt="" loading="lazy" decoding="async"></figure>
-      <figure class="content-photo"><img src="/GetImage.ashx?guid=e7463ca3-923c-43c1-90b3-5db13bd55ae6&amp;w=1200" srcset="/GetImage.ashx?guid=e7463ca3-923c-43c1-90b3-5db13bd55ae6&amp;w=800 800w, /GetImage.ashx?guid=e7463ca3-923c-43c1-90b3-5db13bd55ae6&amp;w=1200 1200w" sizes="(min-width: 900px) 20vw, 50vw" alt="" loading="lazy" decoding="async"></figure>
+      <div class="content-photo">{[ photo guid:'4504c475-720d-4001-886a-88e2719f6ea2' width:'740' ]}</div>
+      <div class="content-photo">{[ photo guid:'a0b3e421-5d52-4be1-80d6-e062f3a9c1de' width:'370' ]}</div>
+      <div class="content-photo">{[ photo guid:'84d6825e-2e12-46ac-b892-0c5c224cd99d' width:'370' ]}</div>
     </div>
 
     <section class="content-tile" aria-labelledby="out-global-partners">

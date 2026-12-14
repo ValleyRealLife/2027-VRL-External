@@ -6,13 +6,14 @@
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/OutreachGlobalPartners.lava' %}
-    Enabled Lava Commands:    none
+    Enabled Lava Commands:    none (the photos use the photo shortcode)
 
     Sections:
       Intro           a standfirst: community development that leads to
                       church planting
       Partners        Uganda, Philippines and Other locations (photo beside
-                      text: left, right, left). Each opens a pop-up: Uganda
+                      text: left, right, left; on phones the photo above
+                      the text, content-split--media-first). Each opens a pop-up: Uganda
                       and Philippines the partners' photo and bio; Other
                       locations (Middle East / North Africa) a map of the
                       region (Assets/Images/MenaMap.svg, drawn by
@@ -20,10 +21,11 @@
                       faces or names (security)
       Cross-link      to Global Opportunities
     The partner pop-ups (<dialog>) sit at the end of the article.
-    Copy from the Outreach pastor (2026-12). Photos and the map: placeholders
-    for now. To add one, put <img src="/GetImage.ashx?guid=…&amp;w=1200"
-    alt="…" loading="lazy"> in place of the figure's <span> and drop
-    content-photo--placeholder.
+    Copy from the Outreach pastor (2026-12).
+    Photos: Photo Gallery Pro's photo shortcode (guid, width) inside the
+    theme's frame, a div.content-photo (the frame sets the shape). Covers: width 740 (the split's photo is at most
+    736px wide, on tablets); the pop-ups' bio photos: width 704 (the pop-up's
+    width). Alt text comes from the photo's description in the tool.
 
     Styles: Styles/_content.scss (content-standfirst, content-split,
     content-kicker, content-photo, content-placeholder, content-modal,
@@ -38,7 +40,7 @@
   <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>. In each country we come alongside a local leader to make disciples who make disciples, in their church, their community and beyond.</p>
 
   <!-- Partners: Uganda and Philippines open a pop-up (photo + bio, at the end of the article) -->
-  <section class="content-split content-split--reverse" id="uganda" aria-labelledby="out-uganda">
+  <section class="content-split content-split--reverse content-split--media-first" id="uganda" aria-labelledby="out-uganda">
     <div class="content-split__text">
       <p class="content-kicker">Fort Portal</p>
       <h2 id="out-uganda">Uganda</h2>
@@ -46,11 +48,11 @@
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-uganda" aria-haspopup="dialog">Meet Ronald &amp; Muzina</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Living Spring Church</span></figure>
+      <div class="content-photo">{[ photo guid:'9bf5a7ab-370b-457f-b17c-86997ffd94db' width:'740' ]}</div>
     </div>
   </section>
 
-  <section class="content-split" id="philippines" aria-labelledby="out-philippines">
+  <section class="content-split content-split--media-first" id="philippines" aria-labelledby="out-philippines">
     <div class="content-split__text">
       <p class="content-kicker">Baguio</p>
       <h2 id="out-philippines">Philippines</h2>
@@ -58,11 +60,11 @@
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-philippines" aria-haspopup="dialog">Meet John &amp; Hannah</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: Covenant City Church</span></figure>
+      <div class="content-photo">{[ photo guid:'db27ba3b-57b7-4ce4-a3aa-ff1d09538e88' width:'740' ]}</div>
     </div>
   </section>
 
-  <section class="content-split content-split--reverse" id="other-locations" aria-labelledby="out-other">
+  <section class="content-split content-split--reverse content-split--media-first" id="other-locations" aria-labelledby="out-other">
     <div class="content-split__text">
       <p class="content-kicker">Middle East &amp; North Africa</p>
       <h2 id="out-other">Other locations</h2>
@@ -70,7 +72,7 @@
       <p><button type="button" class="btn btn--outline" data-modal-open="partner-mena" aria-haspopup="dialog">Meet our partners</button></p>
     </div>
     <div class="content-split__media">
-      <figure class="content-photo content-photo--placeholder"><span>Photo: The pyramids</span></figure>
+      <div class="content-photo">{[ photo guid:'7f4e8c05-e810-4268-a944-858c5938b4e7' width:'740' ]}</div>
     </div>
   </section>
 
@@ -88,7 +90,7 @@
   <!-- Partner pop-ups: photo + bio; Middle East / North Africa: a map, no faces -->
   <dialog class="content-modal" id="partner-uganda" aria-labelledby="partner-uganda-title">
     <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: Ronald and Muzina Kizito</span></figure>
+    <div class="content-photo">{[ photo guid:'dbc24a44-bda9-49fa-9c42-2add5f23a654' width:'704' ]}</div>
     <div class="content-modal__body">
       <p class="content-kicker">Living Spring Church · Fort Portal, Uganda</p>
       <h2 id="partner-uganda-title">Ronald &amp; Muzina Kizito</h2>
@@ -98,7 +100,7 @@
 
   <dialog class="content-modal" id="partner-philippines" aria-labelledby="partner-philippines-title">
     <button type="button" class="content-modal__close" data-modal-close><span class="u-visually-hidden">Close</span><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <figure class="content-photo content-photo--placeholder"><span>Photo: John and Hannah Bagalawis</span></figure>
+    <div class="content-photo">{[ photo guid:'a6a563c9-3761-4b14-abc0-9f9508e79600' width:'704' ]}</div>
     <div class="content-modal__body">
       <p class="content-kicker">Covenant City Church · Baguio, Philippines</p>
       <h2 id="partner-philippines-title">John &amp; Hannah Bagalawis</h2>
