@@ -4,7 +4,8 @@
 @import url('/Styles/styles-v2/icons/fontawesome-icon.css');
 @import url('/Styles/styles-v2/icons/fontawesome-regular.css');
 @import url('/Styles/styles-v2/icons/fontawesome-solid.css');
-
+/* CSS Overrides Top Start */
+/* CSS Overrides Top End */
 @import "../../../Styles/summernote/summernote.min.css";
 @import "../../../Styles/styles-v2/core.css";
 :root {
@@ -10189,6 +10190,11 @@ html.stage-static .deck .nextstep-card {
   color: var(--brand-text);
 }
 
+@media (max-width: 899px) {
+  .content-split--media-first .content-split__media {
+    order: -1;
+  }
+}
 @media (min-width: 900px) {
   .content-split {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -15889,4 +15895,5 @@ a.group-toolbox__person:hover strong {
   color: #1f2937 !important;
 }
 
-
+/* CSS Overrides Bottom Start */
+/* CSS Overrides Bottom End */

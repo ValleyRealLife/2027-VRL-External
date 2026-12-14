@@ -90,64 +90,99 @@
     protected override void OnPreRender( EventArgs e )
     {
         base.OnPreRender( e );
-        AddOpenGraphImage();
+        AddShareMeta();
     }
 
-    // Open Graph image (link previews in Facebook, iMessage, Slack …), first match wins:
-    //   1. an og:image already in the <head>: a block or the page's Header
-    //      Content set one. The event and sermon detail pages will set the
-    //      item's thumbnail image here from their Lava.
-    //   2. the page's PageImage attribute, cropped to 1200×630 by GetImage
-    //   3. the theme's default, Assets/Images/OG_Default-NEWVRLCHURCH.jpg
-    //      (1200×630). Fingerprinted (?v=…), so replacing the file busts caches.
+    // Link previews (Facebook, iMessage, Slack, X …): the Open Graph and X
+    // card tags. Each is added only if the page doesn't already have it, so a
+    // block's Lava (AddMetaTagToHead) or the page's Header Content always wins.
     // Runs at PreRender, after the blocks have loaded. Crawlers need absolute URLs.
-    void AddOpenGraphImage()
+    //   og:image      first match wins:
+    //                   1. one already in the <head>: dynamic pages set their
+    //                      item's picture (EventDetail, SeriesDetail,
+    //                      FundraisingOpportunityDetail,
+    //                      FundraisingParticipantProfile)
+    //                   2. the page's OGImage attribute (Page Properties; make
+    //                      it 1200×630 or 2400×1260), cropped to 1200×630
+    //                   3. the theme's default, Assets/Images/OG_Default-NEWVRLCHURCH.jpg
+    //                      (1200×630; fingerprinted, so replacing the file busts caches)
+    //                 PageImage is the page header's photo only: it isn't shared.
+    //   og:title      the browser title without the site name (a block's
+    //                 SetPageTitle included)
+    //   og:description  the page's meta description (Page Properties
+    //                 Description, or one a block set)
+    //   og:site_name  Valley Real Life; og:type website
+    //   twitter:card  summary_large_image (X shows the large image; it reads
+    //                 the og: tags for the rest)
+    void AddShareMeta()
     {
-        if ( Page.Header == null || HeadHasOpenGraphImage( Page.Header ) )
+        if ( Page.Header == null )
         {
             return;
         }
 
-        var siteRoot = Request.UrlProxySafe().GetLeftPart( UriPartial.Authority );
         var rockPage = Page as Rock.Web.UI.RockPage;
         var pageCache = rockPage != null ? Rock.Web.Cache.PageCache.Get( rockPage.PageId ) : null;
-        var imageGuid = pageCache != null ? pageCache.GetAttributeValue( "PageImage" ).AsGuidOrNull() : null;
 
-        var imageUrl = imageGuid.HasValue
-            ? siteRoot + "/GetImage.ashx?guid=" + imageGuid.Value + "&w=1200&h=630&mode=crop"
-            : siteRoot + ResolveRockUrl( "~~/Assets/Images/OG_Default-NEWVRLCHURCH.jpg", true ).Replace( " ", "%20" );
+        if ( !HeadHasMeta( Page.Header, "og:image" ) )
+        {
+            var siteRoot = Request.UrlProxySafe().GetLeftPart( UriPartial.Authority );
+            var imageGuid = pageCache != null ? pageCache.GetAttributeValue( "OGImage" ).AsGuidOrNull() : null;
+            var imageUrl = imageGuid.HasValue
+                ? siteRoot + "/GetImage.ashx?guid=" + imageGuid.Value + "&w=1200&h=630&mode=crop"
+                : siteRoot + ResolveRockUrl( "~~/Assets/Images/OG_Default-NEWVRLCHURCH.jpg", true ).Replace( " ", "%20" );
 
-        AddOpenGraphMeta( "og:image", imageUrl );
-        AddOpenGraphMeta( "og:image:width", "1200" );
-        AddOpenGraphMeta( "og:image:height", "630" );
+            AddShareTag( "property", "og:image", imageUrl );
+            AddShareTag( "property", "og:image:width", "1200" );
+            AddShareTag( "property", "og:image:height", "630" );
+        }
+
+        if ( !HeadHasMeta( Page.Header, "og:title" ) )
+        {
+            var title = rockPage != null ? ( rockPage.BrowserTitle ?? "" ).Trim() : "";
+            if ( title == "" && rockPage != null ) { title = ( rockPage.PageTitle ?? "" ).Trim(); }
+            if ( title == "" && pageCache != null ) { title = ( pageCache.PageTitle ?? "" ).Trim(); }
+            if ( title != "" ) { AddShareTag( "property", "og:title", System.Web.HttpUtility.HtmlDecode( title ) ); }
+        }
+
+        if ( !HeadHasMeta( Page.Header, "og:description" ) )
+        {
+            var description = FindMetaDescription( Page.Header );
+            if ( description != "" ) { AddShareTag( "property", "og:description", System.Web.HttpUtility.HtmlDecode( description ) ); }
+        }
+
+        if ( !HeadHasMeta( Page.Header, "og:site_name" ) ) { AddShareTag( "property", "og:site_name", "Valley Real Life" ); }
+        if ( !HeadHasMeta( Page.Header, "og:type" ) ) { AddShareTag( "property", "og:type", "website" ); }
+        if ( !HeadHasMeta( Page.Header, "twitter:card" ) ) { AddShareTag( "name", "twitter:card", "summary_large_image" ); }
     }
 
-    // Looks through the head, including content placeholders, for a meta tag or
-    // a raw HTML literal that already sets og:image.
-    bool HeadHasOpenGraphImage( Control parent )
+    // Looks through the head, including content placeholders, for a meta tag
+    // (property or name) or a raw HTML literal that already sets the key.
+    bool HeadHasMeta( Control parent, string key )
     {
+        var quoted = "\"" + key + "\"";
         foreach ( Control control in parent.Controls )
         {
             var meta = control as System.Web.UI.HtmlControls.HtmlMeta;
-            if ( meta != null && ( string.Equals( meta.Attributes["property"], "og:image", StringComparison.OrdinalIgnoreCase )
-                || string.Equals( meta.Name, "og:image", StringComparison.OrdinalIgnoreCase ) ) )
+            if ( meta != null && ( string.Equals( meta.Attributes["property"], key, StringComparison.OrdinalIgnoreCase )
+                || string.Equals( meta.Name, key, StringComparison.OrdinalIgnoreCase ) ) )
             {
                 return true;
             }
 
             var literal = control as LiteralControl;
-            if ( literal != null && literal.Text.IndexOf( "og:image", StringComparison.OrdinalIgnoreCase ) >= 0 )
+            if ( literal != null && literal.Text.IndexOf( quoted, StringComparison.OrdinalIgnoreCase ) >= 0 )
             {
                 return true;
             }
 
             var literalControl = control as Literal;
-            if ( literalControl != null && ( literalControl.Text ?? "" ).IndexOf( "og:image", StringComparison.OrdinalIgnoreCase ) >= 0 )
+            if ( literalControl != null && ( literalControl.Text ?? "" ).IndexOf( quoted, StringComparison.OrdinalIgnoreCase ) >= 0 )
             {
                 return true;
             }
 
-            if ( control.HasControls() && HeadHasOpenGraphImage( control ) )
+            if ( control.HasControls() && HeadHasMeta( control, key ) )
             {
                 return true;
             }
@@ -156,10 +191,31 @@
         return false;
     }
 
-    void AddOpenGraphMeta( string property, string content )
+    // The head's meta description (the last one, if a block added its own after Rock's)
+    string FindMetaDescription( Control parent )
+    {
+        var found = "";
+        foreach ( Control control in parent.Controls )
+        {
+            var meta = control as System.Web.UI.HtmlControls.HtmlMeta;
+            if ( meta != null && string.Equals( meta.Name, "description", StringComparison.OrdinalIgnoreCase ) && !string.IsNullOrWhiteSpace( meta.Content ) )
+            {
+                found = meta.Content.Trim();
+            }
+            else if ( control.HasControls() )
+            {
+                var inner = FindMetaDescription( control );
+                if ( inner != "" ) { found = inner; }
+            }
+        }
+
+        return found;
+    }
+
+    void AddShareTag( string attribute, string key, string content )
     {
         var meta = new System.Web.UI.HtmlControls.HtmlMeta { Content = content };
-        meta.Attributes["property"] = property;
+        meta.Attributes[attribute] = key;
         Page.Header.Controls.Add( meta );
     }
 

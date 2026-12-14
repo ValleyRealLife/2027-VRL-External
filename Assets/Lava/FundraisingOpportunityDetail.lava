@@ -77,6 +77,16 @@
 {%- assign tripPhoto = trip | Attribute:'OpportunityPhoto','RawValue' | Trim -%}
 {%- assign tripGoal = trip | Attribute:'IndividualFundraisingGoal','RawValue' | AsDecimal | Default:0 -%}
 {%- assign registrationId = trip | Attribute:'RegistrationInstance','RawValue' | AsInteger | Default:0 -%}
+{%- comment -%}
+    Link previews: the trip's photo and summary (Layouts/Site.Master adds
+    the title, site name and card type, and the default image without a photo)
+{%- endcomment -%}
+{%- if tripPhoto != '' -%}
+  {%- capture tripShareImage %}{{ 'Global' | Page:'Scheme' }}://{{ 'Global' | Page:'Host' }}/GetImage.ashx?guid={{ tripPhoto }}&w=1200&h=630&mode=crop{% endcapture -%}
+  {{ tripShareImage | AddMetaTagToHead:'property','og:image' }}
+{%- endif -%}
+{%- assign tripShareText = tripSummary | StripHtml | HtmlDecode | Trim | Truncate:200 -%}
+{%- if tripShareText != '' %}{{ tripShareText | AddMetaTagToHead:'property','og:description' }}{% endif -%}
 
 {%- comment -%} Dates: "Mar 2 – 14, 2027", "Feb 26 – Mar 8, 2027", or across years in full {%- endcomment -%}
 {%- assign range = trip | Attribute:'OpportunityDateRange','RawValue' | Split:',' -%}
