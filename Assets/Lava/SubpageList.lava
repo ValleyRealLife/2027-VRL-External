@@ -5,13 +5,22 @@
     Block content:            {% include '~~/Assets/Lava/SubpageList.lava' %}
     Enabled Lava Commands:    RockEntity
 
-    Lists the current page's child pages, in nav order, as alternating image
-    cards (image left, then right, …). Pages set to never show in navigation
-    are skipped, the same rule the footer uses.
+    Lists the current page's child pages, in nav order, as cards. Pages set
+    to never show in navigation are skipped, the same rule the footer uses.
+
+    Card style (cardStyle, SETTINGS below; every landing page):
+      banner   each card as the Banner page header (PageHeaderStyle Banner):
+               the photo across the card, the title, description and button
+               over it at the bottom left on a dark wash. 3:1 from 900px,
+               16:9 on small tablets, 4:3 on phones (taller if the text needs
+               it); stacked on every screen
+      split    alternating image cards (image left, then right, …) with a
+               slanted image edge; phones: a swipe rail
 
     Per child page:
-      Image        page attribute PageImage (an image); without one, the panel
-                   shows a brand-green gradient instead
+      Image        page attribute PageImage (an image); without one, a
+                   gradient instead (split: light green; banner: ink to deep
+                   green, so the white text still reads)
       Title        the page title
       Description  the page's Description field (Page Properties → Advanced)
       Button       page attribute CallToAction (optional text); "Explore" if
@@ -22,6 +31,8 @@
 
     Styled by Styles/_landing.scss.
 {% endcomment %}
+{%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
+{%- assign cardStyle = 'banner' -%}{%- comment -%} 'banner' (as the Banner page header) or 'split' (alternating, slanted) {%- endcomment -%}
 {%- assign defaultCta = 'Explore' -%}
 {%- assign cardCount = 0 -%}
 {%- comment -%} The current page's id: CurrentPage, or the Page filter as a fallback {%- endcomment -%}
@@ -36,13 +47,22 @@
         {%- assign imageGuid = childPage | Attribute:'PageImage','RawValue' | Trim -%}
         {%- assign ctaText = childPage | Attribute:'CallToAction' | Trim -%}
         {%- if ctaText == '' %}{% assign ctaText = defaultCta %}{% endif -%}
-        {%- assign cardRemainder = cardCount | Modulo:2 %}
+        {%- assign cardRemainder = cardCount | Modulo:2 -%}
+        {%- if cardStyle == 'banner' %}
+    <article class="subpage-card subpage-card--banner" data-card>
+      <div class="subpage-card__media{% if imageGuid == '' %} subpage-card__media--empty{% endif %}">
+        {%- if imageGuid != '' %}
+        <img src="/GetImage.ashx?guid={{ imageGuid }}&w=1600" srcset="/GetImage.ashx?guid={{ imageGuid }}&w=800 800w, /GetImage.ashx?guid={{ imageGuid }}&w=1600 1600w, /GetImage.ashx?guid={{ imageGuid }}&w=2400 2400w" sizes="(min-width: 1240px) 1160px, 100vw" alt="" loading="lazy" decoding="async" />
+        {%- endif %}
+      </div>
+        {%- else %}
     <article class="subpage-card{% if cardRemainder == 0 %} subpage-card--flip{% endif %}" data-card>
       <div class="subpage-card__media{% if imageGuid == '' %} subpage-card__media--empty{% endif %}">
         {%- if imageGuid != '' %}
         <img src="/GetImage.ashx?guid={{ imageGuid }}&w=1200&h=800&mode=crop" alt="" />
         {%- endif %}
       </div>
+        {%- endif %}
       <div class="subpage-card__body">
         <h2 class="subpage-card__title"><a class="subpage-card__link" href="{{ childPage.Id | PageRoute }}" data-card-link>{{ childPage.PageTitle }}</a></h2>
         {%- if childPage.Description != empty %}
@@ -56,7 +76,7 @@
 {%- endcapture -%}
 
 {%- if cardCount > 0 %}
-<div class="subpages">
+<div class="subpages{% if cardStyle == 'banner' %} subpages--banner{% endif %}">
   {{ cardsHtml }}
 </div>
 {%- endif %}

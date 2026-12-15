@@ -5,7 +5,7 @@
 
     Block:                    an HTML block in the page's Main zone
     Block content:            {% include '~~/Assets/Lava/VolunteerListing.lava' %}
-    Enabled Lava Commands:    RockEntity
+    Enabled Lava Commands:    RockEntity (the photos use the photo shortcode)
 
     THE OPPORTUNITIES: active ones in connection type connectionTypeId, in the
     opportunities' order (drag to reorder in Rock), then by name. Each has a
@@ -16,8 +16,11 @@
     opportunities is left out. Opportunities without a team go in a last
     "More ways to serve" section. Each section: the team's divider, then a
     photo beside the list of its opportunities (sides alternate; phones:
-    photo on top). Photos: PLACEHOLDER (the green gradient) until the team
-    photos are chosen. The "On this page" jump list names the sections
+    photo on top). Photos: teamPhotos (SETTINGS) matches each team's name
+    (its defined value, as the divider shows it) to a Photo Gallery Pro photo,
+    placed with the photo shortcode in the theme's frame (width 430: the
+    frame is at most 427px wide). A team that isn't listed (a new or renamed
+    team) keeps the green placeholder until it's added. The "On this page" jump list names the sections
     (theme.js highlights the one being read); left out when there's only one.
 
     THE LIST: each opportunity's name is a row link to its page
@@ -25,8 +28,9 @@
     layout), opened in the pop-up (theme.js "Frame pop-up",
     data-volunteer-modal; the address carries ?opportunity=<id> while open).
 
-    CLOSING: who to ask when nothing fits (contactEmail). Until it's set, a
-    placeholder marks the spot.
+    CLOSING: who to ask when nothing fits (contactEmail). Until it's set,
+    nothing shows; showClosingPlaceholder true brings back the "Still to
+    come" placeholder that marks the spot (hidden 2026-12-14).
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
@@ -34,7 +38,10 @@
 {%- assign teamTypeId = 131 -%}
 {%- assign detailUrl = '/next-steps/volunteer/detail' -%}
 {%- assign otherHeading = 'More ways to serve' -%}
+{%- comment -%} Team photos: team name ^ Photo Gallery Pro photo Guid, | between; otherHeading's is the last section's {%- endcomment -%}
+{%- assign teamPhotos = 'Administration^ffd0428a-5bea-4f8b-af04-df958ddd0d40|Facilities & Safety^fafc84a5-4f32-40ef-a0cf-2055147381d7|Life Groups^3c92bebe-1f82-4d17-9fe1-35f845c84a5a|NextGen^843a68c6-0688-40ca-803a-20f3a849dde3|Outreach^681f3948-535d-49e9-9f0a-ad1924159440|Worship Experience^e434498d-15c4-417a-af21-a9139be857f5|Guest Experience^696b755c-9abf-4824-b30d-df15861f33de|Care^2391a2f6-5b9b-4210-825a-3c68a916541b|More ways to serve^fa916030-6b22-4b2d-8521-9ae7fb3d0190' | Split:'|' -%}
 {%- assign contactEmail = '' -%}{%- comment -%} e.g. volunteer@vrl.church: the closing's button {%- endcomment -%}
+{%- assign showClosingPlaceholder = false -%}{%- comment -%} true: show the "Still to come" placeholder while contactEmail is blank (hidden for now) {%- endcomment -%}
 {%- assign chevron = '<svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg>' -%}
 
 {%- connectionopportunity where:'ConnectionTypeId == {{ connectionTypeId }} && IsActive == true' sort:'Order, PublicName' securityenabled:'false' -%}
@@ -66,8 +73,17 @@
       {%- capture tocLink %}<li><a class="content-toc__link" href="#{{ sectionId }}">{{ team.Value }}</a></li>{% endcapture -%}
       {%- assign tocLinks = tocLinks | Append:tocLink %}
   <div class="sermons-divider" id="{{ sectionId }}"><h2>{{ team.Value }}</h2></div>
+      {%- assign teamPhoto = '' -%}
+      {%- for entry in teamPhotos -%}
+        {%- assign entryParts = entry | Split:'^' -%}
+        {%- if entryParts[0] == team.Value %}{% assign teamPhoto = entryParts[1] | Trim %}{% break %}{% endif -%}
+      {%- endfor %}
   <div class="volunteer-team{% if flip == 1 %} volunteer-team--flip{% endif %}">
+    {%- if teamPhoto != '' %}
+    <div class="volunteer-team__photo content-photo">{[ photo guid:'{{ teamPhoto }}' width:'430' ]}</div>
+    {%- else %}
     <figure class="volunteer-team__photo content-photo content-photo--placeholder" aria-hidden="true"></figure>
+    {%- endif %}
     <ul class="volunteer-team__list row-links" aria-label="{{ team.Value | Escape }} opportunities">
       {{ rows }}
     </ul>
@@ -93,8 +109,17 @@
     {%- capture tocLink %}<li><a class="content-toc__link" href="#serve-more">{{ otherHeading }}</a></li>{% endcapture -%}
     {%- assign tocLinks = tocLinks | Append:tocLink %}
   <div class="sermons-divider" id="serve-more"><h2>{{ otherHeading }}</h2></div>
+    {%- assign teamPhoto = '' -%}
+    {%- for entry in teamPhotos -%}
+      {%- assign entryParts = entry | Split:'^' -%}
+      {%- if entryParts[0] == otherHeading %}{% assign teamPhoto = entryParts[1] | Trim %}{% break %}{% endif -%}
+    {%- endfor %}
   <div class="volunteer-team{% if flip == 1 %} volunteer-team--flip{% endif %}">
+    {%- if teamPhoto != '' %}
+    <div class="volunteer-team__photo content-photo">{[ photo guid:'{{ teamPhoto }}' width:'430' ]}</div>
+    {%- else %}
     <figure class="volunteer-team__photo content-photo content-photo--placeholder" aria-hidden="true"></figure>
+    {%- endif %}
     <ul class="volunteer-team__list row-links" aria-label="{{ otherHeading }}">
       {{ rows }}
     </ul>
@@ -138,7 +163,7 @@
     </div>
     <a class="btn btn--primary" href="mailto:{{ contactEmail }}?subject=Volunteering">Email us</a>
   </section>
-  {%- else %}
+  {%- elsif showClosingPlaceholder %}
   <div class="content-placeholder">
     <p class="content-placeholder__label">Still to come</p>
     <p>Not sure where you fit? Who to contact when no role fits (set contactEmail in VolunteerListing.lava).</p>

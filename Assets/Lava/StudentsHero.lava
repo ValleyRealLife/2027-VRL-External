@@ -1,4 +1,9 @@
 {%- comment -%}
+  REPLACED (2026-12-15): the MediaBanner page header style now builds this
+  band from the page's properties (Partials/MediaBanner.lava gives the
+  Students route its theme). Once the Students page is on PageHeaderStyle
+  MediaBanner, delete this block; this file can go then too.
+
   STUDENTS HERO — the Students page's hero (Assets/Lava/Partials/
   VideoHero.lava, Styles/_video-hero.scss), as the other ministry pages', in
   the homepage VRL Students section's colours (heroTheme 'students': the

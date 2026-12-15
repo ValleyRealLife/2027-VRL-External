@@ -1,7 +1,8 @@
 // LANDING PAGES  (layout: Layouts/Landing.aspx · cards: Assets/Lava/SubpageList.lava)
 //
 // A section's landing page: the child pages list as alternating image cards
-// with a slanted image edge. (The page header is the shared one in _page.scss.)
+// with a slanted image edge, or (cardStyle 'banner') as Banner-header cards,
+// at the end of this file. (The page header is the shared one in _page.scss.)
 //
 // Mobile first: a horizontal swipe rail, one card plus a fifth of the next in
 // view; each card has its image on top (slanted along its bottom edge) and
@@ -152,4 +153,65 @@
     padding: var(--space-xl) var(--space-md) var(--space-xl) clamp(1.5rem, 3vw, 2.5rem);
   }
   .subpage-card--flip .subpage-card__cta { align-self: flex-start; }
+}
+
+// ---------------------------------------------------------------------------
+// Banner cards (SubpageList.lava cardStyle 'banner'): each card as the Banner
+// page header (.page-head--banner, _page.scss): the photo across the card,
+// the title, description and button over it at the bottom left on its dark
+// wash. 4:3 on phones, 16:9 from $bp-sm, 3:1 from $bp-md (of the list's
+// width); taller if the text needs it. Stacked on every screen (no rail).
+// ---------------------------------------------------------------------------
+.subpages--banner {
+  container-type: inline-size;   // 100cqi = the list's width
+  display: grid;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+}
+.subpage-card--banner {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: calc(100cqi * 3 / 4);
+  border: 0;
+  background: var(--brand-deep);
+  box-shadow: var(--shadow-md);
+}
+.subpage-card--banner > * { grid-area: 1 / 1; min-width: 0; }
+.subpage-card--banner .subpage-card__media { aspect-ratio: auto; height: 100%; clip-path: none; }
+.subpage-card--banner .subpage-card__media img { position: absolute; inset: 0; object-position: 50% 40%; }
+.subpage-card--banner .subpage-card__media--empty { background: linear-gradient(135deg, var(--ink) 0%, var(--brand-deep) 100%); }
+// The wash: the in-page banners' (.image-banner, _image-block.scss), darker
+// at the left under the text as well as at the bottom, so the words read over
+// any photo. Phones: the text covers more of the card, so the wash does too.
+.subpage-card--banner .subpage-card__body {
+  z-index: 1;
+  justify-content: flex-end;
+  padding: var(--space-lg) var(--space-lg);
+  background:
+    linear-gradient(to right, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.15) 70%, rgb(0 0 0 / 0) 100%),
+    linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.55) 55%, rgb(0 0 0 / 0.15) 100%);
+}
+// Phones: the description stops at three lines (the page itself has it all)
+.subpage-card--banner .subpage-card__desc {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.subpage-card--banner .subpage-card__title { color: var(--on-ink); text-wrap: balance; }
+.subpage-card--banner .subpage-card__desc { color: var(--on-ink); }
+.subpage-card--banner .subpage-card__cta { margin-top: var(--space-xs); }
+@media (min-width: #{$bp-sm}) {
+  .subpage-card--banner { min-height: calc(100cqi * 9 / 16); }
+}
+@media (min-width: #{$bp-md}) {
+  .subpage-card--banner { min-height: calc(100cqi / 3); }
+  .subpage-card--banner .subpage-card__body {
+    padding: var(--space-xl) var(--space-lg) var(--space-xl) clamp(1.5rem, 4vw, 3.5rem);
+    background:
+      linear-gradient(to right, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.35) 35%, rgb(0 0 0 / 0) 65%),
+      linear-gradient(to top right, rgb(0 0 0 / 0.75), rgb(0 0 0 / 0.25) 45%, rgb(0 0 0 / 0) 70%);
+  }
+  .subpage-card--banner .subpage-card__desc { display: block; -webkit-line-clamp: none; overflow: visible; }
+  .subpage-card--banner .subpage-card__cta { align-self: flex-start; margin-top: var(--space-xs); }
+}
+// Phones: the banners stack instead of the split cards' swipe rail
+@media (max-width: #{$bp-md - 1px}) {
+  .subpages--banner { display: grid; overflow: visible; margin-inline: 0; padding: 0; }
+  .subpages--banner .subpage-card { flex: none; }
 }

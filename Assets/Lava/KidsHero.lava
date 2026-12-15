@@ -1,4 +1,9 @@
 {%- comment -%}
+  REPLACED (2026-12-15): the MediaBanner page header style now builds this
+  band from the page's properties (Partials/MediaBanner.lava gives the
+  Kids route its theme). Once the Kids page is on PageHeaderStyle
+  MediaBanner, delete this block; this file can go then too.
+
   KIDS HERO — the Kids page's hero (Assets/Lava/Partials/VideoHero.lava,
   Styles/_video-hero.scss), as Renew's, Outreach's and Care's, in the homepage
   VRL Kids section's colours (heroTheme 'kids': the green field, scribbles

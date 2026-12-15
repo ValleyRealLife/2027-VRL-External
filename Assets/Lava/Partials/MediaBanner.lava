@@ -21,12 +21,43 @@
     RightSidebar) print it in the page header's place, without breadcrumbs;
     Site.Master also turns the header bar dark (as DarkHeader does).
 
+    Themed bands by route (bannerThemes, below): a page with one of these
+    routes (Page Properties → Routes) gets that band, the rest is the same.
+      ministries/kids       heroTheme 'kids': the homepage VRL Kids section's
+                            green field and scribbles; the VRL Kids wordmark
+                            as the title; "Birth through 5th grade" above it
+      ministries/students   heroTheme 'students': the homepage VRL Students
+                            section's charcoal and grain; "Middle school &
+                            high school" above the title
+    Every other page: the ink band. (These two replaced the Kids and Students
+    pages' own hero blocks, KidsHero.lava and StudentsHero.lava, 2026-12-15.)
+
     Review: ?hero=stacked shows the other VideoHero layout.
 {% endcomment %}
 
 {%- comment -%} The page itself (CurrentPage isn't among the merge fields at page load) {%- endcomment -%}
 {%- assign bannerPageId = 'Global' | Page:'Id' | AsInteger -%}
 {%- page id:'{{ bannerPageId }}' -%}{%- assign bannerPage = page -%}{%- endpage -%}
+
+{%- comment -%} The band by route: route ^ heroTheme, | between {%- endcomment -%}
+{%- assign bannerThemes = 'ministries/kids^kids|ministries/students^students' | Split:'|' -%}
+{%- assign heroTheme = '' -%}
+{%- for pageRoute in bannerPage.PageRoutes -%}
+    {%- assign routeText = pageRoute.Route | Trim | Downcase -%}
+    {%- for themeEntry in bannerThemes -%}
+        {%- assign themeParts = themeEntry | Split:'^' -%}
+        {%- if routeText == themeParts[0] %}{% assign heroTheme = themeParts[1] %}{% endif -%}
+    {%- endfor -%}
+{%- endfor -%}
+{%- assign heroKicker = '' -%}
+{%- assign heroTitleHtml = '' -%}
+{%- case heroTheme -%}
+    {%- when 'kids' -%}
+        {%- assign heroKicker = 'Birth through 5th grade' -%}
+        {%- capture heroTitleHtml -%}<img src="{{ '~~/Assets/Images/VRLKids.webp' | ResolveRockUrl }}" width="1389" height="252" alt="VRL Kids">{%- endcapture -%}
+    {%- when 'students' -%}
+        {%- assign heroKicker = 'Middle school & high school' -%}
+{%- endcase -%}
 
 {%- comment -%} Video: a media element (by Guid, as the Media Element field stores it,
      or by id), else an embed URL {%- endcomment -%}
