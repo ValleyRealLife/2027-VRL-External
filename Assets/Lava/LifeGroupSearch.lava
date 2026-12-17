@@ -63,6 +63,23 @@
     so no home address can be read from the page. The visitor's own location
     stays in their browser.
 
+    EVENT GROUPS (group type 129): some "groups" are events that need
+    registration. Each has a placeholder group of type 129 (GroupComp,
+    IsDropInGroup, HasChildcare and LifeGroupAffinity as Life Groups, plus
+    the calendar event: RelatedEventId, its Id, or EventItem, Rock's Event
+    Item attribute; RelatedEventId wins when both are set). It's a card
+    only while its event is active and approved and has an occurrence dated today or later,
+    past its PromotionStart, with registration open (a registration that's
+    active, inside its dates and not full, or a RegistrationLinks link); the
+    soonest such occurrence is used. The card: the occurrence's day in the
+    band (and for the days filter), its date and time, the group's
+    description (or the start of the event's Description, else its Summary),
+    always At VRL, childcare from the group's HasChildcare (as Life Groups),
+    no Full, and "View event" to the event page (/events/{occurrence}), not
+    the pop-up. The group must be active and public too, so it can be
+    switched off on its own.
+    LifeGroupAffinity isn't used (by any card) yet.
+
     SETTINGS below: the group type, whether full groups show (marked "Full"),
     the group page's address, colours by kind of group.
 {% endcomment %}
@@ -71,6 +88,10 @@
 {%- assign groupTypeId = 25 -%}
 {%- assign showFullGroups = false -%}{%- comment -%} true: full groups show, marked Full {%- endcomment -%}
 {%- assign groupDetailUrl = '/next-steps/find-a-group/details' -%}
+{%- comment -%} Event groups (EVENT GROUPS above): their group type, and the event page (route events/{EventOccurrenceId}) {%- endcomment -%}
+{%- assign eventGroupTypeId = 129 -%}
+{%- assign eventDetailUrl = '/events' -%}
+{%- assign todayInt = 'Now' | Date:'yyyyMMdd' | AsInteger -%}
 {%- assign colorByGroupType = true -%}{%- comment -%} false: every band is neutral grey (keep LifeGroupDetails.lava's the same) {%- endcomment -%}
 
 {%- assign dayNames = 'sunday,monday,tuesday,wednesday,thursday,friday,saturday' | Split:',' -%}
@@ -89,8 +110,82 @@
 
 {%- assign cardsHtml = '' -%}
 {%- assign cardCount = 0 -%}
-{%- group where:'GroupTypeId == {{ groupTypeId }} && IsActive == true && IsPublic == true && IsArchived == false' sort:'Name' limit:'500' securityenabled:'false' -%}
+{%- comment -%} Both types in one query (so the cards stay in name order); active, public and not archived are checked below {%- endcomment -%}
+{%- group where:'GroupTypeId == {{ groupTypeId }} || GroupTypeId == {{ eventGroupTypeId }}' sort:'Name' limit:'500' securityenabled:'false' -%}
 {%- for group in groupItems -%}
+  {%- if group.IsActive != true or group.IsPublic != true or group.IsArchived == true %}{% continue %}{% endif -%}
+
+  {%- comment -%}
+    An event group: its event (RelatedEventId) must be active and approved,
+    with an occurrence dated today or later (as the events lists), past its
+    PromotionStart, whose registration is open: a registration that's active,
+    inside its dates and not full, or a RegistrationLinks link. The soonest
+    such occurrence is the card's. None: no card.
+  {%- endcomment -%}
+  {%- assign isEventGroup = false -%}
+  {%- assign eventOccId = 0 -%}
+  {%- assign eventNext = '' -%}
+  {%- assign eventSummary = '' -%}
+  {%- if group.GroupTypeId == eventGroupTypeId -%}
+    {%- assign isEventGroup = true -%}
+    {%- comment -%} The event: RelatedEventId (an Id) wins; else the EventItem attribute (Rock's Event Item field, which stores the event's Guid) {%- endcomment -%}
+    {%- assign relatedEventId = group | Attribute:'RelatedEventId','RawValue' | Trim | AsInteger | Default:0 -%}
+    {%- if relatedEventId == 0 -%}
+      {%- assign eventItemGuid = group | Attribute:'EventItem','RawValue' | Trim -%}
+      {%- if eventItemGuid != '' -%}
+        {%- eventitem where:'Guid == "{{ eventItemGuid }}"' limit:'1' securityenabled:'false' -%}
+          {%- for eventItemMatch in eventitemItems %}{% assign relatedEventId = eventItemMatch.Id %}{% endfor -%}
+        {%- endeventitem -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if relatedEventId > 0 -%}
+    {%- eventitem id:'{{ relatedEventId }}' securityenabled:'false' -%}
+      {%- if eventitem and eventitem.IsActive == true and eventitem.IsApproved == true -%}
+        {%- comment -%} The card's text when the group has none: the event's Description (HTML, stripped; the card cuts it to 32 words), else its Summary {%- endcomment -%}
+        {%- assign eventSummary = eventitem.Description | StripHtml | Replace:'&nbsp;',' ' | Trim -%}
+        {%- if eventSummary == '' %}{% assign eventSummary = eventitem.Summary | StripHtml | Trim %}{% endif -%}
+        {%- for occ in eventitem.EventItemOccurrences -%}
+          {%- assign occNext = occ.NextStartDateTime -%}
+          {%- if occNext == null or occNext == '' %}{% continue %}{% endif -%}
+          {%- assign occDay = occNext | Date:'yyyyMMdd' | AsInteger -%}
+          {%- if occDay < todayInt %}{% continue %}{% endif -%}
+          {%- if eventNext != '' %}{% assign occVsBest = eventNext | DateDiff:occNext,'m' %}{% if occVsBest >= 0 %}{% continue %}{% endif %}{% endif -%}
+          {%- assign occPromo = occ | Attribute:'PromotionStart','RawValue' | Trim -%}
+          {%- if occPromo != '' %}{% assign occUntilPromo = 'Now' | DateDiff:occPromo,'m' %}{% if occUntilPromo > 0 %}{% continue %}{% endif %}{% endif -%}
+          {%- comment -%} Registration open? A RegistrationLinks link, or an open registration {%- endcomment -%}
+          {%- assign occOpen = false -%}
+          {%- assign occLinks = occ | Attribute:'RegistrationLinks','Object' -%}
+          {%- for linkItem in occLinks.AttributeMatrixItems -%}
+            {%- assign linkItemUrl = linkItem | Attribute:'RegistrationLink' | Trim -%}
+            {%- if linkItemUrl != '' %}{% assign occOpen = true %}{% break %}{% endif -%}
+          {%- endfor -%}
+          {%- if occOpen == false -%}
+            {%- for linkage in occ.Linkages -%}
+              {%- assign instance = linkage.RegistrationInstance -%}
+              {%- if instance == null or instance.IsActive != true %}{% continue %}{% endif -%}
+              {%- if instance.StartDateTime %}{% assign untilStart = 'Now' | DateDiff:instance.StartDateTime,'m' %}{% if untilStart > 0 %}{% continue %}{% endif %}{% endif -%}
+              {%- if instance.EndDateTime %}{% assign untilEnd = 'Now' | DateDiff:instance.EndDateTime,'m' %}{% if untilEnd < 0 %}{% continue %}{% endif %}{% endif -%}
+              {%- assign maxAttendees = instance.MaxAttendees | Default:0 | AsInteger -%}
+              {%- if maxAttendees > 0 -%}
+                {%- assign registrantCount = 0 -%}
+                {%- for registration in instance.Registrations -%}
+                  {%- if registration.IsTemporary == true %}{% continue %}{% endif -%}
+                  {%- for registrant in registration.Registrants -%}
+                    {%- if registrant.OnWaitList != true %}{% assign registrantCount = registrantCount | Plus:1 %}{% endif -%}
+                  {%- endfor -%}
+                {%- endfor -%}
+                {%- if registrantCount >= maxAttendees %}{% continue %}{% endif -%}
+              {%- endif -%}
+              {%- assign occOpen = true -%}{%- break -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- if occOpen %}{% assign eventNext = occNext %}{% assign eventOccId = occ.Id %}{% endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endeventitem -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if isEventGroup and eventOccId == 0 %}{% continue %}{% endif -%}
 
   {%- comment -%} Full: capacity set and reached {%- endcomment -%}
   {%- assign isFull = false -%}
@@ -103,6 +198,7 @@
     {%- endfor -%}
     {%- if activeMembers >= capacity %}{% assign isFull = true %}{% endif -%}
   {%- endif -%}
+  {%- if isEventGroup %}{% assign isFull = false %}{% endif -%}
   {%- if isFull and showFullGroups == false %}{% continue %}{% endif -%}
 
   {%- comment -%} Who: GroupComp's values as keys (mixed, men, women, young-adult) {%- endcomment -%}
@@ -137,6 +233,7 @@
     {%- assign altStart = altSignup | Slice:0,4 | Downcase -%}
     {%- if altStart == 'http' %}{% unless altSignup contains 'vrl.church' %}{% assign altExternal = true %}{% endunless %}{% endif -%}
   {%- endif -%}
+  {%- if isEventGroup %}{% assign altSignup = '' %}{% endif -%}
 
   {%- comment -%} Days: DaysOfWeek, or the schedule's text when it's empty {%- endcomment -%}
   {%- assign schedText = group.Schedule.FriendlyScheduleText | Default:'' | Trim -%}
@@ -157,6 +254,13 @@
   {%- assign schedText = schedText | Replace:'Weekly: ','' -%}
   {%- capture startTime %}{{ group.Schedule.StartTimeOfDay }}{% endcapture -%}
   {%- assign startTime = startTime | Trim | Slice:0,5 -%}
+  {%- comment -%} An event group: the day of its next occurrence, and that date and time {%- endcomment -%}
+  {%- if isEventGroup -%}
+    {%- assign dayKeys = eventNext | Date:'dddd' | Downcase -%}
+    {%- assign dayShort = eventNext | Date:'ddd' -%}
+    {%- capture schedText %}{{ eventNext | Date:'ddd, MMM d' }} at {{ eventNext | Date:'h:mm tt' }}{% endcapture -%}
+    {%- assign startTime = eventNext | Date:'HH:mm' -%}
+  {%- endif -%}
 
   {%- comment -%} Childcare, drop in {%- endcomment -%}
   {%- assign childcareText = group | Attribute:'HasChildcare' | Downcase | Trim -%}
@@ -196,6 +300,8 @@
       {%- assign lng = groupLocation.Longitude | Format:'0.00' -%}
     {%- endif -%}
   {%- endif -%}
+  {%- comment -%} An event group: always At VRL {%- endcomment -%}
+  {%- if isEventGroup %}{% assign onCampus = true %}{% assign areaName = '' %}{% assign lat = '' %}{% assign lng = '' %}{% endif -%}
 
   {%- capture card -%}
   <li class="group-card{% if dropInKey == 'yes' %} group-card--dropin{% endif %}"{% if toneKey != '' %} data-tone="{{ toneKey }}"{% endif %} data-card data-who="{{ compKeys | Trim }}" data-days="{{ dayKeys | Trim }}" data-childcare="{{ childcareKey }}" data-dropin="{{ dropInKey }}" data-where="{% if onCampus %}campus{% else %}offsite{% endif %}" data-time="{{ startTime }}"{% if lat != '' %} data-lat="{{ lat }}" data-lng="{{ lng }}"{% endif %}>
@@ -208,7 +314,9 @@
       <p class="group-card__kind">{{ kindText }}</p>
       {%- endif %}
     </div>
-    {%- if altSignup != '' %}
+    {%- if isEventGroup %}
+    <h3 class="group-card__title"><a href="{{ eventDetailUrl }}/{{ eventOccId }}" data-card-link>{{ group.Name }}</a></h3>
+    {%- elsif altSignup != '' %}
     <h3 class="group-card__title"><a href="{{ altSignup | Escape }}"{% if altExternal %} target="_blank" rel="noopener"{% endif %} data-card-link>{{ group.Name }}</a></h3>
     {%- else %}
     <h3 class="group-card__title"><a href="{{ groupDetailUrl }}?GroupId={{ group.Id }}" data-card-link data-group-modal="{{ group.Id }}">{{ group.Name }}</a></h3>
@@ -217,6 +325,7 @@
       {%- if isFull %}<li class="group-card__full">Full</li>{% endif -%}
     </ul>
     {%- assign description = group.Description | StripHtml | Trim -%}
+    {%- if isEventGroup and description == '' %}{% assign description = eventSummary %}{% endif -%}
     {%- if description != '' %}
     <p class="group-card__desc">{{ description | TruncateWords:32 }}</p>
     {%- endif %}
@@ -227,7 +336,9 @@
       <li>{{ pinIcon }} {% if onCampus %}At VRL{% elsif areaName != '' %}{{ areaName }}{% else %}Ask for the location{% endif %}<span class="group-card__distance" data-gf-distance></span></li>
     </ul>
     <div class="group-card__foot">
-      {%- if altSignup != '' %}
+      {%- if isEventGroup %}
+      <span class="group-card__cta" aria-hidden="true">View event <svg width="14" height="14"><use href="#i-arrow-right"/></svg></span>
+      {%- elsif altSignup != '' %}
       <span class="group-card__cta" aria-hidden="true">Sign up <svg width="14" height="14"><use href="#i-arrow-up-right"/></svg></span>
       {%- else %}
       <span class="group-card__cta" aria-hidden="true">View group <svg width="14" height="14"><use href="#i-arrow-right"/></svg></span>

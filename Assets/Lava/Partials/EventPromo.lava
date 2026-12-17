@@ -19,7 +19,8 @@
       promoButtonText    the button (default: "Sign up for <event name>")
 
     Renders NOTHING unless the event is scheduled: active, approved, and with
-    a next date no more than 30 minutes past (as the events list). To hide a
+    a next date of today or later (as the events list; see
+    EventVisibleOccurrences.lava for why it's the date, not the time). To hide a
     section with it, capture the include and test the result:
 
         {%- capture promoHtml %}{% include '…/EventPromo.lava' %}{% endcapture -%}
@@ -29,16 +30,17 @@
 {%- assign promoOccurrenceId = promoOccurrenceId | AsInteger | Default:0 -%}
 {%- assign promoButtonText = promoButtonText | Default:'' | Trim -%}
 {%- assign promoEventItemId = promoEventItemId | AsInteger | Default:0 -%}
+{%- assign promoToday = 'Now' | Date:'yyyyMMdd' | AsInteger -%}
 {%- if promoEventItemId > 0 -%}
-  {%- comment -%} The event's soonest occurrence still within 30 minutes of starting {%- endcomment -%}
+  {%- comment -%} The event's soonest occurrence dated today or later {%- endcomment -%}
   {%- assign promoOccurrenceId = 0 -%}
   {%- assign promoBest = '' -%}
   {%- eventitemoccurrence where:'EventItemId == {{ promoEventItemId }}' securityenabled:'false' -%}
     {%- for promoOcc in eventitemoccurrenceItems -%}
       {%- assign promoOccNext = promoOcc.NextStartDateTime -%}
       {%- if promoOccNext -%}
-        {%- assign promoOccAway = 'Now' | DateDiff:promoOccNext,'m' -%}
-        {%- if promoOccAway >= -30 -%}
+        {%- assign promoOccDay = promoOccNext | Date:'yyyyMMdd' | AsInteger -%}
+        {%- if promoOccDay >= promoToday -%}
           {%- if promoBest == '' -%}
             {%- assign promoBest = promoOccNext -%}{%- assign promoOccurrenceId = promoOcc.Id -%}
           {%- else -%}
@@ -55,8 +57,8 @@
 {%- eventitemoccurrence id:'{{ promoOccurrenceId }}' securityenabled:'false' -%}
   {%- assign promoEvent = eventitemoccurrence.EventItem -%}
   {%- if eventitemoccurrence and promoEvent.IsActive and promoEvent.IsApproved and eventitemoccurrence.NextStartDateTime -%}
-    {%- assign promoMinutesAway = 'Now' | DateDiff:eventitemoccurrence.NextStartDateTime,'m' -%}
-    {%- if promoMinutesAway >= -30 -%}
+    {%- assign promoDay = eventitemoccurrence.NextStartDateTime | Date:'yyyyMMdd' | AsInteger -%}
+    {%- if promoDay >= promoToday -%}
     {%- if promoButtonText == '' %}{% assign promoButtonText = 'Sign up for ' | Append:promoEvent.Name %}{% endif -%}
   <div class="content-promo" data-card{% if promoEvent.Photo.Guid %} style="--promo-bg: url('/GetImage.ashx?guid={{ promoEvent.Photo.Guid }}&amp;w=400')"{% endif %}>
     {%- if promoEvent.Photo.Guid %}

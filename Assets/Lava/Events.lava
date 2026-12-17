@@ -26,7 +26,7 @@
                    included, so filtering still finds them.
 
     One card per event: its next occurrence on calendar `calendarId`; it
-    stays listed until 30 minutes after it starts (the shared partial).
+    stays listed all day on the day it happens (the shared partial).
     Promotion: an occurrence with a PromotionStart in the future is hidden
     until then; once it passes, the card gets a "New" sticker until the end
     of the next day. Empty PromotionStart = shown, no sticker.

@@ -1,0 +1,289 @@
+{% comment %}
+    TEST CHECKLIST — TEMPORARY, for the site review. The testers' task list,
+    in one place for both spots that show it:
+      - the Start Here page (StartHere.lava):      testListPlace 'page' (read only)
+      - the TEST THIS tab's panel on every page
+        (GiveSiteFeedback.lava):                  testListPlace 'panel'
+    Set testListPlace before the include:
+      {% assign testListPlace = 'panel' %}{% include '~~/Assets/Lava/Partials/TestChecklist.lava' %}
+
+    Each task is key^text, or key^text^login for one that needs someone
+    logged in. The key is what's saved, so changing a task's words keeps
+    its tick; give a new task a new key.
+
+    The page shows the tasks numbered, for reading (nothing to tick). The
+    panel is the checklist. There, without a logged-in person (CurrentPerson),
+    the ^login tasks are greyed out and can't be ticked, with a note to log
+    in under the first task. The note has no link: finding the Login link
+    is part of the test. Logged in, the first task (account) is ticked
+    for them the first time a page loads (once, so unticking it sticks;
+    Start over resets that). Once all the tasks are ticked, the panel hides
+    them (the progress bar and Start over stay) and shows "All done" and
+    the extra credit tasks (testExtras; not counted). Keep
+    the panel's block uncached (Cache Duration 0)
+    so this is worked out for each visitor.
+
+    Ticks are saved in this browser's localStorage (vrl-test-checklist),
+    shared by the panels in other open tabs. The first
+    unticked task is "up next" (highlighted); ticking one moves that on to
+    the next, and in the panel scrolls it into view. "Start over" clears
+    them. Nothing is sent anywhere.
+
+    Self-contained like GiveSiteFeedback.lava: styles and script are here.
+    The script runs once per page even if the list is shown twice.
+{% endcomment %}
+{%- capture testItems -%}
+account^Log in and view your account, family, and giving information|
+times^Find this week's service times, office hours, and playground hours^login|
+group^Find a Life Group and get to its sign-up form^login|
+care^Find where to get help from the care team^login|
+message^Start watching a message and download its study questions^login|
+events^Filter upcoming events by audience and pick one that interests you^login|
+prayer^Submit a prayer request^login|
+volunteer^Find a volunteer opportunity and its interest form^login|
+staff^Filter the staff page to one person and find their email^login|
+spotify^Find the VRL Spotify playlist^login
+{%- endcapture -%}
+{%- assign testItems = testItems | Split:'|' -%}
+{%- comment -%} Extra credit: in the panel, only once all the tasks above are ticked; not counted in "x of 10" {%- endcomment -%}
+{%- capture testExtras -%}
+feedback^Submit feedback about the site using the bug tracker, if you haven't yet|
+android^Send new.vrl.church/start to an Android friend :)
+{%- endcapture -%}
+{%- assign testExtras = testExtras | Split:'|' -%}
+{%- assign testItemCount = testItems | Size -%}
+{%- assign testListPlace = testListPlace | Default:'page' -%}
+{%- if testListPlace == 'page' -%}
+{%- comment -%} The Start Here page: for reading, numbered, nothing to tick {%- endcomment -%}
+<ol class="test-list test-list--page">
+  {%- for item in testItems %}
+  {%- assign itemParts = item | Trim | Split:'^' %}
+  <li class="test-list__item"><span class="test-list__num" aria-hidden="true">{{ forloop.index }}</span><span class="test-list__text">{{ itemParts[1] }}</span></li>
+  {%- endfor %}
+</ol>
+{%- else -%}
+{%- comment -%} The panel: tick as you go. Tasks marked ^login need someone logged in (CurrentPerson); without, they're greyed out and can't be ticked. {%- endcomment -%}
+{%- assign testLoggedIn = false -%}
+{%- if CurrentPerson and CurrentPerson.Id > 0 %}{% assign testLoggedIn = true %}{% endif -%}
+<div class="test-list test-list--{{ testListPlace }}" data-test-list{% if testLoggedIn %} data-test-auto="account"{% endif %}>
+  <div class="test-list__progress">
+    <span class="test-list__bar" aria-hidden="true"><span data-test-bar></span></span>
+    <span class="test-list__count"><b data-test-done>0</b> of {{ testItemCount }} done</span>
+    <button class="test-list__reset" type="button" data-test-reset hidden>Start over</button>
+  </div>
+  <ol class="test-list__items">
+    {%- for item in testItems %}
+    {%- assign itemParts = item | Trim | Split:'^' %}
+    {%- assign itemLocked = false %}
+    {%- if itemParts[2] == 'login' and testLoggedIn == false %}{% assign itemLocked = true %}{% endif %}
+    <li class="test-list__item{% if itemLocked %} is-locked{% endif %}" data-test-key="{{ itemParts[0] }}">
+      <label class="test-list__row">
+        <input class="test-list__check" type="checkbox"{% if itemLocked %} disabled{% endif %} />
+        <span class="test-list__box" aria-hidden="true"><svg width="14" height="14"><use href="#i-check"/></svg></span>
+        <span class="test-list__text">{{ itemParts[1] }}</span>
+        <span class="test-list__next">Up next</span>
+      </label>
+    </li>
+    {%- if forloop.first and testLoggedIn == false %}
+    <li class="test-list__login">
+      <svg width="18" height="18" aria-hidden="true"><use href="#i-lock"/></svg>
+      <span>Log in to tick off the tasks below.</span>
+    </li>
+    {%- endif %}
+    {%- endfor %}
+  </ol>
+  <div class="test-list__all" data-test-all hidden>
+    <p><strong>All done. Thank you!</strong> Up for some extra credit?</p>
+    <ol class="test-list__extra">
+      {%- for item in testExtras %}
+      {%- assign itemParts = item | Trim | Split:'^' %}
+      <li class="test-list__item" data-test-key="{{ itemParts[0] }}">
+        <label class="test-list__row">
+          <input class="test-list__check" type="checkbox" />
+          <span class="test-list__box" aria-hidden="true"><svg width="14" height="14"><use href="#i-check"/></svg></span>
+          <span class="test-list__text">{{ itemParts[1] }}</span>
+        </label>
+      </li>
+      {%- endfor %}
+    </ol>
+  </div>
+</div>
+{%- endif %}
+
+<style>
+  .test-list { --tl-brand: var(--brand, #8cc63f); --tl-ink: var(--ink, #111); }
+  .test-list__progress { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin-bottom: 0.875rem; }
+  .test-list__bar { flex: 1 1 100%; height: 0.375rem; border-radius: 999px; background: var(--surface, #eee); overflow: hidden; }
+  .test-list__bar > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--tl-brand); transition: width 0.3s ease-out; }
+  .test-list__count { font-size: 0.875rem; color: var(--text-secondary, #555); }
+  .test-list__count b { color: var(--text, #111); }
+  .test-list__reset {
+    margin-left: auto; padding: 0; border: 0; background: none;
+    font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--brand-text, #3f6212);
+    text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer;
+  }
+  .test-list__items { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .test-list__row {
+    position: relative;
+    display: flex; gap: 0.75rem; align-items: flex-start;
+    margin: 0; padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    font-weight: 400; line-height: 1.45; color: var(--text, #111);
+    cursor: pointer;
+    transition: background-color 0.2s ease-out;
+  }
+  .test-list__row:hover { background: var(--surface, #f2f2f2); }
+  .test-list__check { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .test-list__box {
+    flex: none; display: grid; place-items: center;
+    width: 1.375rem; height: 1.375rem; margin-top: 0.0625rem;
+    border: 2px solid var(--tl-brand); border-radius: 0.375rem;
+    background: #fff; color: transparent;
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+  }
+  .test-list__check:focus-visible + .test-list__box { outline: 3px solid var(--brand-deep, #3a5a12); outline-offset: 2px; }
+  .test-list__text { flex: 1 1 auto; }
+  .test-list__next {
+    display: none; flex: none; align-self: center;
+    padding: 0.125rem 0.5rem; border-radius: 999px;
+    background: var(--tl-brand); color: var(--tl-ink);
+    font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  /* Up next: the first task not yet ticked */
+  .test-list__item.is-current .test-list__row { background: color-mix(in oklch, var(--tl-brand) 16%, #fff); }
+  .test-list__item.is-current .test-list__text { font-weight: 600; }
+  .test-list__item.is-current .test-list__next { display: inline-block; }
+  .test-list__item.is-arrived .test-list__row { animation: test-list-arrive 0.6s ease-out; }
+  @keyframes test-list-arrive { from { box-shadow: 0 0 0 4px color-mix(in oklch, var(--tl-brand) 60%, transparent); } to { box-shadow: 0 0 0 4px transparent; } }
+  /* Done */
+  .test-list__item.is-done .test-list__box { background: var(--tl-brand); color: var(--tl-ink); }
+  .test-list__item.is-done .test-list__text { color: var(--text-muted, #777); text-decoration: line-through; text-decoration-color: color-mix(in oklch, currentColor 50%, transparent); }
+  .test-list.is-complete .test-list__items { display: none; }
+  .test-list__all { margin: 0.875rem 0 0; padding: 0.75rem 0.25rem 0.25rem; border-radius: 0.75rem; background: color-mix(in oklch, var(--tl-brand) 16%, #fff); line-height: 1.5; }
+  .test-list__all > p { margin: 0 0.75rem 0.25rem; }
+  .test-list__extra { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .test-list__extra .test-list__row:hover { background: color-mix(in oklch, var(--tl-brand) 24%, #fff); }
+
+  /* Not logged in: the tasks that need it, greyed out, and a note to log in (no link: finding Login is part of the test) */
+  .test-list__item.is-locked .test-list__row { cursor: not-allowed; }
+  .test-list__item.is-locked .test-list__row:hover { background: none; }
+  .test-list__item.is-locked .test-list__text { color: var(--text-muted, #888); }
+  .test-list__item.is-locked .test-list__box { border-color: var(--border, #ccc); background: var(--surface, #f2f2f2); }
+  .test-list__item.is-locked.is-done .test-list__box { background: var(--border, #ccc); }
+  .test-list__login {
+    display: flex; gap: 0.5rem; align-items: center;
+    margin: 0.25rem 0; padding: 0.625rem 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--surface, #f2f2f2);
+    font-size: 0.9375rem; line-height: 1.4; color: var(--text-secondary, #555);
+  }
+  .test-list__login svg { flex: none; color: var(--text-muted, #777); }
+
+  /* On the Start Here page: for reading. A numbered card, two columns from tablets */
+  .test-list--page {
+    display: grid; gap: 0.25rem 1.5rem;
+    margin: 0; padding: 1.25rem clamp(1rem, 3vw, 1.5rem);
+    border-radius: var(--radius-xl, 1.5rem);
+    background: var(--bg-elevated, #fff);
+    box-shadow: var(--shadow-sm);
+    list-style: none;
+  }
+  .test-list--page .test-list__item { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.5rem 0.25rem; line-height: 1.45; }
+  .test-list__num {
+    flex: none; display: grid; place-items: center;
+    width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    background: color-mix(in oklch, var(--tl-brand) 22%, #fff); color: var(--brand-deep, #3a5a12);
+    font-size: 0.75rem; font-weight: 800;
+  }
+  @media (min-width: 768px) {
+    .test-list--page { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .test-list__bar > span, .test-list__row, .test-list__box { transition: none; }
+    .test-list__item.is-arrived .test-list__row { animation: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    if (window.vrlTestList) return;
+    window.vrlTestList = true;
+    var KEY = 'vrl-test-checklist';
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var read = function () {
+      try { var v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (err) { return []; }
+    };
+    var write = function (done) { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (err) { /* this visit only */ } };
+
+    // Paint every list (and the TEST THIS tab's count) from what's saved
+    var render = function () {
+      var done = read(), count = 0, total = 0;
+      document.querySelectorAll('[data-test-list]').forEach(function (list) {
+        var current = null, n = 0, items = list.querySelectorAll('.test-list__items > [data-test-key]');
+        list.querySelectorAll('.test-list__extra [data-test-key]').forEach(function (li) {
+          var on = done.indexOf(li.getAttribute('data-test-key')) > -1;
+          li.classList.toggle('is-done', on);
+          li.querySelector('input').checked = on;
+        });
+        items.forEach(function (li) {
+          var on = done.indexOf(li.getAttribute('data-test-key')) > -1;
+          li.classList.toggle('is-done', on);
+          li.querySelector('input').checked = on;
+          li.classList.remove('is-current');
+          if (on) n += 1; else if (!current && !li.classList.contains('is-locked')) current = li;
+        });
+        if (current) current.classList.add('is-current');
+        list.querySelector('[data-test-bar]').style.width = (items.length ? n / items.length * 100 : 0) + '%';
+        list.querySelector('[data-test-reset]').hidden = n === 0;
+        list.querySelector('[data-test-all]').hidden = n < items.length;
+        list.classList.toggle('is-complete', items.length > 0 && n === items.length);   // the tasks give way to the extra credit
+        count = n; total = items.length;
+      });
+      document.querySelectorAll('[data-test-done]').forEach(function (el) { el.textContent = count; });
+      document.querySelectorAll('[data-test-total]').forEach(function (el) { el.textContent = total; });
+    };
+
+    document.addEventListener('change', function (e) {
+      var box = e.target.closest('.test-list__check');
+      if (!box) return;
+      var li = box.closest('[data-test-key]'), key = li.getAttribute('data-test-key');
+      var done = read().filter(function (k) { return k !== key; });
+      if (box.checked) done.push(key);
+      write(done);
+      render();
+      // Ticked: on to the next one (in the panel, scrolled into view)
+      if (!box.checked) return;
+      var list = li.closest('[data-test-list]'), next = list.querySelector('.is-current');
+      var inPanel = !!li.closest('.test-list--panel'), smooth = reduced.matches ? 'auto' : 'smooth';
+      if (!next) {   // the last one: show the extra credit
+        var all = list.querySelector('[data-test-all]');
+        if (inPanel && !all.hidden && !li.closest('[data-test-all]')) all.scrollIntoView({ block: 'nearest', behavior: smooth });
+        return;
+      }
+      next.classList.remove('is-arrived'); void next.offsetWidth; next.classList.add('is-arrived');
+      if (inPanel) next.scrollIntoView({ block: 'nearest', behavior: smooth });
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-test-reset]')) return;
+      write([]);
+      try { localStorage.removeItem(AUTO); } catch (err) { /* nothing to clear */ }
+      render();
+    });
+    // Logged in: tick "Log in…" (the list's data-test-auto) for them, once.
+    // Unticking it then sticks; Start over clears the once.
+    var AUTO = KEY + '-auto';
+    var auto = document.querySelector('[data-test-auto]');
+    if (auto) {
+      try {
+        if (!localStorage.getItem(AUTO)) {
+          var autoKey = auto.getAttribute('data-test-auto'), autoDone = read();
+          if (autoDone.indexOf(autoKey) < 0) { autoDone.push(autoKey); write(autoDone); }
+          localStorage.setItem(AUTO, '1');
+        }
+      } catch (err) { /* no storage: nothing to keep */ }
+    }
+    // Ticked in another tab: catch up
+    window.addEventListener('storage', function (e) { if (e.key === KEY) render(); });
+    render();
+  })();
+</script>

@@ -59,8 +59,8 @@
   The event card (Partials/EventPromo.lava, as MSM and HSM on Students and
   Rooted on Life Groups): the event's photo over a frosted bar with its next
   date and Save your seat, the whole card linking to /events/{id}. It shows
-  while the event is scheduled: active, approved, and a next date no more
-  than 30 minutes past.
+  while the event is scheduled: active, approved, and a next date of today
+  or later.
   firstStepEventId is the calendar event (Event Detail in Rock admin); the
   card uses whichever of its occurrences is next. While none is scheduled, a
   stand-in card in the same style says "First Sunday of the month" and its

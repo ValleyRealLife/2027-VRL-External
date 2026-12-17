@@ -37,11 +37,11 @@
 {%- comment -%}
   "Now" is Rock's clock (local time, as NextStartDateTime and PromotionStart
   are stored), not the SQL server's GETDATE(), which runs on UTC. An event
-  stays listed until listedAfterStartMinutes after it starts (as the events
-  page, Partials/EventVisibleOccurrences.lava).
+  stays listed all day on the day it happens (as the events page; why:
+  Partials/EventVisibleOccurrences.lava).
 {%- endcomment -%}
 {%- assign rockNow = 'Now' | Date:'yyyy-MM-ddTHH:mm:ss' -%}
-{%- assign listedAfterStartMinutes = 30 -%}
+{%- assign rockToday = 'Now' | Date:'yyyy-MM-dd' -%}
 {% sql return:'events' securityenabled:'false' %}
     SELECT TOP ({{ maxCards }})
         eio.[Id] AS [OccurrenceId],
@@ -78,7 +78,7 @@
             INNER JOIN [EntityType] et ON et.[Id] = a.[EntityTypeId]
             WHERE av.[EntityId] = o.[Id] AND et.[Name] = 'Rock.Model.EventItemOccurrence' AND a.[Key] = 'PromotionStart'
         ) p
-        WHERE o.[NextStartDateTime] >= DATEADD(minute, -{{ listedAfterStartMinutes }}, CAST('{{ rockNow }}' AS datetime2))
+        WHERE o.[NextStartDateTime] >= CAST('{{ rockToday }}' AS datetime2)
           AND (p.[PromotionStart] IS NULL OR p.[PromotionStart] <= CAST('{{ rockNow }}' AS datetime2))
     ) eio
     INNER JOIN [EventItem] ei ON eio.[EventItemId] = ei.[Id]

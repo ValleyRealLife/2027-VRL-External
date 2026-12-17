@@ -9,9 +9,12 @@
 
     [nextOcc]: upcoming occurrences whose PromotionStart (an Event Item
     Occurrence attribute, date/time) is empty or has passed, numbered per
-    event (rn = 1 is the next one). An occurrence stays listed until
-    `listedAfterStartMinutes` (30) after it starts, so it's still at the top
-    of the list while people are arriving. IsNew = 1 from PromotionStart until the
+    event (rn = 1 is the next one). An occurrence stays listed all day on
+    the day it happens (its date is today or later, by Rock's clock).
+    Not "until it starts": Rock stores NextStartDateTime and only rolls a
+    repeating event's on to its next date overnight (the cleanup job), so a
+    time cut-off hid weekly events from their start until the next morning,
+    with no later date to show instead (2026-12-16). IsNew = 1 from PromotionStart until the
     end of the following day (live at 4 pm Monday = New until midnight Tuesday
     night). HomeEvents.lava has the same rule inline.
 
@@ -22,7 +25,7 @@
 {% endcomment %}
 {%- assign promotionKey = promotionKey | Default:'PromotionStart' -%}
 {%- assign rockNow = 'Now' | Date:'yyyy-MM-ddTHH:mm:ss' -%}
-{%- assign listedAfterStartMinutes = 30 -%}
+{%- assign rockToday = 'Now' | Date:'yyyy-MM-dd' -%}
     [promo] AS (
         SELECT av.[EntityId] AS [OccurrenceId],
                COALESCE(av.[ValueAsDateTime], TRY_CONVERT(datetime2, NULLIF(av.[Value], ''))) AS [PromotionStart]
@@ -40,6 +43,6 @@
             ROW_NUMBER() OVER (PARTITION BY eio.[EventItemId] ORDER BY eio.[NextStartDateTime] ASC) AS [rn]
         FROM [EventItemOccurrence] eio
         LEFT JOIN [promo] p ON p.[OccurrenceId] = eio.[Id]
-        WHERE eio.[NextStartDateTime] >= DATEADD(minute, -{{ listedAfterStartMinutes }}, CAST('{{ rockNow }}' AS datetime2))
+        WHERE eio.[NextStartDateTime] >= CAST('{{ rockToday }}' AS datetime2)
           AND (p.[PromotionStart] IS NULL OR p.[PromotionStart] <= CAST('{{ rockNow }}' AS datetime2))
     )

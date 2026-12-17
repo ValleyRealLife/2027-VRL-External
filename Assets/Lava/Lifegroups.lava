@@ -142,7 +142,7 @@
   a sign-up button, the whole card linking to /events/{id}
   (Assets/Lava/Partials/EventPromo.lava).
   Shown only while it's scheduled: the event is active and approved and has
-  a next date no more than 30 minutes past (as the events list). Otherwise
+  a next date of today or later (as the events list). Otherwise
   the section and its subnav link are left out. Point rootedOccurrenceId at
   another occurrence to feature a different starting point (and change the
   name in the section's opening line and subnav link).

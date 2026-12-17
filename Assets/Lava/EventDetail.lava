@@ -71,13 +71,24 @@
 {%- endif -%}
 {{ Event.Name | AddMetaTagToHead:'property','og:title' }}
 
-{%- comment -%} When: the next date only {%- endcomment -%}
-{%- assign nextStart = occurrence.NextStartDateTime -%}
-{%- if nextStart == null or nextStart == '' %}{% assign nextStart = occurrence.Schedule.iCalendarContent | DatesFromICal:1 | First %}{% endif -%}
 {%- comment -%} A recurring schedule (a repeat rule or extra dates) labels it "Next", a one-time event "When" {%- endcomment -%}
 {%- assign isRecurring = false -%}
 {%- assign iCal = occurrence.Schedule.iCalendarContent | Default:'' -%}
 {%- if iCal contains 'RRULE' or iCal contains 'RDATE' %}{% assign isRecurring = true %}{% endif -%}
+{%- comment -%}
+  When: the next date only. A recurring event's comes from its schedule
+  (DatesFromICal, Rock's clock), not the stored NextStartDateTime, which
+  Rock only moves on overnight: after tonight's 7 pm it says next week's.
+  (The lists keep today's date all day, so on the day a card can say
+  "Today" while this says next week: on purpose, 2026-12-16.) One-time
+  events, and a recurring one with no dates left, use the stored date.
+{%- endcomment -%}
+{%- assign nextStart = occurrence.NextStartDateTime -%}
+{%- if isRecurring -%}
+  {%- assign iCalNext = iCal | DatesFromICal:1 | First -%}
+  {%- if iCalNext and iCalNext != '' %}{% assign nextStart = iCalNext %}{% endif -%}
+{%- endif -%}
+{%- if nextStart == null or nextStart == '' %}{% assign nextStart = iCal | DatesFromICal:1 | First %}{% endif -%}
 
 {%- comment -%} Registration buttons: open linkages (active, inside their dates, not full), then the RegistrationLinks matrix {%- endcomment -%}
 {%- assign registrationPage = RegistrationPage | Default:'/registration' -%}

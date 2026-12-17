@@ -1,0 +1,308 @@
+{% comment %}
+    START HERE — TEMPORARY, for the site review. The page testers land on
+    first (new.vrl.church/start): two notes (test on a computer and a phone;
+    don't bookmark), what we're testing for, the tasks to read (the list is
+    shared with the TEST THIS tab: Partials/TestChecklist.lava), how to report
+    a problem (three screenshots that open bigger on a click), then a bar
+    fixed to the bottom with "Start testing" (the home page).
+
+    Page:                     /start, Blank layout
+    Block:                    HTML block, Main zone
+    Block content:            {% include '~~/Assets/Lava/StartHere.lava' %}
+    Enabled Lava Commands:    none
+
+    The screenshots are Assets/Images/Testing/*.png. If you replace one,
+    bump ?v= below (assets are cached for a year).
+
+    The bug button and its once-a-day welcome (GiveSiteFeedback.lava) don't
+    appear here: they're a site-level block, which the Blank layout doesn't
+    render (and that file skips Blank-layout pages anyway).
+
+    Self-contained on purpose, like GiveSiteFeedback.lava: its styles and
+    script are in this file, not in the theme's Sass or theme.js (it uses the
+    theme's tokens and btn classes). To remove it, delete the page and this
+    file (and Assets/Images/Testing). Nothing else refers to it.
+{% endcomment %}
+{%- assign homeUrl = '/' -%}
+{%- assign logoUrl = '~~/Assets/Images/vrl_logo.png' | ResolveRockUrl -%}
+{%- assign shotsUrl = '~~/Assets/Images/Testing/' | ResolveRockUrl -%}
+{%- assign shotsVersion = '1' -%}
+
+<div class="start-here">
+
+  <header class="start-hero">
+    <div class="start-wrap">
+      <img class="start-hero__logo" src="{{ logoUrl }}" width="694" height="168" alt="Valley Real Life" />
+      <p class="start-hero__kicker">New website preview</p>
+      <h1 class="start-hero__title">Help us test<br /> the new site</h1>
+      <p class="start-hero__lead">Thanks for taking a look before we launch. Use the site the way you normally would, and tell us whenever something breaks, confuses you, or looks wrong.</p>
+      <ul class="start-notes">
+        <li class="start-note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9v-4a1 1 0 0 0 -1 -1h-8a1 1 0 0 0 -1 1v10a1 1 0 0 0 1 1h9"/><path d="M7 20h5"/><path d="M8 16v4"/><path d="M16 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M19 17v.01"/></svg>
+          <span><strong>Test on both a computer and your phone.</strong> Many problems only show up on one of them.</span>
+        </li>
+        <li class="start-note start-note--caution">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg>
+          <span><strong>Please don't bookmark pages.</strong> These addresses change in January.</span>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="start-body">
+    <div class="start-wrap">
+
+      <section class="start-section" aria-labelledby="start-goals">
+        <h2 class="start-section__title" id="start-goals">What we're looking for</h2>
+        <ul class="start-goals">
+          <li class="start-goal">
+            <span class="start-goal__icon"><svg width="22" height="22" aria-hidden="true"><use href="#i-link"/></svg></span>
+            <h3>Things that break</h3>
+            <p>Links that go nowhere, forms that won't send, and pages that show an error or won't load.</p>
+          </li>
+          <li class="start-goal">
+            <span class="start-goal__icon"><svg width="22" height="22" aria-hidden="true"><use href="#i-message-question"/></svg></span>
+            <h3>Things that confuse</h3>
+            <p>Something you couldn't find, or a word or step that left you unsure what to do next.</p>
+          </li>
+          <li class="start-goal">
+            <span class="start-goal__icon"><svg width="22" height="22" aria-hidden="true"><use href="#i-eye"/></svg></span>
+            <h3>Things that look wrong</h3>
+            <p>Text that's hard to read, or anything overlapping or cut off, especially on your phone.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="start-section" aria-labelledby="start-try">
+        <h2 class="start-section__title" id="start-try">Try these</h2>
+        <p class="start-section__intro">Once you start, the <strong>Test this</strong> tab on the left of every page has this list, so you can tick tasks off as you go. Log in first so you can tick them all.</p>
+        {%- assign testListPlace = 'page' %}
+        {% include '~~/Assets/Lava/Partials/TestChecklist.lava' %}
+      </section>
+
+      <section class="start-section" aria-labelledby="start-report">
+        <h2 class="start-section__title" id="start-report">How to report a problem</h2>
+        <ol class="start-steps">
+          <li class="start-step">
+            <button class="start-step__shot" type="button" data-start-zoom aria-label="Show the welcome pop-up bigger">
+              <img src="{{ shotsUrl }}BugWelcome.png?v={{ shotsVersion }}" width="1244" height="995" loading="lazy" decoding="async" alt="The welcome pop-up on the home page: a green bug above a short note and a Sounds Good! button." />
+            </button>
+            <h3><span class="start-step__num">1</span> Watch for the welcome</h3>
+            <p>On the new site, this note pops up once a day. Click <strong>Sounds Good!</strong> to close it.</p>
+          </li>
+          <li class="start-step">
+            <button class="start-step__shot" type="button" data-start-zoom aria-label="Show the bug button bigger">
+              <img src="{{ shotsUrl }}BugButton.png?v={{ shotsVersion }}" width="1244" height="995" loading="lazy" decoding="async" alt="The home page, with the round green bug button outlined in the bottom right corner." />
+            </button>
+            <h3><span class="start-step__num">2</span> Click the bug</h3>
+            <p>Found something? Click the green bug in the bottom right corner of any page.</p>
+          </li>
+          <li class="start-step">
+            <button class="start-step__shot" type="button" data-start-zoom aria-label="Show the report form bigger">
+              <img src="{{ shotsUrl }}BugForm.png?v={{ shotsVersion }}" width="1244" height="995" loading="lazy" decoding="async" alt="The report form: tips for helpful feedback, then fields for your email, bug or suggestion, and the page address." />
+            </button>
+            <h3><span class="start-step__num">3</span> Fill out the form</h3>
+            <p>Paste the page's address from your browser's address bar, tell us what happened and what you expected, and add a screenshot if you can.</p>
+          </li>
+        </ol>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="start-go" aria-label="Start testing">
+    <div class="start-wrap start-go__inner">
+      <p class="start-go__text"><strong>Ready?</strong> Start on the home page and explore. The bug stays in the corner the whole time.</p>
+      <a class="btn btn--primary btn--lg start-go__btn" href="{{ homeUrl }}">Start testing <svg width="18" height="18" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+  </section>
+
+  <dialog class="start-zoom" aria-label="Screenshot">
+    <button class="start-zoom__close" type="button" aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <img class="start-zoom__img" src="data:," alt="" />
+  </dialog>
+
+</div>
+
+<style>
+  body.rock-blank:has(.start-here) { background: var(--bg, #f7f7f5); }
+  body.rock-blank:has(.start-here) > form > main { padding: 0; }
+
+  .start-here { color: var(--text, #111); }
+  .start-wrap { width: min(64rem, 100% - 2 * var(--gutter, 1.5rem)); margin-inline: auto; }
+
+  /* The hero: ink, a green glow, the logo as drawn for dark grounds */
+  .start-hero {
+    padding: clamp(1.75rem, 5vw, 3rem) 0 clamp(3rem, 8vw, 5.5rem);
+    background:
+      radial-gradient(60% 90% at 85% 0%, color-mix(in oklch, var(--brand, #8cc63f) 28%, transparent), transparent 70%),
+      var(--ink, #111);
+    color: var(--on-ink, #fafafa);
+  }
+  .start-hero__logo { display: block; width: auto; height: 2.5rem; margin-bottom: clamp(2.5rem, 8vw, 4.5rem); }
+  .start-here .start-hero__kicker {
+    margin: 0 0 var(--space-sm, 0.75rem);
+    font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--brand, #8cc63f);
+  }
+  .start-hero__title {
+    margin: 0;
+    font-size: clamp(2.5rem, 8vw, 4.75rem); font-weight: 900; line-height: 0.95;
+    text-transform: uppercase; color: #fff;
+  }
+  .start-here .start-hero__lead {
+    max-width: 36rem; margin: var(--space-lg, 1.5rem) 0 0;
+    font-size: clamp(1.0625rem, 2vw, 1.25rem); line-height: 1.6;
+    color: color-mix(in oklch, var(--on-ink, #fafafa) 82%, transparent);
+  }
+
+  /* Under the lead: test on both; don't bookmark (the caution in amber) */
+  .start-notes { display: grid; gap: var(--space-sm, 0.75rem); max-width: 40rem; margin: var(--space-xl, 2rem) 0 0; padding: 0; list-style: none; }
+  .start-note {
+    display: flex; gap: var(--space-sm, 0.75rem); align-items: flex-start;
+    padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+    border: 1px solid color-mix(in oklch, var(--on-ink, #fafafa) 16%, transparent);
+    border-radius: var(--radius-lg, 1rem);
+    background: color-mix(in oklch, var(--on-ink, #fafafa) 7%, transparent);
+    line-height: 1.5; color: color-mix(in oklch, var(--on-ink, #fafafa) 82%, transparent);
+  }
+  .start-note svg { flex: none; margin-top: 0.0625rem; color: var(--brand, #8cc63f); }
+  .start-note strong { color: #fff; }
+  .start-note--caution { border-color: color-mix(in oklch, var(--base-warning, #e58600) 55%, transparent); background: color-mix(in oklch, var(--base-warning, #e58600) 12%, transparent); }
+  .start-note--caution svg { color: var(--base-warning, #e58600); }
+
+  .start-body { padding: clamp(2.5rem, 7vw, 4.5rem) 0 clamp(3rem, 8vw, 5rem); }
+  .start-section + .start-section { margin-top: clamp(2.5rem, 7vw, 4rem); }
+  .start-section__title {
+    margin: 0 0 var(--space-lg, 1.5rem);
+    font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800; text-transform: uppercase;
+  }
+  .start-here h3 { margin: 0 0 var(--space-xs, 0.5rem); font-size: 1.0625rem; font-weight: 700; text-transform: none; }
+  .start-here p { margin: 0; line-height: 1.6; }
+
+  /* What we're looking for: three cards */
+  .start-goals, .start-steps { margin: 0; padding: 0; list-style: none; }
+  .start-goals { display: grid; gap: var(--space-md, 1rem); }
+  .start-goal {
+    padding: var(--space-lg, 1.5rem);
+    border-radius: var(--radius-xl, 1.5rem);
+    background: var(--bg-elevated, #fff);
+    box-shadow: var(--shadow-sm);
+  }
+  .start-goal p { color: var(--text-secondary, #555); }
+  .start-goal__icon {
+    display: grid; place-items: center;
+    width: 2.75rem; height: 2.75rem; margin-bottom: var(--space-md, 1rem);
+    border-radius: 50%;
+    background: color-mix(in oklch, var(--brand, #8cc63f) 22%, #fff);
+    color: var(--brand-deep, #3a5a12);
+  }
+
+  /* Try these: the list itself is Partials/TestChecklist.lava */
+  .start-here .start-section__intro { max-width: 40rem; margin: calc(-1 * var(--space-sm, 0.75rem)) 0 var(--space-lg, 1.5rem); color: var(--text-secondary, #555); }
+
+  /* How to report: three steps, each with its screenshot */
+  .start-steps { display: grid; gap: clamp(1.75rem, 4vw, 1.5rem); }
+  .start-step p { color: var(--text-secondary, #555); }
+  .start-step h3 { display: flex; gap: var(--space-xs, 0.5rem); align-items: center; }
+  .start-step__num {
+    display: grid; place-items: center; flex: none;
+    width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    background: var(--brand, #8cc63f); color: var(--ink, #111);
+    font-size: 0.875rem; font-weight: 800;
+  }
+  .start-step__shot {
+    display: block; width: 100%; margin: 0 0 var(--space-md, 1rem); padding: 0;
+    border: 0; border-radius: var(--radius-lg, 1rem); overflow: hidden;
+    background: var(--ink, #111);
+    box-shadow: var(--shadow-card);
+    cursor: zoom-in;
+    transition: transform var(--duration, 0.2s) var(--ease-out, ease-out), box-shadow var(--duration, 0.2s) var(--ease-out, ease-out);
+  }
+  .start-step__shot img { display: block; width: 100%; height: auto; }
+  .start-step__shot:hover { transform: translateY(-3px); box-shadow: var(--shadow-xl); }
+  .start-step__shot:focus-visible { outline: 3px solid var(--brand, #8cc63f); outline-offset: 3px; }
+
+  /* Ready? A bar fixed to the bottom of the screen, the way in always in
+     reach; the page leaves room under the last step for it. Phones: the
+     button alone, across the bar. */
+  .start-body { padding-bottom: calc(clamp(3rem, 8vw, 5rem) + 5.5rem); }
+  .start-go {
+    position: fixed; inset: auto 0 0; z-index: 50;
+    padding: var(--space-sm, 0.75rem) 0 calc(var(--space-sm, 0.75rem) + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in oklch, var(--ink, #111) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    box-shadow: 0 -10px 30px -12px oklch(0 0 0 / 0.35);
+    color: var(--on-ink, #fafafa);
+  }
+  .start-go__inner { display: flex; gap: var(--space-lg, 1.5rem); align-items: center; justify-content: space-between; }
+  .start-here .start-go__text { display: none; color: color-mix(in oklch, var(--on-ink, #fafafa) 82%, transparent); }
+  .start-go__text strong { margin-right: 0.35em; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; }
+  .start-go__btn { flex: 1 1 auto; justify-content: center; gap: var(--space-xs, 0.5rem); }
+
+  @media (min-width: 768px) {
+    .start-goals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .start-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .start-here .start-go__text { display: block; }
+    .start-go__btn { flex: none; }
+  }
+
+  /* A screenshot, bigger: the dialog fills the screen, the picture centred in it */
+  .start-zoom {
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; padding: 1rem; border: 0;
+    background: transparent; overflow: hidden;
+  }
+  .start-zoom[open] { display: grid; place-items: center; }
+  .start-zoom::backdrop { background: oklch(0.16 0.01 135 / 0.85); backdrop-filter: blur(4px); }
+  .start-zoom__img {
+    display: block; width: auto; height: auto;
+    max-width: min(1244px, 100%); max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-lg, 1rem);
+    box-shadow: var(--shadow-xl);
+    cursor: zoom-out;
+  }
+  .start-zoom__close {
+    position: fixed; top: 1rem; right: 1rem; z-index: 1;
+    display: grid; place-items: center;
+    width: 2.5rem; height: 2.5rem; padding: 0;
+    border: 0; border-radius: 50%;
+    background: #fff; color: var(--ink, #111);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) { .start-step__shot { transition: none; } .start-step__shot:hover { transform: none; } }
+</style>
+
+<script>
+  (function () {
+    var root = document.querySelector('.start-here');
+    if (!root || root.hasAttribute('data-ready')) return;
+    root.setAttribute('data-ready', '');
+    var zoom = root.querySelector('.start-zoom');
+    var big = zoom.querySelector('img');
+    if (typeof zoom.showModal !== 'function') {
+      // No <dialog>: a screenshot opens on its own in a new tab
+      root.addEventListener('click', function (e) {
+        var shot = e.target.closest('[data-start-zoom]');
+        if (shot) window.open(shot.querySelector('img').currentSrc, '_blank', 'noopener');
+      });
+      return;
+    }
+    var last = null;
+    root.addEventListener('click', function (e) {
+      var shot = e.target.closest('[data-start-zoom]');
+      if (!shot) return;
+      var img = shot.querySelector('img');
+      last = shot;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      zoom.showModal();
+      zoom.querySelector('.start-zoom__close').focus();
+    });
+    // Anywhere closes it: the picture, the X or the backdrop
+    zoom.addEventListener('click', function () { zoom.close(); });
+    zoom.addEventListener('close', function () { if (last) last.focus({ preventScroll: true }); });
+  })();
+</script>
