@@ -46,9 +46,9 @@
 //   .page-head--simple         a full-width band, title + description lead, in
 //                              three colourways (-gray, -green, -grad)
 //   .page-head--side-image     (default) a white card overlapping the bottom of
-//                              a full-width gray stripe: title + description on
-//                              the left, PageImage on the right with the landing
-//                              cards' slanted edge
+//                              a full-width gray stripe: title + description
+//                              on the left, the whole PageImage (no crop, no
+//                              slant) on the right
 //   .page-head--banner         the PageImage as an ultrawide photo, the title
 //                              and description over it at the bottom left
 // The stripe stops --head-overlap above the header's bottom edge (a hard-stop
@@ -127,24 +127,27 @@
 .page-head--side-image .page-head__body {
   padding: var(--space-md) var(--space-lg) var(--space-lg);
 }
-// Mobile: image on top, slanted along its bottom edge (as the landing cards)
-.page-head__media {
-  order: -1;
-  position: relative;
-  aspect-ratio: 2 / 1;
-  background: var(--brand-deep);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 84%);
-}
+// The whole image, uncropped and unslanted (event graphics carry text), at its
+// own shape. Mobile: on top. A tall image stops at --media-max and is shown
+// whole inside that height.
+.page-head__media { order: -1; position: relative; }
 .page-head__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.page-head--side-image .page-head__media { --media-max: min(60vh, 28rem); }
+.page-head--side-image .page-head__media img {
+  height: auto;
+  max-height: var(--media-max);
+  object-fit: contain;
+}
+.page-head--side-image .page-head__media--empty { aspect-ratio: 2 / 1; }
 .page-head__media--empty {
   background:
     radial-gradient(70% 80% at 75% 20%, var(--v-green-50) 0%, transparent 70%),
     linear-gradient(225deg, var(--v-green-100) 0%, var(--v-green-200) 60%, var(--v-green-300) 100%);
 }
 
-// Phones: no card. The slanted photo runs edge to edge under the site
-// header, the title and lead sit on the page below it, and the breadcrumbs
-// are hidden (the photo and title already say where you are).
+// Phones: no card. The photo runs edge to edge under the site header, the
+// title and lead sit on the page below it, and the breadcrumbs are hidden
+// (the photo and title already say where you are).
 @media (max-width: #{$bp-md - 1px}) {
   .page-head--side-image { padding-top: 0; background: none; }
   .page-head--side-image > .container { padding-inline: 0; }
@@ -158,21 +161,21 @@
   .page-head--side-image + .breadcrumb-container { display: none; }
 }
 
+// Desktop: title and lead left, image right. The card is as tall as the
+// taller of the two; the image sits centred in its column.
 @media (min-width: #{$bp-md}) {
   .page-head--side-image .page-head__card {
-    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
-    min-height: clamp(240px, 22vw, 300px);
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
   }
   .page-head--side-image .page-head__body {
     align-self: center;
-    padding: var(--space-xl) var(--space-lg) var(--space-xl) clamp(1.5rem, 4vw, 3.5rem);
+    padding: var(--space-xl) clamp(1.5rem, 4vw, 3.5rem);
   }
-  .page-head__media {
-    order: 0;
+  .page-head--side-image .page-head__media { --media-max: 26rem; order: 0; align-self: center; }
+  .page-head--side-image .page-head__media--empty {
+    align-self: stretch;
     aspect-ratio: auto;
-    height: 100%;
-    // Image right: its left edge slants in toward the bottom (wider at the top)
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%);
+    min-height: clamp(240px, 22vw, 300px);
   }
 }
 
@@ -201,7 +204,7 @@
   box-shadow: var(--shadow-md);
 }
 .page-head--banner .page-head__card > * { grid-area: 1 / 1; min-width: 0; }
-.page-head--banner .page-head__media { order: 0; aspect-ratio: auto; height: 100%; clip-path: none; }
+.page-head--banner .page-head__media { order: 0; height: 100%; }
 .page-head--banner .page-head__media img { position: absolute; inset: 0; object-position: 50% 40%; }
 .page-head--banner .page-head__media--empty { background: linear-gradient(135deg, var(--ink) 0%, var(--brand-deep) 100%); }
 .page-head--banner .page-head__body {

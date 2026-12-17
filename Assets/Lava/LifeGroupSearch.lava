@@ -66,12 +66,13 @@
     EVENT GROUPS (group type 129): some "groups" are events that need
     registration. Each has a placeholder group of type 129 (GroupComp,
     IsDropInGroup, HasChildcare and LifeGroupAffinity as Life Groups, plus
-    the calendar event: RelatedEventId, its Id, or EventItem, Rock's Event
-    Item attribute; RelatedEventId wins when both are set). It's a card
+    the calendar event in EventItem, a single-select SQL attribute; its value
+    is the event's Id, or its Guid). It's a card
     only while its event is active and approved and has an occurrence dated today or later,
-    past its PromotionStart, with registration open (a registration that's
-    active, inside its dates and not full, or a RegistrationLinks link); the
-    soonest such occurrence is used. The card: the occurrence's day in the
+    past its PromotionStart, and not closed for registration: with a
+    registration linkage, one must be active, inside its dates and not full
+    (a RegistrationLinks link also counts as open); with no registration at
+    all, it shows. The soonest such occurrence is used. The card: the occurrence's day in the
     band (and for the days filter), its date and time, the group's
     description (or the start of the event's Description, else its Summary),
     always At VRL, childcare from the group's HasChildcare (as Life Groups),
@@ -116,11 +117,12 @@
   {%- if group.IsActive != true or group.IsPublic != true or group.IsArchived == true %}{% continue %}{% endif -%}
 
   {%- comment -%}
-    An event group: its event (RelatedEventId) must be active and approved,
+    An event group: its event (EventItem) must be active and approved,
     with an occurrence dated today or later (as the events lists), past its
-    PromotionStart, whose registration is open: a registration that's active,
-    inside its dates and not full, or a RegistrationLinks link. The soonest
-    such occurrence is the card's. None: no card.
+    PromotionStart, not closed for registration: no registration at all, a
+    registration that's active, inside its dates and not full, or a
+    RegistrationLinks link. The soonest such occurrence is the card's. None:
+    no card.
   {%- endcomment -%}
   {%- assign isEventGroup = false -%}
   {%- assign eventOccId = 0 -%}
@@ -128,15 +130,13 @@
   {%- assign eventSummary = '' -%}
   {%- if group.GroupTypeId == eventGroupTypeId -%}
     {%- assign isEventGroup = true -%}
-    {%- comment -%} The event: RelatedEventId (an Id) wins; else the EventItem attribute (Rock's Event Item field, which stores the event's Guid) {%- endcomment -%}
-    {%- assign relatedEventId = group | Attribute:'RelatedEventId','RawValue' | Trim | AsInteger | Default:0 -%}
-    {%- if relatedEventId == 0 -%}
-      {%- assign eventItemGuid = group | Attribute:'EventItem','RawValue' | Trim -%}
-      {%- if eventItemGuid != '' -%}
-        {%- eventitem where:'Guid == "{{ eventItemGuid }}"' limit:'1' securityenabled:'false' -%}
-          {%- for eventItemMatch in eventitemItems %}{% assign relatedEventId = eventItemMatch.Id %}{% endfor -%}
-        {%- endeventitem -%}
-      {%- endif -%}
+    {%- comment -%} The event: the EventItem attribute (single-select SQL). A number is the event's Id; anything else is looked up as its Guid {%- endcomment -%}
+    {%- assign eventItemValue = group | Attribute:'EventItem','RawValue' | Trim -%}
+    {%- assign relatedEventId = eventItemValue | AsInteger | Default:0 -%}
+    {%- if relatedEventId == 0 and eventItemValue != '' -%}
+      {%- eventitem where:'Guid == "{{ eventItemValue }}"' limit:'1' securityenabled:'false' -%}
+        {%- for eventItemMatch in eventitemItems %}{% assign relatedEventId = eventItemMatch.Id %}{% endfor -%}
+      {%- endeventitem -%}
     {%- endif -%}
     {%- if relatedEventId > 0 -%}
     {%- eventitem id:'{{ relatedEventId }}' securityenabled:'false' -%}
@@ -152,8 +152,13 @@
           {%- if eventNext != '' %}{% assign occVsBest = eventNext | DateDiff:occNext,'m' %}{% if occVsBest >= 0 %}{% continue %}{% endif %}{% endif -%}
           {%- assign occPromo = occ | Attribute:'PromotionStart','RawValue' | Trim -%}
           {%- if occPromo != '' %}{% assign occUntilPromo = 'Now' | DateDiff:occPromo,'m' %}{% if occUntilPromo > 0 %}{% continue %}{% endif %}{% endif -%}
-          {%- comment -%} Registration open? A RegistrationLinks link, or an open registration {%- endcomment -%}
+          {%- comment -%} Registration open? A RegistrationLinks link, or an open registration. No registration at all counts as open {%- endcomment -%}
           {%- assign occOpen = false -%}
+          {%- assign occHasLinkage = false -%}
+          {%- for linkage in occ.Linkages -%}
+            {%- if linkage.RegistrationInstance != null %}{% assign occHasLinkage = true %}{% break %}{% endif -%}
+          {%- endfor -%}
+          {%- if occHasLinkage == false %}{% assign occOpen = true %}{% endif -%}
           {%- assign occLinks = occ | Attribute:'RegistrationLinks','Object' -%}
           {%- for linkItem in occLinks.AttributeMatrixItems -%}
             {%- assign linkItemUrl = linkItem | Attribute:'RegistrationLink' | Trim -%}

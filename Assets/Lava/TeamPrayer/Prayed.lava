@@ -4,7 +4,12 @@
         Code Template          {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Prayed.lava' %}
         Enabled Lava Commands  Sql, InteractionWrite
     Form: id (the request), since (the pass, Next.lava), count (prayed this
-    session), back.
+    session), back, from.
+      from=home  the Rock home page's prayer card (/Content/vrl_lava/
+                 Int_Home_PrayerCard.lava, rock.vrl.church): the same count
+                 and interaction, but the response is only that card's Amen
+                 (Rock's own styles), with no next request and nothing out of
+                 band
 
     1. Counts the prayer with one atomic UPDATE (PrayerCount + 1 in the
        database, never read and then written back). Its WHERE carries the pool
@@ -23,7 +28,11 @@
        (InteractionChannelCache.GetOrCreateChannelIdByName), which finds
        Prayer Events every time. Its medium and name are read live from the
        channel's system Guid (s.prayerChannel, Settings.lava), so a rename
-       can't split the history.
+       can't split the history. The summary is the name of the site the
+       prayer came from, as Rock's block records it: the request's Host
+       header, looked up in Rock's site domains (new.vrl.church gives the
+       external site, rock.vrl.church the internal one); blank if no site
+       has that domain.
        Rock writes interactions from its standard queue, about once a minute,
        so Next.lava can't see this one straight away. The Amen state names
        the request (data-team-prayer-prayed) and theme.js "Team prayer" sends
@@ -35,8 +44,6 @@
 
     v2: a comment action goes where the "v2: comment" marker is.
 {% endcomment %}
-{%- assign prayerSummary = '2027 VRL External' -%}{%- comment -%} the site's name, as Rock's block records it; change it if the site is renamed {%- endcomment -%}
-
 {%- capture settingsJson -%}{% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Settings.lava' %}{%- endcapture -%}
 {%- assign s = settingsJson | FromJSON -%}
 {%- if s.hasAccess != true -%}
@@ -45,6 +52,9 @@
 {%- assign api = s.api -%}
 {%- assign id = Form.id | AsInteger | Default:'0' | AsInteger -%}
 {%- assign count = Form.count | AsInteger | Default:'0' | AsInteger -%}
+{%- assign fromHome = false -%}{%- if Form.from == 'home' -%}{%- assign fromHome = true -%}{%- endif -%}
+{%- comment -%} The site the prayer came from: the Host header without a port {%- endcomment -%}
+{%- assign requestHost = Headers.Host | Default:Headers.host | Default:'' | Downcase | Split:':' | First | Trim -%}
 {%- assign since = Form.since | AsInteger | Default:'0' | AsInteger -%}
 {%- if since < 0 -%}{%- assign since = 0 -%}{%- endif -%}
 {%- if count < 0 -%}{%- assign count = 0 -%}{%- elsif count > 9999 -%}{%- assign count = 9999 -%}{%- endif -%}
@@ -63,9 +73,10 @@
 {%- endif -%}
 
 {%- if updated > 0 -%}
-    {% sql id:'{{ id }}' channel:'{{ s.prayerChannel }}' return:'prayedRows' %}
+    {% sql id:'{{ id }}' channel:'{{ s.prayerChannel }}' host:'{{ requestHost }}' return:'prayedRows' %}
         SELECT
             ISNULL(pr.[PrayerCount], 0) AS [PrayerCount],
+            ( SELECT TOP 1 st.[Name] FROM [SiteDomain] sd INNER JOIN [Site] st ON st.[Id] = sd.[SiteId] WHERE sd.[Domain] = @host ) AS [SiteName],
             LTRIM(RTRIM(CONCAT(pr.[FirstName], ' ', pr.[LastName]))) AS [RequestName],
             ic.[Name] AS [ChannelName],
             ic.[ChannelTypeMediumValueId],
@@ -80,8 +91,13 @@
         {%- comment -%} The request's name only names a new component (Rock's own block does the same); it never reaches the response. Quotes and braces would break the tag. {%- endcomment -%}
         {%- assign componentName = prayed.RequestName | Replace:"'",'’' | Replace:'{','' | Replace:'}','' | Truncate:200,'' -%}
         {%- assign channelName = prayed.ChannelName | Replace:"'",'’' -%}
+        {%- assign prayerSummary = prayed.SiteName | Default:'' | Replace:"'",'’' | Replace:'{','' | Replace:'}','' -%}
         {% interactionwrite channeltypemediumvalueid:'{{ prayed.ChannelTypeMediumValueId }}' channelname:'{{ channelName }}' componententitytypeid:'{{ prayed.ComponentEntityTypeId }}' componententityid:'{{ id }}' componentname:'{{ componentName }}' operation:'Prayed' summary:'{{ prayerSummary }}' personaliasid:'{{ CurrentPerson.PrimaryAliasId }}' %}{{ s.back }}{% endinteractionwrite %}
     {%- endif -%}
+
+    {%- if fromHome -%}
+<p class="home-prayer-amen text-success" role="status"><i class="ti ti-check" aria-hidden="true"></i> Amen</p>
+    {%- else -%}
 
     {%- assign count = count | Plus:1 -%}
     {%- assign prayerCount = prayed.PrayerCount -%}
@@ -97,6 +113,9 @@
 {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Count.lava' %}
 {% include '~/Themes/2027 VRL External/Assets/Lava/TeamPrayer/Bar.lava' %}
 <div id="team-prayer-status" hx-swap-oob="innerHTML">Amen. Prayed for {{ prayerCount }} {{ 'time' | PluralizeForQuantity:prayerCount }}.</div>
+    {%- endif -%}
+{%- elsif fromHome -%}
+<p class="home-prayer-amen home-prayer-amen--gone text-muted" role="status">This request is no longer on the list.</p>
 {%- else -%}
 <p class="team-prayer-amen team-prayer-amen--gone">This request is no longer on the list.</p>
 <div hx-get="{{ api }}/next" hx-vals='{"after": {{ id }}, "since": {{ since }}, "count": {{ count }}}' hx-trigger="load delay:1200ms" hx-target="#team-prayer-stage"></div>

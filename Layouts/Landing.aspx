@@ -75,7 +75,7 @@
                             <% if ( hasMedia ) { %>
                                 <div class="page-head__media<%= pageImageGuid == "" ? " page-head__media--empty" : "" %>">
                                     <% if ( pageImageGuid != "" ) { %>
-                                        <img src="/GetImage.ashx?guid=<%= System.Web.HttpUtility.UrlEncode( pageImageGuid ) %><%= headerStyle == "banner" ? "&amp;w=2400" : "&amp;w=1400&amp;h=900&amp;mode=crop" %>" alt="" />
+                                        <img src="/GetImage.ashx?guid=<%= System.Web.HttpUtility.UrlEncode( pageImageGuid ) %><%= headerStyle == "banner" ? "&amp;w=2400" : "&amp;w=1400" %>" alt="" />
                                     <% } %>
                                 </div>
                             <% } %>

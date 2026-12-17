@@ -1,0 +1,165 @@
+{% comment %}
+    SERMON RESOURCES — each message's Group questions, Sermon notes and video,
+    by series (the Resources page). Began as the Study Questions page, ported
+    from VRLAgency2/Assets/Lava/VRLGroupStudyQs.lava.
+
+    Page:                     sermons/resources (InnerDefault; the page
+                              header carries the title)
+    Block:                    HTML block in the Main zone
+    Block content:            {% include '~~/Assets/Lava/SermonResources.lava' %}
+    Enabled Lava Commands:    Sql
+    Cache Duration:           600 or so (new resources show within 10 minutes)
+
+    The newest `seriesCount` series (channel 4), newest first, with EVERY
+    message (channel 5) that started before today, newest first. Each series:
+    its graphic (or, until it's added, the light green placeholder with the
+    series name) beside the title and start month. Each message: a row with
+    its title and date and whichever of these it has:
+      Sermon notes      the first child item with a YouVersionURL (the
+                        message's notes on YouVersion); new tab
+      Group questions   the message's GroupQuestions URL, else its
+                        GroupQuestionsFile (an uploaded file); new tab
+      Watch             /watch/previous-messages/{series slug}/{message slug}
+                        (primary slugs), when the message has a VimeoMedia
+                        video, the rule used everywhere else
+    On phones the pills are icons only (the words stay for screen readers),
+    in a row beside the title. The first two are the message pages' pills too
+    (Partials/MessageResources.lava). "Before today": today's message joins
+    the list tomorrow (on Sunday its notes are on the live page).
+
+    Older series: the closing line points to Previous Messages, where a
+    message page has the same links under its video.
+{% endcomment %}
+
+{%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
+{%- assign seriesCount = 6 -%}
+{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
+{%- assign allSeriesUrl = '/watch/previous-messages' -%}
+
+{%- assign today = 'Now' | Date:'yyyy-MM-dd' -%}
+
+{%- comment -%}
+    One row per message that started before today, grouped by series:
+    series newest first, then its messages newest first. SeriesRank numbers
+    the series, so only the newest `seriesCount` come back.
+{%- endcomment -%}
+{% sql return:'resourceRows' %}
+    DECLARE @ItemEntityTypeId int = ( SELECT [Id] FROM [EntityType] WHERE [Name] = 'Rock.Model.ContentChannelItem' );
+    DECLARE @Today datetime2 = CAST( '{{ today }}' AS datetime2 );  /* Rock's clock: GETDATE() is UTC */
+    WITH [ItemValue] AS (
+        SELECT av.[EntityId], a.[Key], av.[Value]
+        FROM [AttributeValue] av
+        INNER JOIN [Attribute] a ON a.[Id] = av.[AttributeId]
+        WHERE a.[EntityTypeId] = @ItemEntityTypeId
+          AND a.[Key] IN ( 'GroupQuestions', 'GroupQuestionsFile', 'VimeoMedia', 'SeriesImage', 'YouVersionURL' )
+          AND ISNULL( av.[Value], '' ) <> ''
+    ),
+    [Rows] AS (
+        SELECT
+            ser.[Id] AS [SeriesId], ser.[Title] AS [SeriesTitle], ser.[StartDateTime] AS [SeriesStart],
+            ( SELECT TOP 1 s.[Slug] FROM [ContentChannelItemSlug] s WHERE s.[ContentChannelItemId] = ser.[Id] ORDER BY s.[Id] ) AS [SeriesSlug],
+            ( SELECT TOP 1 v.[Value] FROM [ItemValue] v WHERE v.[EntityId] = ser.[Id] AND v.[Key] = 'SeriesImage' ) AS [SeriesImage],
+            m.[Id] AS [MessageId], m.[Title] AS [MessageTitle], m.[StartDateTime] AS [MessageStart],
+            ( SELECT TOP 1 s.[Slug] FROM [ContentChannelItemSlug] s WHERE s.[ContentChannelItemId] = m.[Id] ORDER BY s.[Id] ) AS [MessageSlug],
+            ( SELECT TOP 1 v.[Value] FROM [ItemValue] v WHERE v.[EntityId] = m.[Id] AND v.[Key] = 'GroupQuestions' ) AS [QuestionsUrl],
+            ( SELECT TOP 1 v.[Value] FROM [ItemValue] v WHERE v.[EntityId] = m.[Id] AND v.[Key] = 'GroupQuestionsFile' ) AS [QuestionsFile],
+            ( SELECT TOP 1 v.[Value]
+              FROM [ContentChannelItemAssociation] nc
+              INNER JOIN [ItemValue] v ON v.[EntityId] = nc.[ChildContentChannelItemId] AND v.[Key] = 'YouVersionURL'
+              WHERE nc.[ContentChannelItemId] = m.[Id]
+              ORDER BY nc.[Order], nc.[Id] ) AS [NotesUrl],
+            CASE WHEN EXISTS ( SELECT 1 FROM [ItemValue] v WHERE v.[EntityId] = m.[Id] AND v.[Key] = 'VimeoMedia' ) THEN 1 ELSE 0 END AS [HasVideo]
+        FROM [ContentChannelItem] ser
+        INNER JOIN [ContentChannelItemAssociation] ca ON ca.[ContentChannelItemId] = ser.[Id]
+        INNER JOIN [ContentChannelItem] m ON m.[Id] = ca.[ChildContentChannelItemId]
+        WHERE ser.[ContentChannelId] = 4
+          AND m.[ContentChannelId] = 5
+          AND ser.[StartDateTime] < @Today
+          AND m.[StartDateTime] < @Today
+    ),
+    [Ranked] AS (
+        SELECT *, DENSE_RANK() OVER ( ORDER BY [SeriesStart] DESC, [SeriesId] DESC ) AS [SeriesRank]
+        FROM [Rows]
+    )
+    SELECT * FROM [Ranked]
+    WHERE [SeriesRank] <= {{ seriesCount }}
+    ORDER BY [SeriesRank], [MessageStart] DESC, [MessageId] DESC
+{% endsql %}
+
+{%- assign notesIcon = '<svg width="16" height="16" aria-hidden="true"><use href="#i-notebook"/></svg>' -%}
+{%- assign questionsIcon = '<svg width="16" height="16" aria-hidden="true"><use href="#i-message-question"/></svg>' -%}
+{%- assign watchIcon = '<svg width="16" height="16" aria-hidden="true"><use href="#i-play"/></svg>' -%}
+
+<section class="sermons sermon-resources" aria-label="Sermon resources by series">
+
+  <p class="sermon-resources__intro">Going deeper with a message? <strong>Group questions, sermon notes and the video</strong> for each week are here, newest first.</p>
+
+  {%- assign rowCount = resourceRows | Size -%}
+  {%- if rowCount == 0 %}
+  <p class="sermon-resources__empty">This week's resources are on their way. Check back soon.</p>
+  {%- else -%}
+
+  {%- assign openSeriesId = 0 -%}
+  {%- for row in resourceRows -%}
+
+    {%- comment -%} ===== A new series: close the last one, open this one ===== {%- endcomment -%}
+    {%- if row.SeriesId != openSeriesId -%}
+      {%- if openSeriesId != 0 %}
+      </ol>
+    </div>
+  </section>
+      {%- endif -%}
+      {%- assign openSeriesId = row.SeriesId -%}
+      {%- assign seriesUrl = allSeriesUrl -%}
+      {%- if row.SeriesSlug != empty and row.SeriesSlug != null %}{% assign seriesUrl = seriesUrlBase | Append:row.SeriesSlug %}{% endif -%}
+      {%- assign seriesImage = row.SeriesImage | Default:'' | Trim %}
+  <section class="sermon-resources__series" aria-labelledby="sr-{{ row.SeriesId }}">
+      {%- comment -%} No graphic yet (it's often added the Monday after): the light green placeholder, with the series name {%- endcomment -%}
+      {%- if seriesImage != '' %}
+    <a class="sermon-resources__media" href="{{ seriesUrl }}" tabindex="-1" aria-hidden="true">
+      <img src="/GetImage.ashx?guid={{ seriesImage }}&w=720&h=405&mode=crop" width="720" height="405" alt="" loading="lazy" decoding="async" />
+    </a>
+      {%- else %}
+    <a class="sermon-resources__media sermon-resources__media--empty" href="{{ seriesUrl }}" tabindex="-1" aria-hidden="true"><span>{{ row.SeriesTitle | Escape }}</span></a>
+      {%- endif %}
+    <div class="sermon-resources__body">
+      <h2 class="sermon-resources__title" id="sr-{{ row.SeriesId }}"><a href="{{ seriesUrl }}">{{ row.SeriesTitle | Escape }}</a></h2>
+      <p class="sermon-resources__date">{{ row.SeriesStart | Date:'MMMM yyyy' }}</p>
+      <ol class="sermon-resources__messages" role="list">
+    {%- endif -%}
+
+    {%- comment -%} ===== One message ===== {%- endcomment -%}
+    {%- assign questionsUrl = row.QuestionsUrl | Default:'' | Trim -%}
+    {%- assign questionsFile = row.QuestionsFile | Default:'' | Trim -%}
+    {%- if questionsUrl == '' and questionsFile != '' %}{% assign questionsUrl = '/GetFile.ashx?guid=' | Append:questionsFile %}{% endif -%}
+    {%- assign notesUrl = row.NotesUrl | Default:'' | Trim -%}
+    {%- assign messageTitle = row.MessageTitle | Escape %}
+        <li class="sermon-resources__message">
+          <div class="sermon-resources__text">
+            <h3 class="sermon-resources__name">{{ messageTitle }}</h3>
+            <p class="sermon-resources__when">{{ row.MessageStart | Date:'MMMM d, yyyy' }}</p>
+          </div>
+          <div class="sermon-resources__links">
+            {%- if notesUrl != '' %}
+            <a class="pill-btn" href="{{ notesUrl }}" target="_blank" rel="noopener">{{ notesIcon }} <span class="sermon-resources__label">Sermon notes</span><span class="u-visually-hidden"> for “{{ messageTitle }}” (opens YouVersion in a new tab)</span></a>
+            {%- endif %}
+            {%- if questionsUrl != '' %}
+            <a class="pill-btn" href="{{ questionsUrl }}" target="_blank" rel="noopener">{{ questionsIcon }} <span class="sermon-resources__label">Group questions</span><span class="u-visually-hidden"> for “{{ messageTitle }}” (opens in a new tab)</span></a>
+            {%- endif %}
+            {%- if row.HasVideo == 1 and row.SeriesSlug != empty and row.SeriesSlug != null and row.MessageSlug != empty and row.MessageSlug != null %}
+            <a class="pill-btn" href="{{ seriesUrlBase }}{{ row.SeriesSlug }}/{{ row.MessageSlug }}">{{ watchIcon }} <span class="sermon-resources__label">Watch</span><span class="u-visually-hidden"> “{{ messageTitle }}”</span></a>
+            {%- endif %}
+          </div>
+        </li>
+
+    {%- if forloop.last %}
+      </ol>
+    </div>
+  </section>
+    {%- endif -%}
+  {%- endfor -%}
+  {%- endif %}
+
+  <p class="sermon-resources__more">Looking for an older series? Find it in <a href="{{ allSeriesUrl }}">Previous Messages</a>: a message's group questions and sermon notes are under its video.</p>
+
+</section>

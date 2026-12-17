@@ -83,7 +83,7 @@
                 }
                 if ( pageImageUrl == "" && pageImageGuid != "" )
                 {
-                    pageImageUrl = "/GetImage.ashx?guid=" + System.Web.HttpUtility.UrlEncode( pageImageGuid ) + ( headerStyle == "banner" ? "&w=2400" : "&w=1400&h=900&mode=crop" );
+                    pageImageUrl = "/GetImage.ashx?guid=" + System.Web.HttpUtility.UrlEncode( pageImageGuid ) + ( headerStyle == "banner" ? "&w=2400" : "&w=1400" );
                 }
             %>
             <% if ( headerStyle == "mediabanner" ) { %>

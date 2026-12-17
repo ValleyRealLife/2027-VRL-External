@@ -30,8 +30,8 @@
                       (FINDER below), then a button straight to the finder
       Group resources this week's group questions (from the latest message
                       that has them; hidden if none; the button goes to the
-                      Study Questions page, sermons/study-questions,
-                      StudyQuestions.lava), more resources, and a
+                      Resources page, sermons/resources,
+                      SermonResources.lava), more resources, and a
                       "Leading a group?" aside linking to My groups in My Account
       Contact         groups@vrl.church and the staff with the Life Groups
                       audience (the vrlministrycontact shortcode)
@@ -156,7 +156,7 @@
   started and has a GroupQuestions link or a GroupQuestionsFile, as the
   message pages' Group questions pill (Partials/MessageResources.lava).
   It names the week on the tile and shows the tile only when there is one;
-  the button itself goes to the Study Questions page (every week, by series).
+  the button itself goes to the Resources page (every week, by series).
 {%- endcomment -%}
 {%- assign questionsUrl = '' -%}
 {%- assign questionsItem = null -%}
@@ -295,7 +295,7 @@
           <h3 id="lg-questions">This week's group questions</h3>
           <p>For “{{ questionsItem.Title }}”, {{ questionsItem.StartDateTime | Date:'MMMM d' }}</p>
         </div>
-        <a class="btn btn--primary" href="/sermons/study-questions">Open the questions</a>
+        <a class="btn btn--primary" href="/sermons/resources">Open the questions</a>
       </section>
       {%- endif %}
 

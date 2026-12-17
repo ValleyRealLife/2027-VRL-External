@@ -21,8 +21,9 @@
                         here: it's the cards' teaser and the link preview.
       Register          one button per registration linkage that's open:
                         active, inside its start/end dates and not full,
-                        labelled with the public name or the event name
-                        (40 chars), or "Register" if both are blank.
+                        labelled "Register for" + the public name or the
+                        event name (40 chars), or "Register" if both are
+                        blank. The first is green, any after it outline.
                         Closed, full or inactive ones are left out.
       Registration      the occurrence's RegistrationLinks matrix attribute
         links           (LinkTitle, RegistrationLink, LinkType): custom
@@ -119,6 +120,7 @@
   {%- endif -%}
 {%- endfor -%}
 
+{%- assign openLinkages = 0 -%}
 {%- capture registerButtons -%}
   {%- for linkage in occurrence.Linkages -%}
     {%- assign instance = linkage.RegistrationInstance -%}
@@ -132,14 +134,20 @@
       {%- if statusLabel == 'Full' %}{% assign isOpen = false %}{% endif -%}
     {%- endif -%}
     {%- if isOpen -%}
-      {%- comment -%} The linkage's public name, else the event's, cut to 40 characters; "Register" if both are blank {%- endcomment -%}
-      {%- assign registerLabel = linkage.PublicName | Trim -%}
-      {%- if registerLabel == '' %}{% assign registerLabel = Event.Name | Trim %}{% endif -%}
-      {%- assign registerLabel = registerLabel | Default:'Register' | Truncate:40 -%}
+      {%- comment -%} "Register for" + the linkage's public name, else the event's, cut to 40 characters; "Register" if both are blank. The first open linkage is the green button, the rest outline {%- endcomment -%}
+      {%- assign registerName = linkage.PublicName | Trim -%}
+      {%- if registerName == '' %}{% assign registerName = Event.Name | Trim %}{% endif -%}
+      {%- if registerName == '' -%}
+        {%- assign registerLabel = 'Register' -%}
+      {%- else -%}
+        {%- assign registerLabel = registerName | Truncate:40 | Prepend:'Register for ' -%}
+      {%- endif -%}
+      {%- assign openLinkages = openLinkages | Plus:1 -%}
+      {%- if openLinkages == 1 %}{% assign registerClass = 'btn btn--primary' %}{% else %}{% assign registerClass = 'btn btn--outline' %}{% endif -%}
       {%- if linkage.UrlSlug != '' %}
-      <a class="btn btn--primary" href="{{ registrationPage }}?RegistrationInstanceId={{ linkage.RegistrationInstanceId }}&amp;Slug={{ linkage.UrlSlug }}">{{ registerLabel }}</a>
+      <a class="{{ registerClass }}" href="{{ registrationPage }}?RegistrationInstanceId={{ linkage.RegistrationInstanceId }}&amp;Slug={{ linkage.UrlSlug }}">{{ registerLabel }}</a>
       {%- else %}
-      <a class="btn btn--primary" href="{{ registrationPage }}?RegistrationInstanceId={{ linkage.RegistrationInstanceId }}&amp;EventOccurrenceID={{ linkage.EventItemOccurrenceId }}">{{ registerLabel }}</a>
+      <a class="{{ registerClass }}" href="{{ registrationPage }}?RegistrationInstanceId={{ linkage.RegistrationInstanceId }}&amp;EventOccurrenceID={{ linkage.EventItemOccurrenceId }}">{{ registerLabel }}</a>
       {%- endif %}
     {%- endif -%}
   {%- endfor -%}

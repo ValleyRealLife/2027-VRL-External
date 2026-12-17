@@ -2142,9 +2142,6 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
 .page-head__media {
   order: -1;
   position: relative;
-  aspect-ratio: 2/1;
-  background: var(--brand-deep);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 84%);
 }
 
 .page-head__media img {
@@ -2152,6 +2149,20 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.page-head--side-image .page-head__media {
+  --media-max: min(60vh, 28rem);
+}
+
+.page-head--side-image .page-head__media img {
+  height: auto;
+  max-height: var(--media-max);
+  object-fit: contain;
+}
+
+.page-head--side-image .page-head__media--empty {
+  aspect-ratio: 2/1;
 }
 
 .page-head__media--empty {
@@ -2182,18 +2193,21 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
 }
 @media (min-width: 900px) {
   .page-head--side-image .page-head__card {
-    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
-    min-height: clamp(240px, 22vw, 300px);
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
   }
   .page-head--side-image .page-head__body {
     align-self: center;
-    padding: var(--space-xl) var(--space-lg) var(--space-xl) clamp(1.5rem, 4vw, 3.5rem);
+    padding: var(--space-xl) clamp(1.5rem, 4vw, 3.5rem);
   }
-  .page-head__media {
+  .page-head--side-image .page-head__media {
+    --media-max: 26rem;
     order: 0;
+    align-self: center;
+  }
+  .page-head--side-image .page-head__media--empty {
+    align-self: stretch;
     aspect-ratio: auto;
-    height: 100%;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%);
+    min-height: clamp(240px, 22vw, 300px);
   }
 }
 .page-head--banner {
@@ -2223,9 +2237,7 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
 
 .page-head--banner .page-head__media {
   order: 0;
-  aspect-ratio: auto;
   height: 100%;
-  clip-path: none;
 }
 
 .page-head--banner .page-head__media img {
@@ -5190,52 +5202,52 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
     transform: translateY(8px);
   }
 }
-.study-questions {
+.sermon-resources {
   display: grid;
   gap: var(--space-2xl);
   padding-bottom: var(--space-xl);
 }
 
-.study-questions__intro,
-.study-questions__more {
+.sermon-resources__intro,
+.sermon-resources__more {
   max-width: 44rem;
   margin-inline: auto;
   text-align: center;
   text-wrap: balance;
 }
 
-.study-questions__intro {
+.sermon-resources__intro {
   font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.5rem);
   font-weight: 500;
   line-height: 1.45;
   color: var(--text);
 }
 
-.study-questions__intro strong {
+.sermon-resources__intro strong {
   font-weight: 800;
   color: var(--brand-text);
 }
 
-.study-questions__empty,
-.study-questions__more {
+.sermon-resources__empty,
+.sermon-resources__more {
   font-size: 0.9375rem;
   color: var(--text-secondary);
   text-align: center;
 }
 
-.study-questions__series {
+.sermon-resources__series {
   display: grid;
   gap: var(--space-md);
   align-items: start;
 }
 
 @media (min-width: 900px) {
-  .study-questions__series {
+  .sermon-resources__series {
     grid-template-columns: 360px minmax(0, 1fr);
     gap: var(--space-xl);
   }
 }
-.study-questions__media {
+.sermon-resources__media {
   display: block;
   overflow: hidden;
   aspect-ratio: 16/9;
@@ -5244,13 +5256,13 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   box-shadow: var(--shadow-md);
 }
 
-.study-questions__media img {
+.sermon-resources__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.study-questions__media--empty {
+.sermon-resources__media--empty {
   display: grid;
   place-items: center;
   padding: var(--space-lg);
@@ -5259,7 +5271,7 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   text-decoration: none;
 }
 
-.study-questions__media--empty span {
+.sermon-resources__media--empty span {
   font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   font-weight: 800;
   line-height: 1.1;
@@ -5270,42 +5282,42 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   color: var(--brand-deep);
 }
 
-.study-questions__body {
+.sermon-resources__body {
   display: grid;
   gap: 0.2rem;
 }
 
-.study-questions__title {
+.sermon-resources__title {
   font-size: 1.375rem;
   line-height: 1.2;
   text-transform: uppercase;
 }
 
-.study-questions__title a {
+.sermon-resources__title a {
   text-decoration: none;
 }
 
-.study-questions__title a:is(:link, :visited, :focus) {
+.sermon-resources__title a:is(:link, :visited, :focus) {
   color: var(--text);
   text-decoration: none;
 }
 
-.study-questions__title a:hover {
+.sermon-resources__title a:hover {
   color: var(--brand-text);
   text-decoration: none;
 }
 
-.study-questions__date {
+.sermon-resources__date {
   font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
-.study-questions__messages {
+.sermon-resources__messages {
   margin-top: var(--space-sm);
   border-top: 1px solid var(--border-subtle);
 }
 
-.study-questions__message {
+.sermon-resources__message {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5314,12 +5326,12 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.study-questions__text {
+.sermon-resources__text {
   flex: 1 1 16rem;
   min-width: 0;
 }
 
-.study-questions__name {
+.sermon-resources__name {
   font-size: 0.9375rem;
   font-weight: 700;
   line-height: 1.3;
@@ -5328,17 +5340,50 @@ html.is-framed :where(.page .block-instance, .group-detail__form > .block-instan
   color: var(--text);
 }
 
-.study-questions__when {
+.sermon-resources__when {
   font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
-.study-questions__links {
+.sermon-resources__links {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
 
+@media (max-width: 559px) {
+  .sermon-resources__message {
+    flex-wrap: nowrap;
+  }
+  .sermon-resources__text {
+    flex: 1 1 0;
+  }
+  .sermon-resources__links {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .sermon-resources__links .pill-btn {
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+  .sermon-resources__links .pill-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .sermon-resources__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .sermons-livebar__dot, .series-card.is-revealed {
     animation: none;

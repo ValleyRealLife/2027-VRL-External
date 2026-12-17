@@ -78,7 +78,7 @@ INTERIOR LAYOUT
                             <% if ( isSideImage ) { %>
                                 <div class="page-head__media<%= pageImageGuid == "" ? " page-head__media--empty" : "" %>">
                                     <% if ( pageImageGuid != "" ) { %>
-                                        <img src="/GetImage.ashx?guid=<%= System.Web.HttpUtility.UrlEncode( pageImageGuid ) %>&amp;w=1400&amp;h=900&amp;mode=crop" alt="" />
+                                        <img src="/GetImage.ashx?guid=<%= System.Web.HttpUtility.UrlEncode( pageImageGuid ) %>&amp;w=1400" alt="" />
                                     <% } %>
                                 </div>
                             <% } %>
