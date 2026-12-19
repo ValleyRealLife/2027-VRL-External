@@ -1368,12 +1368,8 @@ html.hc-js {
 
 .hca-events__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: clamp(1rem, 2vw, 1.5rem);
-}
-
-.hca-events__grid[data-count="1"] {
-  max-width: 40rem;
 }
 
 @media (max-width: 899px) {
@@ -1393,9 +1389,6 @@ html.hc-js {
   .hca-events__grid > .hca-event {
     flex: 0 0 min(82vw, 21rem);
     scroll-snap-align: start;
-  }
-  .hca-events__grid[data-count="1"] {
-    max-width: none;
   }
   .hca-events__grid[data-count="1"] > .hca-event {
     flex-basis: 100%;

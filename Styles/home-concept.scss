@@ -646,8 +646,9 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
 .hca-events__all:is(:hover, :focus) { color: var(--text); }
 .hca-events__all svg { color: var(--brand-text); transition: translate var(--duration) var(--ease-out); }
 .hca-events__all:hover svg { translate: 3px 0; }
-.hca-events__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
-.hca-events__grid[data-count="1"] { max-width: 40rem; }
+// auto-fill, not auto-fit: the empty columns stay, so one or two events
+// keep a full row's card width (left-aligned) instead of stretching across
+.hca-events__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
 // Phones: a rail you scroll sideways, the next card peeking in
 @media (max-width: 899px) {
   .hca-events__grid {
@@ -659,7 +660,6 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
   }
   .hca-events__grid::-webkit-scrollbar { display: none; }
   .hca-events__grid > .hca-event { flex: 0 0 min(82vw, 21rem); scroll-snap-align: start; }
-  .hca-events__grid[data-count="1"] { max-width: none; }
   .hca-events__grid[data-count="1"] > .hca-event { flex-basis: 100%; }
 }
 .hca-event {
