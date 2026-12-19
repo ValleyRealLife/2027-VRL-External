@@ -33,11 +33,7 @@
                  listed (Partials/EventVisibleOccurrences.lava: today or
                  later, past its PromotionStart). Matches the name, Summary
                  and Description. Links to the next occurrence, /events/{id}.
-      Groups     Life Groups as the group finder shows them (LifeGroupSearch
-                 .lava): type 25, active, public, not archived, not full.
-                 Matches the name and description. Links to the finder with
-                 the group's pop-up open (?all&group=ID). Event groups (type
-                 129) aren't listed: their event is, under Events.
+                 (Groups aren't searched: Life Groups have the group finder.)
       Staff      the Staff content channel (OurStaff.lava, every item).
                  Matches the name, StaffRole and StaffTeam. Links to the staff
                  page with the person's pop-up open (?staff=<slug>).
@@ -53,13 +49,11 @@
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
 {%- assign rootPageId = 41952 -%}
 {%- assign calendarId = 1 -%}{%- comment -%} the public calendar, as Events.lava {%- endcomment -%}
-{%- assign lifeGroupTypeId = 25 -%}
 {%- assign staffChannelId = 385 -%}
 {%- assign messagesChannelId = 5 -%}
 {%- assign seriesChannelId = 4 -%}
 {%- assign perGroup = 8 -%}
 {%- assign eventDetailUrl = '/events' -%}
-{%- assign finderUrl = '/next-steps/find-a-group' -%}
 {%- assign staffUrl = '/about/our-staff' -%}
 {%- assign seriesUrlBase = '/watch/previous-messages/' -%}
 {%- assign allSeriesUrl = '/watch/previous-messages' -%}
@@ -159,24 +153,6 @@
 {% endsql %}
 {%- assign eventRows = results -%}
 
-{%- comment -%} ---------- Groups ---------- {%- endcomment -%}
-{% sql term:'{{ term }}' grouptype:'{{ lifeGroupTypeId }}' take:'{{ perGroup }}' %}
-    DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
-
-    SELECT TOP ( CAST( @take AS int ) ) g.[Id], g.[Name], g.[Description],
-        CASE WHEN g.[Name] LIKE @Like THEN 2 ELSE 1 END AS [Score]
-    FROM [Group] g
-    WHERE g.[GroupTypeId] = TRY_CAST( @grouptype AS int )
-      AND g.[IsActive] = 1 AND g.[IsPublic] = 1 AND ISNULL( g.[IsArchived], 0 ) = 0
-      -- Not full (the finder hides full groups): no capacity, or fewer active members than it
-      AND ( ISNULL( g.[GroupCapacity], 0 ) = 0
-            OR ( SELECT COUNT(*) FROM [GroupMember] gm
-                 WHERE gm.[GroupId] = g.[Id] AND gm.[GroupMemberStatus] = 1 AND ISNULL( gm.[IsArchived], 0 ) = 0 ) < g.[GroupCapacity] )
-      AND ( g.[Name] LIKE @Like OR g.[Description] LIKE @Like )
-    ORDER BY [Score] DESC, g.[Name]
-{% endsql %}
-{%- assign groupRows = results -%}
-
 {%- comment -%} ---------- Staff ---------- {%- endcomment -%}
 {% sql term:'{{ term }}' channel:'{{ staffChannelId }}' take:'{{ perGroup }}' %}
     DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
@@ -253,11 +229,10 @@
 {%- assign seriesRows = results -%}
 
 {%- assign eventCount = eventRows | Size -%}
-{%- assign groupCount = groupRows | Size -%}
 {%- assign staffCount = staffRows | Size -%}
 {%- assign messageCount = messageRows | Size -%}
 {%- assign seriesCount = seriesRows | Size -%}
-{%- assign total = pageCount | Plus:eventCount | Plus:groupCount | Plus:staffCount | Plus:messageCount | Plus:seriesCount -%}
+{%- assign total = pageCount | Plus:eventCount | Plus:staffCount | Plus:messageCount | Plus:seriesCount -%}
 
 {%- if total == 0 %}
 <p class="site-search__empty">Nothing matched “{{ searchQuery | Escape }}”. Try fewer or different words.</p>
@@ -280,20 +255,6 @@
       <a class="search-result__title" href="{{ eventDetailUrl }}/{{ row.OccurrenceId }}">{{ row.Name | Escape }}</a>
       <span class="search-result__path">{{ row.NextStartDateTime | Date:'dddd, MMMM d' }} at {{ row.NextStartDateTime | Date:'h:mm tt' }}</span>
       {%- if row.Summary != empty and row.Summary != null %}<p class="search-result__summary">{{ row.Summary | StripHtml | Truncate:180 | Escape }}</p>{% endif %}
-    </li>
-    {%- endfor %}
-  </ul>
-</section>
-{%- endif -%}
-
-{%- if groupCount > 0 %}
-<section class="site-search__group">
-  <h2 class="site-search__group-title">Life Groups</h2>
-  <ul class="site-search__list">
-    {%- for row in groupRows %}
-    <li class="search-result">
-      <a class="search-result__title" href="{{ finderUrl }}?all&amp;group={{ row.Id }}">{{ row.Name | Escape }}</a>
-      {%- if row.Description != empty and row.Description != null %}<p class="search-result__summary">{{ row.Description | StripHtml | Truncate:180 | Escape }}</p>{% endif %}
     </li>
     {%- endfor %}
   </ul>
