@@ -230,7 +230,8 @@ html.is-framed .group-detail__band { padding-right: 4.25rem; }   // clear of the
 // The captcha, then Register across the card
 :is(.group-detail__form, .volunteer-detail__form) .actions { margin-top: var(--space-lg); padding-top: 0; border-top: 0; }
 :is(.group-detail__form, .volunteer-detail__form) .footer-actions { display: grid; gap: var(--space-md); width: 100%; }
-:is(.group-detail__form, .volunteer-detail__form) .footer-actions .btn { width: 100%; min-height: 3rem; justify-content: center; }
+// The submit: .footer-actions in the WebForms blocks; a bare button under the form in Obsidian's Workflow Entry (Volunteer sign-up)
+:is(.group-detail__form, .volunteer-detail__form) :is(.footer-actions .btn, form > .btn[type="submit"]) { width: 100%; min-height: 3rem; justify-content: center; }
 :is(.group-detail__form, .volunteer-detail__form) .footer-secondary-actions:empty { display: none; }
 
 // ---------------------------------------------------------------------------

@@ -3918,12 +3918,6 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
   color: var(--text);
 }
 
-:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .btn-block:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):not(.btn-square, .table *) {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-}
-
 :where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .schedule-toolbox-action-buttons:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: grid;
   gap: var(--space-xs);
@@ -3949,10 +3943,11 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
   border-top: 1px solid var(--border-subtle);
 }
 
-:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.actions .btn, .prayer-request-entry form > .btn, .schedule-toolbox-action-buttons > .btn):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) :is(.btn:not(.btn-square, .btn-sm, .btn-xs, .btn-link, .table *, .btn-group *, .input-group *), .actions .btn, .prayer-request-entry form > .btn, .schedule-toolbox-action-buttons > .btn):where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.4em;
   padding: 0.75rem 1.75rem;
   border-width: 1.5px;
   font-size: 0.875rem;
@@ -3978,6 +3973,12 @@ body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cov
 
 :where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .actions .pull-right:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):not(:has(*)) {
   display: none;
+}
+
+:where(.page .block-instance, .group-detail__form > .block-instance, .volunteer-detail__form > .block-instance) .btn-block:where(:not(.modal, .modal *, .config-bar, .config-bar *, [class*=-configuration], [class*=-configuration] *)):not(.btn-square, .table *) {
+  display: flex;
+  width: 100%;
+  justify-content: center;
 }
 
 @media (max-width: 559px) {
@@ -13000,7 +13001,7 @@ html.is-framed .group-detail__band {
   width: 100%;
 }
 
-:is(.group-detail__form, .volunteer-detail__form) .footer-actions .btn {
+:is(.group-detail__form, .volunteer-detail__form) :is(.footer-actions .btn, form > .btn[type=submit]) {
   width: 100%;
   min-height: 3rem;
   justify-content: center;

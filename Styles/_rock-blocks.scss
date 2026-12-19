@@ -101,9 +101,6 @@ $ok: ':where(#{$not-admin})';
   font-weight: 700;
 }
 #{$in} .btn-default#{$ok}:not(.btn-square, .table *):is(:hover, :focus) { border-color: var(--brand); background: var(--brand-wash); color: var(--text); }
-// Full-width buttons stay full width (the default's inline-flex above would shrink them), label centred
-#{$in} .btn-block#{$ok}:not(.btn-square, .table *) { display: flex; width: 100%; justify-content: center; }
-
 // A stack of full-width buttons (the Group Schedule Toolbox's Actions on My
 // Schedule: the view you're on is the primary one): the theme's button type
 // (the footer row's, below), evenly spaced, a long label wrapping
@@ -112,15 +109,21 @@ $ok: ':where(#{$not-admin})';
 // Narrower side padding than the footer row (this selector outranks it): the labels fit the sidebar on one line
 #{$in} .schedule-toolbox-action-buttons > .btn.btn-block#{$ok} { padding-inline: var(--space-md); }
 
-// The form's footer row (Save / Cancel …): under a hairline, buttons at the
-// theme's btn--primary / btn--outline size (_base.scss). Phones split the row.
+// The form's footer row (Save / Cancel …): under a hairline. Phones split the row.
 #{$in} .actions#{$ok} {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs);
   margin-top: var(--space-lg); padding-top: var(--space-md);
   border-top: 1px solid var(--border-subtle);
 }
-#{$in} :is(.actions .btn, .prayer-request-entry form > .btn, .schedule-toolbox-action-buttons > .btn)#{$ok} {
-  display: inline-flex; align-items: center; justify-content: center;
+// The theme's button type (btn--primary / btn--outline size, _base.scss) on
+// every Rock block button, wherever the block puts it: the footer row, the
+// login card, a bare submit under an Obsidian form (Workflow Entry), an HTML
+// block form (/forms/lookup). Left at core.css's size: small and extra-small
+// buttons, text-link buttons (outside the footer row), grid buttons
+// (.btn-square, tables), segmented toggles and input add-ons.
+$btn-type: '.btn:not(.btn-square, .btn-sm, .btn-xs, .btn-link, .table *, .btn-group *, .input-group *)';
+#{$in} :is(#{$btn-type}, .actions .btn, .prayer-request-entry form > .btn, .schedule-toolbox-action-buttons > .btn)#{$ok} {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em;
   padding: 0.75rem 1.75rem;
   border-width: 1.5px;
   font-size: 0.875rem; font-weight: 700; line-height: 1.2;
@@ -132,6 +135,8 @@ $ok: ':where(#{$not-admin})';
 #{$in} .actions .btn-link#{$ok} { border: 1.5px solid var(--border); background: transparent; color: var(--text); }
 #{$in} .actions .btn-link#{$ok}:is(:hover, :focus) { border-color: var(--brand); background: var(--brand-wash); color: var(--text); }
 #{$in} .actions .pull-right#{$ok}:not(:has(*)) { display: none; }
+// Full-width buttons stay full width (the inline-flex above would shrink them), label centred
+#{$in} .btn-block#{$ok}:not(.btn-square, .table *) { display: flex; width: 100%; justify-content: center; }
 @media (max-width: #{$bp-sm - 1px}) { #{$in} .actions .btn#{$ok} { flex: 1 1 0; } }
 
 // Single short forms (Change Password, or any block given the CSS Class
