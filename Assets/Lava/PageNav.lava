@@ -71,6 +71,7 @@
 
         <div class="nav__actions">
             <a class="btn btn--primary btn--sm nav__cta" href="/discover-vrl">Discover VRL</a>
+            <a class="nav__search" href="/search" aria-label="Search"><svg width="22" height="22" aria-hidden="true"><use href="#i-search"/></svg></a>
             <button class="nav__burger" type="button" data-mobilenav-open aria-expanded="false" aria-controls="mobilenav">
                 <span class="u-visually-hidden">Open menu</span>
                 <svg width="26" height="26" aria-hidden="true"><use href="#i-menu"/></svg>

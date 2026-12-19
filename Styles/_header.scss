@@ -105,6 +105,16 @@
   background: none; border: 0; color: var(--text);
 }
 .nav__cta { display: none; }
+// Search: the magnifier right of Discover VRL (left of the menu button on
+// phones), to the search page (Assets/Lava/SiteSearch.lava)
+.nav__search {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  color: var(--text);
+  transition: color var(--bar-swap);
+}
+.nav__search:is(:hover, :focus-visible) { color: var(--brand-text); }
 
 // Dark bar: the DarkHeader page attribute (Layouts/Site.Master sets
 // data-tone="dark"), for pages that open on a dark band, such as the live
@@ -113,7 +123,7 @@
   background-color: color-mix(in oklch, var(--ink-deep) 88%, transparent);
   border-bottom-color: oklch(1 0 0 / 0.08);
 }
-.site-header[data-tone="dark"] :is(.nav__link, .nav__burger) { color: var(--on-ink); }
+.site-header[data-tone="dark"] :is(.nav__link, .nav__burger, .nav__search) { color: var(--on-ink); }
 .site-header[data-tone="dark"] .nav__logo-ink { opacity: 0; }
 .site-header[data-tone="dark"] .nav__logo-light { opacity: 1; }
 
@@ -194,6 +204,8 @@
   }
   :root:not(.js) .site-header:is(:hover, :focus-within) .nav__link,
   .site-header[data-menu="open"] .nav__link { color: var(--on-ink); }
+  :root:not(.js) .site-header:is(:hover, :focus-within) .nav__search,
+  .site-header[data-menu="open"] .nav__search { color: var(--on-ink); }
   :root:not(.js) .site-header:is(:hover, :focus-within) .nav__logo-ink,
   .site-header[data-menu="open"] .nav__logo-ink { opacity: 0; }
   :root:not(.js) .site-header:is(:hover, :focus-within) .nav__logo-light,

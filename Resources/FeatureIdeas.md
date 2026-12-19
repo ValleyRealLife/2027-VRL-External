@@ -46,3 +46,40 @@ A logged-in person can mark a sermon (a message) as a favorite and later find al
 ### Effort
 
 Moderate, about the size of the team prayer app's first version. It's one button and its script, one endpoint, one page, and a few Rock steps.
+
+---
+
+## Search overlay (Spotlight style)
+
+**Status:** idea (2026-12-18). Not started.
+
+### The idea
+
+The header's magnifier opens a search overlay over the current page instead of going to `/search`, like macOS Spotlight. A search box appears near the top of the screen over a dimmed page, results appear under it as you type, and Esc or a click outside closes it, leaving you where you were. On phones it's a full-screen sheet.
+
+- **Shortcuts:** ⌘K (Ctrl+K on Windows) and `/` open it from anywhere on the site.
+- **Keyboard:** the up and down arrows move through the results, and Enter opens the highlighted one.
+- **No JavaScript, or a browser without `<dialog>`:** the magnifier stays a plain link to `/search`, as now.
+
+### How we'd build it
+
+Everything that searches stays as it is: the `search` endpoint in the Site Search Lava Application, `SiteSearchResults.lava` and its result groups. The question is how the overlay calls the endpoint. The endpoint's Cross-Site Forgery Protection only accepts calls carrying a Lava Application Content block's token, and that block is only on `/search` and `/whoops`.
+
+1. **Recommended: the search page in a frame.** The overlay is a `<dialog>` holding an iframe of the search page in a bare form (the Blank layout, as the staff and group pop-ups use). It's the theme's frame pop-up pattern (theme.js "Frame pop-up", `is-framed`), so the Content block, its token and htmx all come along unchanged. One search page serves both. Results open in the main window, not the frame.
+2. **A site-wide Content block.** A Lava Application Content block in a zone every page has, holding the overlay's markup. No frame, but every page then loads Rock's htmx (about 65 KB), and we'd need a zone that's on every layout.
+3. **Turn forgery protection off on the endpoint** and call it with a plain fetch from theme.js. This is the simplest, and safe for a read-only search of public content, but it's the exception to the "endpoints keep forgery protection on" rule we chose on 2026-12-18.
+
+### Rock setup (when we build it)
+
+- For option 1: a page for the framed search (Blank layout, a Lava Application Content block with the Site Search application and `SiteSearch.lava`), with Allow Indexing off.
+
+### Still to decide
+
+- **Before typing:** an empty overlay, or a few quick links (service times, find a group, give, events)?
+- **Recent searches:** remember the last few in the browser, or not?
+- **Fewer results per group in the overlay** (3–4, with "See all results" going to `/search?q=`), or the same 8 as the page?
+- **Shortcuts:** ⌘K, `/`, or both?
+
+### Effort
+
+Small to moderate with option 1: the dialog and its script, keyboard handling, a framed search page, and a few styles. Most of the work is in making the keyboard handling and focus feel right.

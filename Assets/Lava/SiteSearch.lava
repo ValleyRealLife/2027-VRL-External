@@ -1,31 +1,56 @@
 {% comment %}
-    SITE SEARCH — the search pill with live results under it. For an HTML
-    block on any page that should offer search (the 404 page; a search page).
+    SITE SEARCH — the search pill with live results under it, on /search and
+    the 404 page (/whoops).
 
-    Block content:            {% include '~~/Assets/Lava/SiteSearch.lava' %}
+    Block:                    Lava Application Content
+    Application:              Site Search (slug site-search)
+    Lava Template:            {% include '~~/Assets/Lava/SiteSearch.lava' %}
+                              (the 404 page: {% assign searchFromAddress = true %} first)
     Enabled Lava Commands:    RockEntity, Sql
 
-    As the visitor types, theme.js ([data-site-search]) fetches the results
-    from a Rock Lava Application endpoint (searchEndpoint, below) and swaps
-    them into the results area, then puts ?q=… in the address bar so a reload
-    or a shared link shows the same search. With ?q= in the URL, this file
-    renders those results itself (Assets/Lava/SiteSearchResults.lava), so the
-    page also works without JavaScript for shared links.
+    The Content block loads Rock's htmx (helix-script) and gives its requests
+    the application's forgery-protection token, so the endpoint keeps Rock's
+    Cross-Site Forgery Protection on. ^/ is the application's endpoint path
+    (the Content block expands it): ^/site-search/search =
+    /api/v2/lava-app/1/site-search/search,
+    the endpoint whose Code Template is
+        {% assign searchQuery = QueryString.q %}
+        {% include '~/Themes/2027 VRL External/Assets/Lava/SiteSearchResults.lava' %}
 
-    The pill is a div, not a <form>: Rock wraps every page in one ASP.NET form
-    and forms can't nest. theme.js keeps Enter from posting Rock's form back.
+    htmx on the box: typing searches after a 300ms pause, Enter or the button
+    at once; a newer search replaces the one in flight (hx-sync); results swap
+    into #site-search-results. Under 2 characters the endpoint answers
+    nothing, which clears the results. hx-params: only q (Rock wraps the page
+    in one <form>; htmx must never send it).
+    theme.js "Site search" does the rest: ?q= in the address bar after each
+    search (so a reload or a shared link shows the same results), keeps Enter
+    from posting Rock's form back, the error line, the cursor in an empty box
+    on load, and on the 404 page (searchFromAddress) fills the box with the
+    words of the address that wasn't found (/kids-camp-2025 → "kids camp
+    2025") and searches them.
+    With ?q= in the URL, this file renders those results itself
+    (SiteSearchResults.lava), so shared links work before any script runs.
 
+    The pill is a div, not a <form>: forms can't nest inside Rock's.
     Styled by Styles/_search.scss.
 {% endcomment %}
-{%- assign searchEndpoint = '/api/v2/lava-app/1/site/search' -%}
-
 {%- assign searchQuery = 'Global' | PageParameter:'q' | Default:'' | Trim -%}
 
-<div class="site-search">
-  <div class="site-search__pill" data-site-search data-endpoint="{{ searchEndpoint }}" data-results="site-search-results" role="search">
+<div class="site-search" hx-params="q">
+  <div class="site-search__pill" data-site-search{% if searchFromAddress == true %} data-search-from-address{% endif %} role="search">
     <label class="u-visually-hidden" for="site-search-q">Search the site</label>
-    <input type="search" name="q" id="site-search-q" value="{{ searchQuery | Escape }}" placeholder="Search vrl.church…" autocomplete="off" enterkeyhint="search" />
-    <button type="button" class="site-search__go" data-site-search-go aria-label="Search">
+    <input type="search" name="q" id="site-search-q" value="{{ searchQuery | Escape }}" placeholder="Search vrl.church…" autocomplete="off" enterkeyhint="search"
+      hx-get="^/site-search/search"
+      hx-trigger="input changed delay:300ms, keyup[key=='Enter'], search"
+      hx-sync="this:replace"
+      hx-target="#site-search-results"
+      hx-indicator="#site-search-results" />
+    <button type="button" class="site-search__go" aria-label="Search"
+      hx-get="^/site-search/search"
+      hx-include="#site-search-q"
+      hx-sync="#site-search-q:replace"
+      hx-target="#site-search-results"
+      hx-indicator="#site-search-results">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
     </button>
   </div>

@@ -7,7 +7,8 @@
     One page per concept (one concept's queries per request); the review
     pill links the four (HomeConcept/Head.lava first, Switcher.lava last).
 
-    CONCEPT A · VIDEO — the background video (media 734) fills the screen,
+    CONCEPT A · VIDEO — the background video (the page's PageMedia, else
+    the newest video in media folder 28) fills the screen,
     and as you scroll it settles into a rounded frame that the Next Steps
     cards sit across. That frame is the thread: every section's media (the
     step photos, Kids and Students, the message, the events) sits in the
@@ -16,7 +17,9 @@
 
     Five SECTIONS, each self-contained (its own data and classes, hca-*),
     so each can become its own HTML block:
-      1 Hero          Sql          service times (schedule 534), video, Live now
+      1 Hero          Sql,         service times (schedule 534), video (PageMedia
+                      RockEntity   or newest in folder 28), buttons (CTAButtons,
+                                   first two; none: Discover VRL), Live now
                                    tag in the stream window (Data/LiveNow.lava)
       2 Next steps    —            Data/NextSteps.lava
       3 Family        Sql          playground hours today (863), photos (keywords
@@ -31,13 +34,61 @@
 {%- comment -%} ======================= SECTION 1: HERO ======================= {%- endcomment -%}
 {%- capture serviceJson %}{% include '~~/Assets/Lava/HomeConcept/Data/ServiceTimes.lava' %}{% endcapture -%}
 {%- assign services = serviceJson | Trim | FromJSON -%}
-{%- assign videoMediaId = 734 -%}
+{%- comment -%}
+    Background video: the page's PageMedia (a media element) when it's set;
+    otherwise the newest video in the home video folder (media folder 28).
+    "Newest" is the upload date on the video host, then
+    when Rock synced it, and only elements with files count (a video still
+    processing has none). Nothing found: media 734.
+{%- endcomment -%}
+{%- assign homeVideoFolderId = 28 -%}
+{%- assign homeVideoFallbackId = 734 -%}
+{%- assign homePageMedia = CurrentPage | Attribute:'PageMedia','RawValue' | Default:'' | Trim -%}
+{%- sql return:'homeVideoRows' securityenabled:'false' pagemedia:'{{ homePageMedia }}' -%}
+SELECT TOP 1 m.[Id]
+FROM [MediaElement] m
+WHERE ( @pagemedia <> '' AND ( CONVERT(nvarchar(36), m.[Guid]) = @pagemedia OR CONVERT(nvarchar(20), m.[Id]) = @pagemedia ) )
+   OR ( m.[MediaFolderId] = {{ homeVideoFolderId }}
+        AND ISJSON(m.[FileDataJson]) = 1 AND m.[FileDataJson] <> '[]' )
+ORDER BY CASE WHEN @pagemedia <> '' AND ( CONVERT(nvarchar(36), m.[Guid]) = @pagemedia OR CONVERT(nvarchar(20), m.[Id]) = @pagemedia ) THEN 0 ELSE 1 END,
+         COALESCE(m.[SourceCreatedDateTime], m.[CreatedDateTime]) DESC,
+         m.[Id] DESC;
+{%- endsql -%}
+{%- assign videoMediaId = homeVideoFallbackId -%}
+{%- for homeVideoRow in homeVideoRows %}{% assign videoMediaId = homeVideoRow.Id %}{% endfor -%}
 {%- capture videoJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Video.lava' %}{% endcapture -%}
 {%- assign bgVideo = videoJson | Trim | FromJSON -%}
 {%- capture liveNow %}{% include '~~/Assets/Lava/HomeConcept/Data/LiveNow.lava' %}{% endcapture -%}
-{%- comment -%} The second button: seasonal for now (Christmas), else back to "Watch a message" (#hca-messages) {%- endcomment -%}
-{%- assign heroSecondText = 'Christmas @ VRL' -%}
-{%- assign heroSecondUrl = 'https://vrl.church/christmas' %}
+
+{%- comment -%}
+    Buttons: the page's CTAButtons matrix ("List of links": LinkTitle,
+    LinkURL), its first two complete rows in order: the first primary, the
+    second ghost (on the video). No rows: Discover VRL alone.
+{%- endcomment -%}
+{%- assign homeCtaGuid = CurrentPage | Attribute:'CTAButtons','RawValue' | Default:'' | Trim -%}
+{%- assign homeCtaMatrixId = 0 -%}
+{%- if homeCtaGuid != '' -%}
+    {%- attributematrix where:'Guid == "{{ homeCtaGuid }}"' limit:'1' -%}
+        {%- for homeCtaMatrix in attributematrixItems %}{% assign homeCtaMatrixId = homeCtaMatrix.Id %}{% endfor -%}
+    {%- endattributematrix -%}
+{%- endif -%}
+{%- capture homeCtaButtons -%}
+    {%- if homeCtaMatrixId > 0 -%}
+        {%- assign homeCtaShown = 0 -%}
+        {%- attributematrixitem where:'AttributeMatrixId == {{ homeCtaMatrixId }}' sort:'Order' -%}
+            {%- for homeCtaItem in attributematrixitemItems -%}
+                {%- if homeCtaShown >= 2 %}{% break %}{% endif -%}
+                {%- assign homeCtaTitle = homeCtaItem | Attribute:'LinkTitle','RawValue' | Default:'' | Trim -%}
+                {%- assign homeCtaUrl = homeCtaItem | Attribute:'LinkURL','RawValue' | Default:'' | Trim -%}
+                {%- if homeCtaTitle == '' or homeCtaUrl == '' %}{% continue %}{% endif %}
+        <a class="btn {% if homeCtaShown == 0 %}btn--primary{% else %}btn--ghost{% endif %} btn--lg" href="{{ homeCtaUrl | Escape }}">{{ homeCtaTitle | Escape }}</a>
+                {%- assign homeCtaShown = homeCtaShown | Plus:1 -%}
+            {%- endfor -%}
+        {%- endattributematrixitem -%}
+    {%- endif -%}
+{%- endcapture -%}
+{%- assign homeCtaButtons = homeCtaButtons | Trim -%}
+{%- if homeCtaButtons == '' %}{% capture homeCtaButtons %}<a class="btn btn--primary btn--lg" href="/discover-vrl">Discover VRL</a>{% endcapture %}{% endif %}
 <section class="hca-hero" data-hc-dark data-hc-clear aria-labelledby="hca-title">
   <div class="hca-hero__frame" data-hca-frame>
     <div class="hc-video" id="hca-video" data-hc-video data-src-sm="{{ bgVideo.Small | Escape }}" data-src-lg="{{ bgVideo.Large | Escape }}">
@@ -60,8 +111,7 @@
         {%- endif %}{% endfor %}
       </p>
       <p class="hca-hero__actions">
-        <a class="btn btn--primary btn--lg" href="/discover-vrl">Discover VRL</a>
-        <a class="btn btn--ghost btn--lg" href="{{ heroSecondUrl }}">{{ heroSecondText }}</a>
+        {{ homeCtaButtons }}
       </p>
     </div>
   </div>

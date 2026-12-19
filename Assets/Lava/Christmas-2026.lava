@@ -1,0 +1,1517 @@
+{%- comment -%}
+  Christmas at Valley Real Life
+  Lives at ~/Themes/VRLAgency2/Assets/Lava/Christmas-2026.lava
+  HTML Content block (full-width zone, no .container wrapper):
+    {% include '~/Themes/VRLAgency2/Assets/Lava/Christmas-2026.lava' %}
+  Order: Lava -> markup -> javascript -> stylesheet
+{%- endcomment -%}
+
+{%- comment -%} Assets exported from the designer's PSD {%- endcomment -%}
+{%- assign imgPath    = '~/Themes/VRLAgency2/Assets/Images/Christmas2026/' | ResolveRockUrl -%}
+{%- assign imgBgWide  = imgPath | Append:'Christmas2026_BG_Landscape.webp' -%}
+{%- assign imgBgTall  = imgPath | Append:'Christmas2026_BG_Portrait.webp' -%}
+{%- assign imgGarland = imgPath | Append:'Christmas2026_TopGarland.webp' -%}
+{%- assign imgLogo    = imgPath | Append:'Christmas2026_Logo.webp' -%}
+{%- assign imgBooks   = imgPath | Append:'Christmas2026_Books.webp' -%}
+{%- assign imgCandle  = imgPath | Append:'Christmas2026_Candle.webp' -%}
+{%- assign imgJoy     = imgPath | Append:'Christmas2026_JTTW.jpg' -%}
+
+{%- comment -%} Photography from past Christmas services (warm tones match the velvet/gold art) {%- endcomment -%}
+{%- assign imgPhotoCandles = '/Themes/VRLAgency2/Img/Christmas/ChristmasPhoto6.jpg' -%}
+{%- assign imgPhotoCampus  = '/Themes/VRLAgency2/Img/Christmas/ChristmasPhoto5.jpg' -%}
+{%- assign imgPhotoServe   = '/Themes/VRLAgency2/Img/Christmas/ChristmasPhoto4.jpg' -%}
+
+{%- comment -%}
+  Schedule + invite data. Dates are ISO (yyyy-MM-dd), times 24h (HH:mm).
+  Weekday labels, service counts, past/next state, and calendar files are all derived from this.
+  [[count]] in invite text is replaced with the campus's total number of services.
+{%- endcomment -%}
+{%- capture christmasJson -%}
+[
+  {
+    "Key": "barker",
+    "Name": "Barker",
+    "Location": "Valley Real Life, 1831 S. Barker Rd., Spokane Valley, WA 99016",
+    "Where": "1831 S. Barker Rd., Spokane Valley",
+    "Days": [
+      { "Date": "2026-12-20", "Times": ["16:00", "18:00"] },
+      { "Date": "2026-12-22", "Times": ["16:00", "18:00"] },
+      { "Date": "2026-12-23", "Times": ["16:00", "18:00"] },
+      { "Date": "2026-12-24", "Times": ["12:00", "14:00", "16:00", "18:00"] }
+    ],
+    "InviteImage": "/Themes/VRLAgency2/Assets/Images/Christmas2026/Christmas2026_SocialWithTimes.jpg",
+    "TextMessage": "Hi! I'd love for you to join me for a Christmas service at Valley Real Life. There are [[count]] services to choose from. You can see all the times at vrl.church/christmas. Want to come with me?",
+    "SocialPost": "It's almost Christmas! If you're looking for a place to celebrate, come join me @valleyreallife. There are [[count]] services to choose from, in person or online. More info at vrl.church/christmas."
+  }
+]
+{%- endcapture -%}
+{%- assign campuses = christmasJson | FromJSON -%}
+{%- assign campusCount = campuses | Size -%}
+
+{{ 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap' | AddLinkTagToHead:'rel','stylesheet' }}
+
+<div class="xm" id="vrl-christmas">
+
+  <section class="xm-hero" style="--xm-texture-wide: url('{{ imgBgWide }}'); --xm-texture-tall: url('{{ imgBgTall }}');">
+    <div class="xm-hero__garland" style="--xm-garland: url('{{ imgGarland }}');" aria-hidden="true">
+      {%- for i in (1..18) %}<span class="xm-hero__garland-tile"></span>{% endfor -%}
+    </div>
+
+    <div class="xm-hero__inner">
+      <h1 class="xm-logo">
+        <img src="{{ imgLogo }}" alt="Christmas at Valley Real Life" decoding="async" fetchpriority="high">
+        <span class="xm-logo__glint" aria-hidden="true"></span>
+      </h1>
+      <div class="xm-hero__actions">
+        <a class="xm-btn" href="#times-section">Service times</a>
+        <a class="xm-btn xm-btn--ghost" href="#invites-section">Invite someone</a>
+      </div>
+      <p class="xm-hero__next" data-xm-next hidden></p>
+    </div>
+
+    <a class="xm-hero__cue" href="#times-section" aria-label="Scroll down to service times">
+      <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M4 9l8 7 8-7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </a>
+  </section>
+
+  <nav class="xm-nav" aria-label="Christmas page sections">
+    <ul>
+      <li><a href="#times-section">Service Times</a></li>
+      <li><a href="#invites-section">The Invitation</a></li>
+      <li><a href="#expect-section">What to expect</a></li>
+      <li><a href="#joy-section">Joy to the World</a></li>
+      <li><a href="#volunteer-section">Volunteer</a></li>
+    </ul>
+  </nav>
+
+  <section class="xm-sec" id="times-section" aria-labelledby="xm-times-h">
+    <div class="xm-wrap">
+      <div class="xm-sec__head" data-xm-reveal>
+        <p class="xm-eyebrow">Join Us This Christmas</p>
+        <h2 class="xm-h2" id="xm-times-h">Service times</h2>
+        <span class="xm-orn" aria-hidden="true">&#10022;</span>
+      </div>
+
+      <div class="xm-campuses">
+        {%- for campus in campuses %}
+        <article class="xm-campus" aria-label="Christmas service times" data-xm-reveal>
+          <p class="xm-campus__hint">Tap on a service time to send a message and invite someone to join you this Christmas.</p>
+          <ul class="xm-days">
+            {%- for day in campus.Days %}
+            {%- assign dayLabel = day.Date | Date:'dddd, MMMM d' %}
+            <li class="xm-day">
+              <span class="xm-day__date">
+                <span class="xm-day__dow">{{ day.Date | Date:'dddd' }}</span>
+                <span class="xm-day__md">{{ day.Date | Date:'MMMM d' }}</span>
+              </span>
+              <span class="xm-day__times">
+                {%- for time in day.Times %}
+                {%- assign stamp = day.Date | Append:' ' | Append:time %}
+                {%- assign timeLabel = stamp | Date:'h:mm tt' | Replace:':00','' %}
+                <button type="button" class="xm-time"
+                  data-start="{{ day.Date }}T{{ time }}"
+                  data-campus="{{ campus.Name }}"
+                  data-location="{{ campus.Location }}"
+                  data-day="{{ dayLabel }}"
+                  data-time="{{ timeLabel }}"
+                  aria-label="Invite someone to the {{ dayLabel }} {{ timeLabel }} service by text message">
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12z"/></svg>
+                  {{ timeLabel }}
+                </button>
+                {%- endfor %}
+              </span>
+            </li>
+            {%- endfor %}
+          </ul>
+          <p class="xm-campus__foot">See our <a href="/about/locations">locations page</a> for directions and campus information.</p>
+        </article>
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="xm-band" aria-label="Isaiah 9:6">
+    <img class="xm-band__img" src="{{ imgPhotoCandles }}" alt="" loading="lazy" decoding="async">
+    <div class="xm-band__inner" data-xm-reveal>
+      <blockquote class="xm-verse">
+        <p>For unto us a child is born, unto us a son is given&hellip; and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince&nbsp;of&nbsp;Peace.</p>
+        <cite>Isaiah 9:6</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="xm-sec" id="invites-section" aria-labelledby="xm-invite-h">
+    <div class="xm-wrap">
+      <div class="xm-sec__head" data-xm-reveal>
+        <p class="xm-eyebrow">Spread the word</p>
+        <h2 class="xm-h2" id="xm-invite-h">The Invitation</h2>
+        <span class="xm-orn" aria-hidden="true">&#10022;</span>
+        <p class="xm-lede">Invite your family, friends, neighbors, and co-workers to any of this year's Christmas services!</p>
+      </div>
+
+      {%- if campusCount > 1 %}
+      <div class="xm-toggle" role="tablist" aria-label="Choose a campus">
+        {%- for campus in campuses %}
+        <button type="button" role="tab" id="xm-tab-{{ campus.Key }}" aria-controls="xm-invite-{{ campus.Key }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" {% unless forloop.first %}tabindex="-1"{% endunless %} data-xm-tab>{{ campus.Name }}</button>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+
+      {%- for campus in campuses %}
+      {%- assign serviceCount = 0 %}
+      {%- for day in campus.Days %}
+        {%- assign dayCount = day.Times | Size %}
+        {%- assign serviceCount = serviceCount | Plus:dayCount %}
+      {%- endfor %}
+      <div class="xm-invite" id="xm-invite-{{ campus.Key }}" {% if campusCount > 1 %}role="tabpanel" aria-labelledby="xm-tab-{{ campus.Key }}"{% endif %} {% unless forloop.first %}hidden{% endunless %}>
+        <figure class="xm-invite__fig">
+          <img src="{{ campus.InviteImage }}" alt="Christmas invitation showing {{ campus.Name }} service times" loading="lazy" decoding="async">
+        </figure>
+
+        <div class="xm-invite__body">
+          <div class="xm-method">
+            <h3 class="xm-h3">Send a text</h3>
+            <p class="xm-msg" id="xm-text-{{ campus.Key }}">{{ campus.TextMessage | Replace:'[[count]]',serviceCount }}</p>
+            <div class="xm-actions">
+              <a class="xm-btn" href="sms:" data-xm-sms="xm-text-{{ campus.Key }}">Send text message</a>
+              <button type="button" class="xm-btn xm-btn--ghost" data-xm-copy="xm-text-{{ campus.Key }}">Copy message</button>
+            </div>
+          </div>
+
+          <div class="xm-method">
+            <h3 class="xm-h3">Post on social media</h3>
+            <p class="xm-msg" id="xm-social-{{ campus.Key }}">{{ campus.SocialPost | Replace:'[[count]]',serviceCount }}</p>
+            <div class="xm-actions">
+              <button type="button" class="xm-btn" data-xm-copy="xm-social-{{ campus.Key }}">Copy caption</button>
+              <a class="xm-btn xm-btn--ghost" href="{{ campus.InviteImage }}" download>Save image</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {%- endfor %}
+
+    </div>
+  </section>
+
+  <section class="xm-sec" id="expect-section" aria-labelledby="xm-expect-h">
+    <div class="xm-wrap">
+      <div class="xm-sec__head" data-xm-reveal>
+        <p class="xm-eyebrow">Your first visit</p>
+        <h2 class="xm-h2" id="xm-expect-h">What to expect</h2>
+        <span class="xm-orn" aria-hidden="true">&#10022;</span>
+      </div>
+    </div>
+    <figure class="xm-expect__photo" data-xm-reveal>
+      <img src="{{ imgPhotoCampus }}" alt="Guests arriving at Valley Real Life, decorated for Christmas" loading="lazy" decoding="async">
+    </figure>
+    <div class="xm-wrap">
+      <div class="xm-expect">
+        <div class="xm-expect__col">
+          <h3 class="xm-h3">Adult worship services</h3>
+          <p>Christmas services are a special time when we celebrate the birth of Jesus and experience the hope He brought to us through a new life in him.</p>
+          <p>VRL is a multigenerational church where we value authentic relationships with one another. Christmas services last about an hour and include a time of worship through song and a teaching from God's Word, and are always memorable. You'll find people dressed in jeans and t-shirts and others in their Christmas best — we're just happy to have you here!</p>
+          <p>Bring everyone you know to experience this significant and joyous season.</p>
+        </div>
+        <div class="xm-expect__col">
+          <h3 class="xm-h3">Kids' ministry</h3>
+          <p>We love caring for your kids during services. Childcare during Christmas services is available for children 5 years and younger. They'll be well cared for. Older kids are welcome to join their families in services — activity bags will be available to help keep them engaged.</p>
+          <p>If you're new to VRL, take a moment to register your kids before you arrive. Once at the church building, see our check-in staff and we'll quickly show you how to check in and show you around!</p>
+          <div class="xm-actions">
+            <a class="xm-btn" href="/FamilyPreRegistration">Pre-register your kids</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="xm-sec xm-joy" id="joy-section" aria-labelledby="xm-joy-h">
+    <div class="xm-wrap">
+      <div class="xm-sec__head" data-xm-reveal>
+        <p class="xm-eyebrow">Our Christmas offering</p>
+        <h2 class="xm-h2" id="xm-joy-h">Joy to the World</h2>
+        <span class="xm-orn" aria-hidden="true">&#10022;</span>
+        <p class="xm-lede">Each year, our Joy to the World offering reaches beyond our walls to people who are physically and spiritually hungry around the globe. This year, God has shown us that the mission field is also right outside our doors.</p>
+      </div>
+
+      {%- comment -%} The graphic carries the title and both partner logos in its corners, so it shows whole (no cover crop) {%- endcomment -%}
+      <figure class="xm-joy__art" data-xm-reveal>
+        <img src="{{ imgJoy }}" alt="Joy to the World, supporting Partners INW and Riverside Real Life" width="1280" height="720" loading="lazy" decoding="async">
+      </figure>
+
+      <div class="xm-joy__partners">
+        <div class="xm-joy__partner">
+          <h3 class="xm-h3">Riverside Real Life</h3>
+          <p>Helping them move into their next home after losing their building in the Spokane complex fires, so they can keep reaching North Spokane with the hope of Jesus.</p>
+        </div>
+        <div class="xm-joy__partner">
+          <h3 class="xm-h3">Partners INW</h3>
+          <p>Outfitting their new facility to create a true grocery-shopping experience that restores dignity and serves families in need.</p>
+        </div>
+      </div>
+
+      <div class="xm-joy__goal" data-xm-reveal>
+        <p class="xm-joy__amount">$250,000</p>
+        <p class="xm-joy__goal-text">Committed as a church to these two initiatives. Your giving will help us meet this goal!</p>
+        <p class="xm-joy__close">Together we're reaching the world for Jesus, one person at a time.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="xm-sec xm-volunteer" id="volunteer-section" aria-labelledby="xm-vol-h">
+    <img class="xm-volunteer__img" src="{{ imgPhotoServe }}" alt="" loading="lazy" decoding="async">
+    <div class="xm-wrap">
+      <div class="xm-sec__head" data-xm-reveal>
+        <p class="xm-eyebrow">Lend a hand</p>
+        <h2 class="xm-h2" id="xm-vol-h">Volunteer</h2>
+        <span class="xm-orn" aria-hidden="true">&#10022;</span>
+      </div>
+      <p class="xm-lede">You make Christmas services memorable for everyone! There are so many ways to serve, from greeting guests and resetting the auditorium to directing parking and helping out with children.</p>
+      {%- comment -%}
+        Serving areas with open spots, from the same signup groups the
+        volunteer page shows (its availability rule: any schedule with
+        capacity left). A full area drops off both pages at once.
+      {%- endcomment -%}
+      {%- comment -%}
+        Needs RockEntity + Sql enabled on this block. Until they are, Lava
+        prints its errors where the tags sit, so the lookup lives in a hidden
+        div and the list falls back to the static names below.
+      {%- endcomment -%}
+      <div hidden aria-hidden="true">
+      {%- assign volunteerParentGroupId = 129606 %}
+      {%- assign volAreaList = '' %}
+      {% group where:'ParentGroupId == {{ volunteerParentGroupId }}' securityenabled:'false' %}
+      {% endgroup %}
+      {%- for g in groupItems %}
+        {%- assign volSpots = 0 %}
+        {% grouplocation where:'GroupId == {{g.Id}}' securityenabled:'false' %}
+          {%- for gl in grouplocationItems %}
+            {%- for s in gl.Schedules %}
+              {%- if s.IsActive %}
+                {% sql %}
+                  SELECT
+                      glsc.DesiredCapacity - COALESCE(signups.SignupCount, 0) AS SpotsAvailable
+                  FROM GroupLocationScheduleConfig glsc
+                  LEFT JOIN (
+                      SELECT COUNT(gm.Id) AS SignupCount
+                      FROM GroupMember gm
+                      INNER JOIN AttributeValue av ON av.EntityId = gm.Id
+                      INNER JOIN Attribute a ON a.Id = av.AttributeId
+                          AND a.[Key] = 'SignupSchedules'
+                          AND a.EntityTypeId = (SELECT Id FROM EntityType WHERE Name = 'Rock.Model.GroupMember')
+                      WHERE gm.GroupId = {{ g.Id }}
+                        AND gm.GroupMemberStatus = 1
+                        AND gm.IsArchived = 0
+                        AND av.Value LIKE '%{{ s.Guid }}%'
+                  ) signups ON 1=1
+                  WHERE glsc.GroupLocationId = {{ gl.Id }}
+                    AND glsc.ScheduleId = {{ s.Id }}
+                {% endsql %}
+                {%- assign scheduleSpots = results[0].SpotsAvailable %}
+                {%- if scheduleSpots > 0 %}{% assign volSpots = volSpots | Plus:scheduleSpots %}{% endif %}
+              {%- endif %}
+            {%- endfor %}
+          {%- endfor %}
+        {% endgrouplocation %}
+        {%- if volSpots != 0 and g.IsActive %}
+          {%- capture volItem %}{{ g.Guid }}^{{ g.Name }}~{% endcapture %}
+          {%- assign volAreaList = volAreaList | Append:volItem %}
+        {%- endif %}
+      {%- endfor %}
+      </div>
+      <ul class="xm-areas">
+        {%- if volAreaList != '' %}
+          {%- assign volAreas = volAreaList | Split:'~' %}
+          {%- for item in volAreas %}
+            {%- if item != '' %}
+              {%- assign volParts = item | Split:'^' %}
+              <li><a href="/christmas/volunteer?Group={{ volParts[0] }}">{{ volParts[1] }}</a></li>
+            {%- endif %}
+          {%- endfor %}
+        {%- else %}
+          <li>Kids Ministry</li>
+          <li>Parking Team</li>
+          <li>Facility Support</li>
+          <li>Shuttle Driver</li>
+          <li>Guest Experience</li>
+        {%- endif %}
+      </ul>
+      <a class="xm-btn" href="/christmas/volunteer">Volunteer at Barker</a>
+    </div>
+  </section>
+
+  <div class="xm-sr" aria-live="polite" data-xm-status></div>
+
+  {%- comment -%} Fixed viewport decor: gold frame, books, and candle stay put while the page scrolls through them {%- endcomment -%}
+  <div class="xm-decor" aria-hidden="true">
+    <div class="xm-decor__frame"></div>
+  </div>
+  <div class="xm-decor xm-decor--front" aria-hidden="true">
+    <img class="xm-decor__books" src="{{ imgBooks }}" alt="" decoding="async">
+    <div class="xm-decor__candle">
+      <img src="{{ imgCandle }}" alt="" decoding="async">
+      <span class="xm-candle__glow"></span>
+    </div>
+  </div>
+</div>
+
+{% javascript id:'vrl-christmas' %}
+(function () {
+  var OFFSET = '-08:00'; // PST for December
+  var HOUR = 3600000;
+
+  function init() {
+    var root = document.getElementById('vrl-christmas');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    root.classList.add('xm-js');
+
+    /* ---------- Site header height (sticky) drives hero size + nav offset ---------- */
+    var mainNav = document.getElementById('mainNav');
+    function setChrome() {
+      var h = (mainNav && mainNav.offsetHeight) || 0;
+      root.style.setProperty('--xm-header-h', h + 'px');
+      root.style.setProperty('--xm-sticky-top', h + 'px');
+    }
+    setChrome();
+    window.addEventListener('resize', setChrome);
+
+    /* ---------- Hero parallax: content slides under the garland ---------- */
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var hero = root.querySelector('.xm-hero');
+    var garland = root.querySelector('.xm-hero__garland');
+    var heroInner = root.querySelector('.xm-hero__inner');
+    var heroCue = root.querySelector('.xm-hero__cue');
+    var pxTicking = false;
+    var pxMax = 0;
+    var pxLast = -1;
+    function measureHero() { pxMax = (hero && hero.offsetHeight) || 0; }
+    measureHero();
+    window.addEventListener('resize', measureHero);
+    function parallax() {
+      pxTicking = false;
+      var y = Math.max(0, Math.min(window.scrollY || 0, pxMax));
+      if (y === pxLast) return; /* past the hero (or no change): nothing to move */
+      pxLast = y;
+      var grouped = 'translateY(' + (y * 0.22).toFixed(1) + 'px)';
+      garland.style.transform = 'translateY(' + (y * 0.45).toFixed(1) + 'px)';
+      heroInner.style.transform = grouped;
+      /* The cue centers itself with the `translate` property, so a transform
+         composes with it rather than replacing it */
+      if (heroCue) heroCue.style.transform = grouped;
+    }
+    function onParallaxScroll() {
+      if (reduceMotion.matches || !hero || !garland || !heroInner) return;
+      if (!pxTicking) { pxTicking = true; requestAnimationFrame(parallax); }
+    }
+    window.addEventListener('scroll', onParallaxScroll, { passive: true });
+    onParallaxScroll();
+
+    var statusEl = root.querySelector('[data-xm-status]');
+    function announce(msg) {
+      statusEl.textContent = '';
+      setTimeout(function () { statusEl.textContent = msg; }, 50);
+    }
+
+    /* ---------- Past / next service ---------- */
+    var now = Date.now();
+    var next = null;
+    var chips = Array.prototype.slice.call(root.querySelectorAll('.xm-time'));
+    chips.forEach(function (b) {
+      b._t = new Date(b.dataset.start + ':00' + OFFSET).getTime();
+      if (b._t + HOUR < now) {
+        b.disabled = true;
+        b.classList.add('is-past');
+      } else if (!next || b._t < next._t) {
+        next = b;
+      }
+    });
+
+    var nextEl = root.querySelector('[data-xm-next]');
+    if (next && nextEl) {
+      var msg;
+      if (next._t <= now) {
+        msg = 'Happening now: the ' + next.dataset.time + ' service';
+      } else {
+        var dayOf = function (t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+        var days = Math.round((dayOf(next._t) - dayOf(now)) / 86400000);
+        var when = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : next.dataset.day;
+        msg = 'Next service: ' + when + ' at ' + next.dataset.time;
+      }
+      nextEl.textContent = msg;
+      nextEl.hidden = false;
+    }
+
+    /* ---------- Invite someone to a specific service (share / SMS) ---------- */
+    function serviceInvite(b) {
+      return 'Would you join me for Christmas at Valley Real Life on ' +
+        b.dataset.day + ' at ' + b.dataset.time +
+        '? You can see more information at www.vrl.church/christmas.';
+    }
+    function shareService(b) {
+      var msg = serviceInvite(b);
+      if (typeof navigator.share === 'function') {
+        navigator.share({ text: msg }).catch(function () {});
+      } else {
+        window.location.href = 'sms:?&body=' + encodeURIComponent(msg);
+      }
+      announce('Starting an invitation for ' + b.dataset.day + ' at ' + b.dataset.time + '.');
+    }
+
+    chips.forEach(function (b) {
+      b.addEventListener('click', function () { if (!b.disabled) shareService(b); });
+    });
+
+    /* ---------- "Send text message" buttons: prefill an SMS with the invite ---------- */
+    root.querySelectorAll('[data-xm-sms]').forEach(function (a) {
+      var src = document.getElementById(a.dataset.xmSms);
+      if (src) a.href = 'sms:?&body=' + encodeURIComponent(src.textContent.trim());
+    });
+
+    /* ---------- Campus tabs ---------- */
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-xm-tab]'));
+    function selectTab(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { selectTab(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dir) return;
+        e.preventDefault();
+        selectTab(tabs[(i + dir + tabs.length) % tabs.length], true);
+      });
+    });
+
+    /* ---------- Copy text ---------- */
+    function flash(btn, label) {
+      var orig = btn.dataset.label || btn.textContent;
+      btn.dataset.label = orig;
+      btn.textContent = label;
+      setTimeout(function () { btn.textContent = orig; }, 2000);
+    }
+    function copy(text) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        ok ? resolve() : reject();
+      });
+    }
+    root.querySelectorAll('[data-xm-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = document.getElementById(btn.dataset.xmCopy).textContent.trim();
+        copy(text).then(function () {
+          flash(btn, 'Copied');
+          announce('Copied to clipboard.');
+        }, function () {
+          announce('Copy failed. Select the text and copy it manually.');
+        });
+      });
+    });
+
+    /* ---------- Scroll reveal ---------- */
+    var reveals = Array.prototype.slice.call(root.querySelectorAll('[data-xm-reveal]'));
+    if ('IntersectionObserver' in window && reveals.length) {
+      var rio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('is-in');
+          rio.unobserve(en.target);
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+      reveals.forEach(function (el) { rio.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('is-in'); });
+    }
+
+    /* ---------- Section nav highlight ---------- */
+    var links = Array.prototype.slice.call(root.querySelectorAll('.xm-nav a'));
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          links.forEach(function (l) {
+            if (l.getAttribute('href') === '#' + en.target.id) l.setAttribute('aria-current', 'true');
+            else l.removeAttribute('aria-current');
+          });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      root.querySelectorAll('.xm-sec').forEach(function (s) { io.observe(s); });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+{% endjavascript %}
+
+{% stylesheet id:'vrl-christmas' %}
+.xm {
+  --xm-wine: oklch(0.27 0.07 18);
+  --xm-wine-deep: oklch(0.19 0.05 18);
+  --xm-wine-panel: oklch(0.23 0.06 18 / 0.65);
+  --xm-gilt: oklch(0.76 0.10 85);
+  --xm-gilt-pale: oklch(0.89 0.07 88);
+  --xm-gilt-line: oklch(0.76 0.10 85 / 0.45);
+  --xm-gilt-faint: oklch(0.76 0.10 85 / 0.2);
+  --xm-parchment: oklch(0.96 0.02 85);
+  --xm-ink-soft: oklch(0.89 0.025 75);
+  --xm-serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --xm-caps: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --xm-sticky-top: 0px; /* set to the theme header height if it is fixed */
+  --xm-frame-inset: clamp(16px, 3vw, 36px);
+
+  /* Tune glow positions to the exported art (candle art is 1080x710, flame near top-right) */
+  --xm-flame-x: 91%;
+  --xm-flame-y: 31%;
+  --xm-star-x: 50.5%;
+  --xm-star-y: 7%;
+
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--xm-wine) 0%, transparent 70%),
+    var(--xm-wine-deep);
+  color: var(--xm-parchment);
+  font-family: var(--xm-serif);
+  font-size: clamp(1.1875rem, 1.08rem + 0.4vw, 1.4375rem);
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+.xm *,
+.xm *::before,
+.xm *::after { box-sizing: border-box; }
+
+.xm a:not(.xm-btn) {
+  color: var(--xm-gilt-pale);
+  text-decoration: underline;
+  text-decoration-color: var(--xm-gilt-line);
+  text-underline-offset: 0.2em;
+}
+.xm a:not(.xm-btn):hover { text-decoration-color: currentColor; }
+
+.xm :focus-visible {
+  outline: 2px solid var(--xm-gilt-pale);
+  outline-offset: 3px;
+}
+
+/* Text selection in theme colors (the site default is brand green) */
+.xm ::selection {
+  background: var(--xm-gilt);
+  color: var(--xm-wine-deep);
+  text-shadow: none;
+}
+.xm ::-moz-selection {
+  background: var(--xm-gilt);
+  color: var(--xm-wine-deep);
+  text-shadow: none;
+}
+
+.xm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Hero ---------- */
+.xm-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  /* Fill exactly the viewport below the (sticky) site header, so the books,
+     candle, and scroll cue sit at the bottom of the first screenful */
+  min-height: max(calc(100svh - var(--xm-header-h, 80px)), 540px);
+  padding: clamp(10rem, 26svh, 13rem) 1.5rem clamp(8.5rem, 20svh, 11rem);
+  overflow: hidden;
+  --xm-texture: var(--xm-texture-wide, none);
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 30%, oklch(0.14 0.04 18 / 0.6) 100%),
+    var(--xm-texture, none) center / cover no-repeat,
+    var(--xm-wine);
+}
+@media (orientation: portrait) {
+  .xm-hero { --xm-texture: var(--xm-texture-tall, none); }
+}
+
+/* The room starts dark; the candle lights it */
+.xm-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: oklch(0.1 0.03 18 / 0.62);
+  pointer-events: none;
+  animation: xm-dawn 2.6s ease-out 0.5s both;
+}
+
+/* The parallax layers get their own compositor layer, so moving them never
+   repaints the garland tiles mid-scroll */
+.xm-hero__garland,
+.xm-hero__inner,
+.xm-hero__cue { will-change: transform; }
+
+/* Garland strip: fixed-height tiles repeated end to end, every other one
+   mirrored, overlapping so the branches read as one continuous swag.
+   The tile aspect ratio matches the source art (938x653), so nothing crops. */
+.xm-hero__garland {
+  --xm-garland-h: clamp(180px, 160px + 4vw, 250px);
+  position: absolute;
+  /* Pulled up so the garland reads as hanging from just under the navbar */
+  inset: calc(var(--xm-garland-h) * -0.2) 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  height: var(--xm-garland-h);
+  pointer-events: none;
+}
+.xm-hero__garland-tile {
+  flex: none;
+  height: 100%;
+  width: calc(var(--xm-garland-h) * 1.437);
+  background: var(--xm-garland) center top / cover no-repeat;
+}
+.xm-hero__garland-tile:nth-child(even) { transform: scaleX(-1); }
+.xm-hero__garland-tile + .xm-hero__garland-tile { margin-left: calc(var(--xm-garland-h) * -0.4); }
+
+/* Viewport decor: the gold frame, books, and candle stay pinned while the
+   page scrolls through them. Bottom-stuck sticky (not fixed) as the last
+   child of the page container: it behaves like fixed until the end of the
+   Christmas content, where the container edge pushes it up and the site
+   footer slides in clean below it. Negative margin means it takes no space. */
+.xm-decor {
+  position: sticky;
+  bottom: 0;
+  height: 100vh;
+  height: 100lvh;
+  margin-top: -100vh;
+  margin-top: -100lvh;
+  z-index: 10; /* frame + gradient: below the sub-nav (11) */
+  pointer-events: none;
+}
+/* Books + candle ride above the sub-nav but below the site header (101) */
+.xm-decor--front { z-index: 12; }
+.xm-decor__frame {
+  position: absolute;
+  top: 0;
+  left: var(--xm-frame-inset);
+  right: var(--xm-frame-inset);
+  bottom: var(--xm-frame-inset);
+  border: 3px solid oklch(0.76 0.10 85 / 0.5);
+  border-top: 0;
+}
+.xm-decor__frame::before {
+  content: '';
+  position: absolute;
+  inset: 0 7px 7px;
+  border: 1px solid oklch(0.76 0.10 85 / 0.38);
+  border-top: 0;
+}
+.xm-decor__books {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(260px, 38vw, 520px);
+  height: auto;
+}
+.xm-decor__candle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(230px, 31vw, 420px);
+}
+.xm-decor__candle img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Soft fade below the bottom gold line so content exits smoothly.
+   Lives on the back layer, z -1: under the frame line, books, and candle. */
+.xm-decor:not(.xm-decor--front)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: calc(var(--xm-frame-inset) * 2 + 42px);
+  background: linear-gradient(to bottom,
+    oklch(0.19 0.05 18 / 0) 0%,
+    oklch(0.19 0.05 18 / 0.6) 55%,
+    oklch(0.19 0.05 18 / 0.94) 100%);
+}
+
+.xm-hero__inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.xm-logo {
+  position: relative;
+  width: min(740px, 82vw);
+  margin: 0;
+  line-height: 0;
+}
+.xm-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.xm-logo__glint {
+  position: absolute;
+  left: var(--xm-star-x);
+  top: var(--xm-star-y);
+  width: 10%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, oklch(0.98 0.04 90 / 0.95) 0%, oklch(0.9 0.08 85 / 0.35) 20%, transparent 58%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: xm-glint 1.8s ease-out 2.6s both;
+}
+
+.xm-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+@media (max-width: 560px) {
+  .xm-hero__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(300px, 100%);
+  }
+}
+
+.xm-hero__next {
+  margin: clamp(1.25rem, 2.5vw, 2rem) 0 0;
+  max-width: 34ch;
+  font-style: italic;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.3rem);
+  line-height: 1.4;
+  color: var(--xm-gilt-pale);
+}
+
+.xm .xm-hero__cue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--xm-frame-inset) + 3.5rem);
+  z-index: 6;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--xm-gilt-pale);
+  opacity: 0.85;
+}
+.xm .xm-hero__cue svg { animation: xm-bob 2.6s ease-in-out infinite; }
+@keyframes xm-bob {
+  0%, 100% { transform: translateY(-3px); opacity: 0.7; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+
+.xm-candle__glow {
+  position: absolute;
+  left: var(--xm-flame-x);
+  top: var(--xm-flame-y);
+  width: 320%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle,
+    oklch(0.93 0.11 82 / 0.55) 0%,
+    oklch(0.82 0.13 65 / 0.2) 14%,
+    oklch(0.7 0.12 50 / 0.07) 32%,
+    transparent 55%);
+  mix-blend-mode: screen;
+  animation:
+    xm-ignite 1.4s ease-out 0.2s both,
+    xm-flicker 3.4s ease-in-out 1.6s infinite;
+}
+
+@keyframes xm-dawn {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes xm-ignite {
+  from { opacity: 0; scale: 0.35; }
+  to { opacity: 0.88; scale: 1; }
+}
+@keyframes xm-flicker {
+  0%, 100% { opacity: 0.88; scale: 1; }
+  18% { opacity: 0.96; scale: 1.03; }
+  33% { opacity: 0.8; scale: 0.98; }
+  52% { opacity: 1; scale: 1.04; }
+  68% { opacity: 0.84; scale: 0.99; }
+  84% { opacity: 0.93; scale: 1.01; }
+}
+@keyframes xm-glint {
+  0% { opacity: 0; scale: 0.2; rotate: -30deg; }
+  45% { opacity: 1; scale: 1.25; rotate: 0deg; }
+  100% { opacity: 0.4; scale: 1; rotate: 0deg; }
+}
+
+/* ---------- Section nav ---------- */
+.xm-nav {
+  position: sticky;
+  top: var(--xm-sticky-top);
+  z-index: 11; /* above the fixed decor (z 10), below the site header (z 101) */
+  background: oklch(0.19 0.05 18 / 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--xm-gilt-faint);
+}
+.xm-nav ul {
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 3.5vw, 2.75rem);
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.xm-nav ul::-webkit-scrollbar { display: none; }
+.xm-nav li { display: flex; align-items: center; }
+.xm-nav li + li::before {
+  content: '\2726';
+  margin-right: clamp(1rem, 3.5vw, 2.75rem);
+  color: var(--xm-gilt-faint);
+  font-size: 0.55rem;
+}
+.xm .xm-nav a {
+  display: block;
+  padding: 0.35rem 0;
+  white-space: nowrap;
+  color: var(--xm-parchment);
+  font-family: var(--xm-caps);
+  font-size: 0.82rem;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.xm .xm-nav a:hover,
+.xm .xm-nav a[aria-current="true"] {
+  color: var(--xm-gilt-pale);
+  border-bottom-color: var(--xm-gilt);
+}
+
+/* ---------- Sections ---------- */
+.xm-sec {
+  position: relative;
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
+  scroll-margin-top: calc(var(--xm-sticky-top) + 3.5rem);
+}
+/* Sections separate by whitespace alone; the gold frame is the only line work */
+
+.xm-wrap {
+  /* Keep content clear of the fixed gold frame (inset + breathing room per side) */
+  width: min(1120px, 100% - (var(--xm-frame-inset) + 1.1rem) * 2);
+  margin-inline: auto;
+}
+
+.xm-sec__head {
+  text-align: center;
+  margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+}
+.xm-sec__head .xm-lede {
+  margin-inline: auto;
+  margin-bottom: 0;
+  margin-top: 1.5rem;
+}
+
+.xm .xm-eyebrow {
+  margin: 0 auto 1rem;
+  max-width: none; /* the .xm p width cap would un-center it */
+  font-family: var(--xm-caps);
+  font-size: clamp(0.78rem, 0.73rem + 0.2vw, 0.9rem);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em; /* re-center: tracking adds a trailing space per glyph */
+  text-transform: uppercase;
+  color: var(--xm-gilt);
+}
+
+.xm-orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.25rem;
+  color: var(--xm-gilt);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.xm-orn::before,
+.xm-orn::after {
+  content: '';
+  width: clamp(44px, 9vw, 96px);
+  height: 1px;
+}
+.xm-orn::before { background: linear-gradient(to right, transparent, var(--xm-gilt-line)); }
+.xm-orn::after { background: linear-gradient(to left, transparent, var(--xm-gilt-line)); }
+
+.xm-h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--xm-serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+  color: var(--xm-gilt-pale);
+  text-wrap: balance;
+}
+.xm-sec__head .xm-h2 { margin-bottom: 0; }
+.xm-h3 {
+  margin: 2.25rem 0 0.75rem;
+  font-family: var(--xm-serif);
+  font-weight: 500;
+  font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.8rem);
+  line-height: 1.2;
+  color: var(--xm-parchment);
+}
+.xm-h3:first-child { margin-top: 0; }
+
+.xm-lede {
+  max-width: 58ch;
+  margin: 0 0 2.75rem;
+  color: var(--xm-ink-soft);
+}
+.xm-note {
+  margin: 2.5rem auto 0;
+  text-align: center;
+  color: var(--xm-ink-soft);
+}
+.xm p { max-width: 64ch; }
+
+/* ---------- Buttons ---------- */
+.xm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 1.7rem;
+  border: 1px solid var(--xm-gilt);
+  border-radius: 0;
+  background: var(--xm-gilt);
+  color: var(--xm-wine-deep);
+  font-family: var(--xm-caps);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.3s;
+}
+.xm .xm-btn:not(.xm-btn--ghost):hover { box-shadow: 0 0 24px oklch(0.76 0.10 85 / 0.35); }
+.xm .xm-btn:hover {
+  background: var(--xm-gilt-pale);
+  border-color: var(--xm-gilt-pale);
+  color: var(--xm-wine-deep);
+}
+.xm .xm-btn--ghost {
+  background: transparent;
+  color: var(--xm-gilt-pale);
+  border-color: var(--xm-gilt-line);
+}
+.xm .xm-btn--ghost:hover {
+  background: var(--xm-gilt-faint);
+  color: var(--xm-gilt-pale);
+  border-color: var(--xm-gilt);
+}
+.xm-btn[hidden] { display: none; }
+
+.xm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+/* ---------- Times ---------- */
+.xm-campuses {
+  display: grid;
+  grid-template-columns: minmax(0, 780px);
+  justify-content: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+}
+.xm-campus {
+  padding: clamp(1.5rem, 3.2vw, 2.75rem);
+  border: 1px solid var(--xm-gilt-line);
+  background: var(--xm-wine-panel);
+}
+.xm-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xm-day {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, auto) 1fr;
+  gap: 0.6rem 1.5rem;
+  align-items: center;
+  padding-block: 1.1rem;
+}
+.xm-day:first-child { padding-top: 0.25rem; }
+.xm .xm-campus__hint {
+  max-width: none;
+  margin: 0 0 2.25rem;
+  text-align: center;
+  font-size: 0.92em;
+  font-style: italic;
+  color: var(--xm-ink-soft);
+}
+.xm .xm-campus__foot {
+  max-width: none;
+  margin: 2.25rem 0 0;
+  text-align: center;
+  font-size: 0.92em;
+  color: var(--xm-ink-soft);
+}
+.xm-day__dow {
+  display: block;
+  font-style: italic;
+  font-size: 0.92em;
+  line-height: 1.2;
+  color: var(--xm-ink-soft);
+}
+.xm-day__md {
+  display: block;
+  font-size: 1.2em;
+  line-height: 1.25;
+}
+.xm-day__times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.xm-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--xm-gilt-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--xm-gilt-pale);
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.xm-time svg { flex: none; opacity: 0.7; }
+.xm-time:hover {
+  background: var(--xm-gilt);
+  border-color: var(--xm-gilt);
+  color: var(--xm-wine-deep);
+}
+.xm-time.is-past {
+  opacity: 0.3;
+  cursor: default;
+}
+.xm-time.is-past:hover {
+  background: transparent;
+  border-color: var(--xm-gilt-line);
+  color: var(--xm-gilt-pale);
+}
+
+/* ---------- Photo band (scripture) ---------- */
+.xm-band {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(400px, 58vw, 600px);
+  padding: clamp(4.5rem, 9vw, 7rem) 1.5rem;
+  overflow: hidden;
+}
+.xm-band__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.xm-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--xm-wine-deep), transparent 22%, transparent 78%, var(--xm-wine-deep)),
+    oklch(0.19 0.05 18 / 0.55);
+}
+.xm-band__inner { max-width: 54rem; }
+
+.xm .xm-verse {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.xm-verse p {
+  margin: 0;
+  max-width: 30ch;
+  margin-inline: auto;
+  font-style: italic;
+  font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2.35rem);
+  line-height: 1.45;
+  color: var(--xm-parchment);
+  text-wrap: balance;
+  text-shadow: 0 2px 24px oklch(0.1 0.03 18 / 0.8);
+}
+.xm-verse cite {
+  display: block;
+  margin-top: 1.5rem;
+  font-family: var(--xm-caps);
+  font-style: normal;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: var(--xm-gilt-pale);
+  text-shadow:
+    0 1px 3px oklch(0.1 0.03 18 / 0.9),
+    0 2px 18px oklch(0.1 0.03 18 / 0.95);
+}
+.xm-verse cite::before,
+.xm-verse cite::after { content: '\2014\00a0'; color: var(--xm-gilt-line); }
+.xm-verse cite::after { content: '\00a0\2014'; }
+
+/* ---------- Invite ---------- */
+.xm-toggle {
+  display: flex;
+  width: max-content;
+  gap: 0.25rem;
+  margin: 0 auto 2.75rem;
+  padding: 4px;
+  border: 1px solid var(--xm-gilt-line);
+  border-radius: 999px;
+}
+.xm-toggle button {
+  padding: 0.55rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--xm-parchment);
+  font-family: var(--xm-caps);
+  font-size: 0.84rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.xm-toggle button[aria-selected="true"] {
+  background: var(--xm-gilt);
+  color: var(--xm-wine-deep);
+}
+
+/* One box, one line: the invite graphic fills the panel's left column
+   edge-to-edge (cover crop), the methods sit in the padded right column */
+.xm-invite {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) 1fr;
+  align-items: stretch;
+  max-width: 980px;
+  margin-inline: auto;
+  border: 1px solid var(--xm-gilt-line);
+  background: var(--xm-wine-panel);
+}
+.xm-invite[hidden] { display: none; }
+.xm-method + .xm-method { margin-top: 3rem; }
+/* The graphic's own books and candle echo the page decor (inception), so the
+   DISPLAY crops to its top 80%; the download link still saves the whole file */
+.xm-invite__fig {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+}
+.xm-invite__fig img {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 125%; /* fig shows 100/125 = top 80% of the art */
+  object-fit: cover;
+  object-position: top;
+}
+.xm-invite__body {
+  padding: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+.xm-msg {
+  margin: 0;
+  padding: 1.1rem 1.4rem;
+  background: oklch(0.17 0.045 18 / 0.55); /* a step darker than the panel it sits in */
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* ---------- Expect ---------- */
+/* Full-bleed photo strip, like the verse and volunteer sections */
+.xm-expect__photo {
+  position: relative;
+  margin: 0 0 clamp(2.5rem, 5vw, 3.75rem);
+}
+.xm-expect__photo img {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 42vw, 520px);
+  object-fit: cover;
+}
+.xm-expect__photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--xm-wine-deep), transparent 25%, transparent 75%, var(--xm-wine-deep));
+}
+
+.xm-expect {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.xm-expect__col:first-child { padding-right: clamp(1.5rem, 4vw, 3.5rem); }
+.xm-expect__col + .xm-expect__col {
+  padding-left: clamp(1.5rem, 4vw, 3.5rem);
+  border-left: 1px solid var(--xm-gilt-faint);
+}
+.xm-expect p { margin: 0 0 1rem; }
+
+/* ---------- Joy to the World ---------- */
+.xm-joy__art {
+  max-width: 600px;
+  margin: 0 auto clamp(2.5rem, 5vw, 3.75rem);
+}
+.xm-joy__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 1.75rem 3.5rem oklch(0.1 0.03 18 / 0.55);
+}
+/* Two partners side by side; whitespace separates them, no rules */
+.xm-joy__partners {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 4.5rem);
+  max-width: 960px;
+  margin-inline: auto;
+}
+.xm-joy__partner p:last-child { margin-bottom: 0; }
+.xm-joy__goal {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+.xm .xm-joy__amount {
+  margin: 0 auto;
+  max-width: none;
+  font-family: var(--xm-serif);
+  font-size: clamp(3rem, 2.2rem + 4vw, 5rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--xm-gilt-pale);
+}
+.xm .xm-joy__goal-text {
+  margin: 0.9rem auto 0;
+  max-width: 30rem;
+}
+.xm .xm-joy__close {
+  margin: 1.75rem auto 0;
+  max-width: none;
+  font-style: italic;
+  color: var(--xm-ink-soft);
+}
+
+/* ---------- Volunteer ---------- */
+.xm-volunteer {
+  text-align: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+.xm-volunteer__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.xm-volunteer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--xm-wine-deep), transparent 30%, transparent 70%, var(--xm-wine-deep)),
+    oklch(0.19 0.05 18 / 0.78);
+}
+.xm-volunteer .xm-lede { margin-inline: auto; margin-bottom: 2rem; }
+.xm-areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.1rem;
+  max-width: 46rem;
+  margin: 0 auto 2.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1.1em;
+}
+.xm .xm-areas a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--xm-gilt-line);
+  transition: color 0.2s, border-color 0.2s;
+}
+.xm .xm-areas a:hover {
+  color: var(--xm-gilt-pale);
+  border-bottom-color: var(--xm-gilt);
+  text-decoration: none;
+}
+.xm-areas li:not(:last-child)::after {
+  content: '\2726';
+  margin-left: 1.1rem;
+  font-size: 0.6em;
+  vertical-align: 0.25em;
+  color: var(--xm-gilt);
+}
+
+/* ---------- Responsive ---------- */
+/* Once a panel would start shrinking against the fixed edge borders, lose the box */
+@media (max-width: 1100px) {
+  .xm-invite {
+    gap: clamp(1.75rem, 4.5vw, 4rem);
+    border: 0;
+    background: none;
+  }
+  .xm-invite__body { padding: 0; }
+  /* No panel to fill: the graphic keeps its width but still crops to its
+     top 80% (1920 * 0.8 = 1536) so the books/candle don't double the decor */
+  .xm-invite__fig img {
+    position: static;
+    height: auto;
+    aspect-ratio: 1080 / 1536;
+    object-fit: cover;
+  }
+}
+@media (max-width: 900px) {
+  .xm-campus {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+@media (max-width: 860px) {
+  .xm-campuses { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  /* Invite panel: no box on phones; whitespace does the separating */
+  .xm-invite {
+    grid-template-columns: 1fr;
+    border: 0;
+    background: none;
+  }
+  .xm-invite__fig {
+    max-width: 280px;
+    margin-inline: auto;
+  }
+  .xm-invite__body .xm-h3 { text-align: center; }
+  /* Block buttons: hero-width stack, centered */
+  .xm-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(300px, 100%);
+    margin-inline: auto;
+  }
+  .xm-joy__partners {
+    grid-template-columns: 1fr;
+    gap: 2.75rem;
+    text-align: center;
+  }
+  .xm-joy__partner p { margin-inline: auto; }
+  .xm-expect { grid-template-columns: 1fr; }
+  .xm-expect__col:first-child { padding-right: 0; }
+  .xm-expect__col + .xm-expect__col {
+    padding-left: 0;
+    margin-top: 2.75rem;
+    border-left: 0;
+  }
+
+  /* Sub-nav sits above the edge borders now, so standard gutters work */
+  .xm-nav ul {
+    justify-content: flex-start;
+    gap: 1.1rem;
+    padding: 0.75rem 1.25rem;
+  }
+  .xm-nav li + li::before { margin-right: 1.1rem; }
+  .xm .xm-nav a {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+  }
+
+  /* Each day centered: date stacked above its times, whitespace between days */
+  .xm-day {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    justify-items: center;
+    text-align: center;
+    padding-block: 1.3rem;
+  }
+  .xm-day:first-child { padding-top: 0.25rem; }
+  .xm-day__times { justify-content: center; }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#vrl-christmas) { scroll-behavior: smooth; }
+  .xm-js [data-xm-reveal] {
+    opacity: 0;
+    translate: 0 24px;
+    transition: opacity 0.9s ease-out, translate 0.9s ease-out;
+  }
+  .xm-js [data-xm-reveal].is-in {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-hero::after { animation: none; opacity: 0; }
+  .xm-candle__glow { animation: none; opacity: 0.88; }
+  .xm-logo__glint { animation: none; opacity: 0.4; }
+  .xm-hero__cue svg { animation: none; }
+  .xm-btn,
+  .xm-time,
+  .xm-nav a,
+  .xm-toggle button { transition: none; }
+}
+{% endstylesheet %}

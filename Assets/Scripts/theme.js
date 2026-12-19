@@ -1469,67 +1469,76 @@
     });
   })();
 
-  // --- Site search: live results (Assets/Lava/SiteSearch.lava) ----------------------
-  // [data-site-search] holds the input; data-endpoint is the Lava Application
-  // endpoint that returns the results fragment (SiteSearchResults.lava), and
-  // data-results the id of the area it fills. Typing searches after a short
-  // pause (2+ characters); Enter or the button searches at once. A newer
-  // search cancels the one in flight. The address bar gets ?q=… so a reload
-  // or a shared link shows the same results (the page renders them itself).
-  // Rock wraps every page in one ASP.NET <form>, so Enter must not reach it:
-  // it would post the page back.
-  var searchTimer = null;
-  var searchRequest = null;
-  function runSiteSearch(box, immediate) {
-    var input = box.querySelector('input[name="q"]');
-    var out = document.getElementById(box.getAttribute('data-results'));
-    if (!input || !out) return;
-    var q = input.value.trim();
-    clearTimeout(searchTimer);
-    if (q.length < 2) {
-      if (searchRequest) searchRequest.abort();
-      out.innerHTML = '';
-      history.replaceState(null, '', location.pathname);
-      return;
-    }
-    searchTimer = setTimeout(function () {
-      if (searchRequest) searchRequest.abort();
-      searchRequest = new AbortController();
-      out.setAttribute('aria-busy', 'true');
-      fetch(box.getAttribute('data-endpoint') + '?q=' + encodeURIComponent(q), {
-        credentials: 'same-origin',
-        signal: searchRequest.signal
-      })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-        .then(function (html) {
-          out.innerHTML = html;
-          out.removeAttribute('aria-busy');
-          history.replaceState(null, '', location.pathname + '?q=' + encodeURIComponent(q));
-        })
-        .catch(function (err) {
-          if (err.name === 'AbortError') return;
-          out.removeAttribute('aria-busy');
-          out.innerHTML = '<p class="site-search__empty">Search isn’t available right now. Please try again.</p>';
-        });
-    }, immediate ? 0 : 300);
-  }
-  document.addEventListener('input', function (e) {
-    var box = e.target.closest && e.target.closest('[data-site-search]');
-    if (box && e.target.name === 'q') runSiteSearch(box, false);
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || !e.target.closest) return;
-    var box = e.target.closest('[data-site-search]');
-    if (!box || e.target.name !== 'q') return;
-    e.preventDefault();
-    runSiteSearch(box, true);
-  });
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-site-search-go]');
-    if (!btn) return;
-    e.preventDefault();
-    runSiteSearch(btn.closest('[data-site-search]'), true);
-  });
+  // --- Site search (Assets/Lava/SiteSearch.lava) ------------------------------------
+  // The search itself is htmx on the box (Rock's Lava Application Content
+  // block loads htmx and the endpoint's forgery token). This adds:
+  // - ?q=… in the address bar after each search, so a reload or a shared
+  //   link shows the same results (the page renders them itself); an empty
+  //   box takes it away
+  // - the results dimmed and aria-busy while a search runs
+  // - an error line when a search fails
+  // - Enter kept from reaching Rock's page-wide <form> (it would post back)
+  // - on load, an empty box gets the cursor; on the 404 page
+  //   ([data-search-from-address]) the box is first filled with the words of
+  //   the address that wasn't found (/kids-camp-2025 → "kids camp 2025";
+  //   parts under 3 characters, file endings and "whoops" left out) and
+  //   searched. That waits for htmx to set the box up (after
+  //   DOMContentLoaded), then sends the box's "search" event, one of its
+  //   triggers.
+  (function () {
+    var boxInput = function (el) {
+      var box = el && el.closest && el.closest('.site-search');
+      return box && box.querySelector('[data-site-search] input[name="q"]');
+    };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-site-search]') && e.target.name === 'q') e.preventDefault();
+    });
+    document.addEventListener('htmx:beforeRequest', function (e) {
+      var input = boxInput(e.target);
+      if (input) document.getElementById('site-search-results').setAttribute('aria-busy', 'true');
+    });
+    document.addEventListener('htmx:afterRequest', function (e) {
+      var input = boxInput(e.target);
+      if (!input) return;
+      var out = document.getElementById('site-search-results');
+      out.removeAttribute('aria-busy');
+      if (!e.detail.successful) {
+        out.innerHTML = '<p class="site-search__empty">Search isn’t available right now. Please try again.</p>';
+        return;
+      }
+      var q = input.value.trim();
+      history.replaceState(history.state, '', location.pathname + (q.length >= 2 ? '?q=' + encodeURIComponent(q) : ''));
+    });
+
+    var boxes = document.querySelectorAll('[data-site-search]');
+    if (!boxes.length) return;
+    var start = function () {
+      Array.prototype.forEach.call(boxes, function (box) {
+        var input = box.querySelector('input[name="q"]');
+        if (!input || input.value) return;
+        if (box.hasAttribute('data-search-from-address')) {
+          var path = location.pathname;
+          try { path = decodeURIComponent(path); } catch (err) { /* keep it encoded */ }
+          var seen = {};
+          var words = path.split(/[\/\-_.+\s]+/).filter(function (w) {
+            var key = w.toLowerCase();
+            if (key.length < 3 || seen[key] || /^(aspx|html?|php|default|index|page|whoops)$/.test(key)) return false;
+            seen[key] = true;
+            return true;
+          }).slice(0, 4);
+          if (words.length) {
+            input.value = words.join(' ');
+            input.dispatchEvent(new Event('search'));
+            return;
+          }
+        }
+        input.focus({ preventScroll: true });
+      });
+    };
+    // After htmx has processed the page (it does so on DOMContentLoaded)
+    var later = function () { setTimeout(start, 0); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
+  })();
 
   // --- Login block: method tabs (Rock's Obsidian Login block; Styles/_login.scss) ---
   // Rock offers the other sign-in method as ONE button ("Sign in with

@@ -14,27 +14,55 @@
 
     Set `searchQuery` before including this file.
 
-    Scope, queried directly (not Rock's Universal Search index, whose scoping
-    can't be relied on), so results are current the moment content is saved:
+    Queried directly (not Rock's Universal Search index), so results are
+    current the moment content is saved, and each kind follows the same rules
+    as the page that shows it:
 
-      Pages      this site's page tree below rootPageId, skipping pages set to
-                 never show in navigation (and everything under them).
-                 Matches the title, the Description and the text of the
-                 page's HTML blocks. Page security is applied for the current
-                 visitor (page entity command).
+      Pages      this site's page tree below rootPageId, pages with Allow
+                 Indexing on (Page Properties → Advanced: Rock's own "may
+                 search engines index this page", which also writes the
+                 robots noindex tag when off). Each page by its own setting,
+                 so a page under a non-indexed parent can still be found.
+                 Utility pages (login, /whoops, /search, /start) have it off.
+                 Matches the title, the PageKeywords page attribute and the
+                 Description. Not the page's text: most pages are Lava files
+                 on disk, so their blocks hold only an include. Page security
+                 is applied for the current visitor (page entity command).
+      Events     as the events list (Events.lava): the public calendar
+                 (calendarId), active and approved, with an occurrence still
+                 listed (Partials/EventVisibleOccurrences.lava: today or
+                 later, past its PromotionStart). Matches the name, Summary
+                 and Description. Links to the next occurrence, /events/{id}.
+      Groups     Life Groups as the group finder shows them (LifeGroupSearch
+                 .lava): type 25, active, public, not archived, not full.
+                 Matches the name and description. Links to the finder with
+                 the group's pop-up open (?all&group=ID). Event groups (type
+                 129) aren't listed: their event is, under Events.
+      Staff      the Staff content channel (OurStaff.lava, every item).
+                 Matches the name, StaffRole and StaffTeam. Links to the staff
+                 page with the person's pop-up open (?staff=<slug>).
       Messages   channel 5, published (started, not expired, approved).
-                 Matches the title, the content, or the series title.
+                 Matches the title, the content, or the series title. Links to
+                 the message in its series (SeriesDetail.lava).
       Series     channel 4, published. Matches the title or the content.
 
-    Ranked title match → description/series match → body match. The search
-    text reaches SQL only as a parameter (@term), never pasted into the query.
-
-    Events and life groups are deliberately out of scope for now.
+    Ranked within each group: title match → keywords / series / role match →
+    the rest. Up to perGroup per group. The search text reaches SQL only as a
+    parameter (@term), never pasted into the query.
 {% endcomment %}
+{%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
 {%- assign rootPageId = 41952 -%}
+{%- assign calendarId = 1 -%}{%- comment -%} the public calendar, as Events.lava {%- endcomment -%}
+{%- assign lifeGroupTypeId = 25 -%}
+{%- assign staffChannelId = 385 -%}
 {%- assign messagesChannelId = 5 -%}
 {%- assign seriesChannelId = 4 -%}
 {%- assign perGroup = 8 -%}
+{%- assign eventDetailUrl = '/events' -%}
+{%- assign finderUrl = '/next-steps/find-a-group' -%}
+{%- assign staffUrl = '/about/our-staff' -%}
+{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
+{%- assign allSeriesUrl = '/watch/previous-messages' -%}
 
 {%- comment -%}
     The search text, made safe to sit inside a Lava parameter ('…'). It still
@@ -45,43 +73,38 @@
 {%- assign now = 'Now' | Date:'yyyy-MM-dd HH:mm:ss' -%}
 
 {%- if termLength >= 2 -%}
-{%- assign total = 0 -%}
 
 {%- comment -%} ---------- Pages ---------- {%- endcomment -%}
 {% sql term:'{{ term }}' root:'{{ rootPageId }}' %}
     DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
 
     WITH [Tree] AS (
-        SELECT p.[Id], p.[PageTitle], p.[Description]
+        SELECT p.[Id], p.[PageTitle], p.[Description], p.[AllowIndexing]
         FROM [Page] p
-        WHERE p.[ParentPageId] = @root AND p.[DisplayInNavWhen] <> 2
+        WHERE p.[ParentPageId] = @root
         UNION ALL
-        SELECT c.[Id], c.[PageTitle], c.[Description]
+        SELECT c.[Id], c.[PageTitle], c.[Description], c.[AllowIndexing]
         FROM [Page] c
         INNER JOIN [Tree] t ON c.[ParentPageId] = t.[Id]
-        WHERE c.[DisplayInNavWhen] <> 2
     ),
-    -- The current approved version of each HTML block on those pages
-    [Body] AS (
-        SELECT b.[PageId], hc.[Content]
-        FROM [Block] b
-        INNER JOIN [HtmlContent] hc ON hc.[BlockId] = b.[Id]
-        WHERE b.[PageId] IN ( SELECT [Id] FROM [Tree] )
-          AND hc.[IsApproved] = 1
-          AND hc.[Version] = (
-              SELECT MAX( h2.[Version] ) FROM [HtmlContent] h2
-              WHERE h2.[BlockId] = hc.[BlockId] AND h2.[IsApproved] = 1
-                AND ISNULL( h2.[EntityValue], '' ) = ISNULL( hc.[EntityValue], '' )
-          )
+    -- The PageKeywords page attribute
+    [Keywords] AS (
+        SELECT av.[EntityId] AS [PageId], av.[Value]
+        FROM [AttributeValue] av
+        INNER JOIN [Attribute] a ON a.[Id] = av.[AttributeId]
+        INNER JOIN [EntityType] et ON et.[Id] = a.[EntityTypeId]
+        WHERE et.[Name] = 'Rock.Model.Page' AND a.[Key] = 'PageKeywords'
     )
     SELECT TOP 20 t.[Id],
         CASE WHEN t.[PageTitle] LIKE @Like THEN 3
-             WHEN t.[Description] LIKE @Like THEN 2
+             WHEN k.[Value] LIKE @Like THEN 2
              ELSE 1 END AS [Score]
     FROM [Tree] t
-    WHERE t.[PageTitle] LIKE @Like
-       OR t.[Description] LIKE @Like
-       OR EXISTS ( SELECT 1 FROM [Body] WHERE [Body].[PageId] = t.[Id] AND [Body].[Content] LIKE @Like )
+    LEFT JOIN [Keywords] k ON k.[PageId] = t.[Id]
+    WHERE t.[AllowIndexing] = 1
+      AND ( t.[PageTitle] LIKE @Like
+         OR k.[Value] LIKE @Like
+         OR t.[Description] LIKE @Like )
     ORDER BY [Score] DESC, t.[PageTitle]
 {% endsql %}
 {%- assign pageRows = results -%}
@@ -103,20 +126,93 @@
         {%- assign pageCount = pageCount | Plus:1 -%}
         {%- assign pageUrl = resultPage.Id | PageRoute %}
       <li class="search-result">
-        <a class="search-result__title" href="{{ pageUrl }}">{{ resultPage.PageTitle }}</a>
+        <a class="search-result__title" href="{{ pageUrl }}">{{ resultPage.PageTitle | Escape }}</a>
         <span class="search-result__path">{{ pageUrl }}</span>
-        {%- if resultPage.Description != empty %}<p class="search-result__summary">{{ resultPage.Description | Truncate:180 }}</p>{% endif %}
+        {%- if resultPage.Description != empty %}<p class="search-result__summary">{{ resultPage.Description | Truncate:180 | Escape }}</p>{% endif %}
       </li>
     {%- endfor -%}
 {% endpage %}
 {%- endif -%}
 {%- endcapture -%}
 
+{%- comment -%} ---------- Events ---------- {%- endcomment -%}
+{%- capture visibleOccSql %}{% include '~/Themes/2027 VRL External/Assets/Lava/Partials/EventVisibleOccurrences.lava' %}{% endcapture -%}
+{% sql term:'{{ term }}' calendar:'{{ calendarId }}' take:'{{ perGroup }}' %}
+    DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
+
+    WITH {{ visibleOccSql }}
+    SELECT TOP ( CAST( @take AS int ) )
+        o.[Id] AS [OccurrenceId],
+        ei.[Name],
+        ei.[Summary],
+        o.[NextStartDateTime],
+        CASE WHEN ei.[Name] LIKE @Like THEN 3
+             WHEN ei.[Summary] LIKE @Like THEN 2
+             ELSE 1 END AS [Score]
+    FROM [nextOcc] o
+    INNER JOIN [EventItem] ei ON ei.[Id] = o.[EventItemId]
+    WHERE o.[rn] = 1
+      AND ei.[IsActive] = 1 AND ei.[IsApproved] = 1
+      AND EXISTS ( SELECT 1 FROM [EventCalendarItem] eci WHERE eci.[EventItemId] = ei.[Id] AND eci.[EventCalendarId] = TRY_CAST( @calendar AS int ) )
+      AND ( ei.[Name] LIKE @Like OR ei.[Summary] LIKE @Like OR ei.[Description] LIKE @Like )
+    ORDER BY [Score] DESC, o.[NextStartDateTime]
+{% endsql %}
+{%- assign eventRows = results -%}
+
+{%- comment -%} ---------- Groups ---------- {%- endcomment -%}
+{% sql term:'{{ term }}' grouptype:'{{ lifeGroupTypeId }}' take:'{{ perGroup }}' %}
+    DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
+
+    SELECT TOP ( CAST( @take AS int ) ) g.[Id], g.[Name], g.[Description],
+        CASE WHEN g.[Name] LIKE @Like THEN 2 ELSE 1 END AS [Score]
+    FROM [Group] g
+    WHERE g.[GroupTypeId] = TRY_CAST( @grouptype AS int )
+      AND g.[IsActive] = 1 AND g.[IsPublic] = 1 AND ISNULL( g.[IsArchived], 0 ) = 0
+      -- Not full (the finder hides full groups): no capacity, or fewer active members than it
+      AND ( ISNULL( g.[GroupCapacity], 0 ) = 0
+            OR ( SELECT COUNT(*) FROM [GroupMember] gm
+                 WHERE gm.[GroupId] = g.[Id] AND gm.[GroupMemberStatus] = 1 AND ISNULL( gm.[IsArchived], 0 ) = 0 ) < g.[GroupCapacity] )
+      AND ( g.[Name] LIKE @Like OR g.[Description] LIKE @Like )
+    ORDER BY [Score] DESC, g.[Name]
+{% endsql %}
+{%- assign groupRows = results -%}
+
+{%- comment -%} ---------- Staff ---------- {%- endcomment -%}
+{% sql term:'{{ term }}' channel:'{{ staffChannelId }}' take:'{{ perGroup }}' %}
+    DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
+    DECLARE @channelId int = TRY_CAST( @channel AS int );
+    DECLARE @itemTypeId int = ( SELECT [Id] FROM [EntityType] WHERE [Name] = 'Rock.Model.ContentChannelItem' );
+
+    WITH [Staff] AS (
+        SELECT i.[Id], i.[Title], i.[Order],
+            ( SELECT TOP 1 s.[Slug] FROM [ContentChannelItemSlug] s WHERE s.[ContentChannelItemId] = i.[Id] ORDER BY s.[Id] ) AS [Slug],
+            ( SELECT TOP 1 av.[Value] FROM [AttributeValue] av
+              INNER JOIN [Attribute] a ON a.[Id] = av.[AttributeId]
+              WHERE av.[EntityId] = i.[Id] AND a.[Key] = 'StaffRole' AND a.[EntityTypeId] = @itemTypeId ) AS [Role],
+            ( SELECT TOP 1 dv.[Value] FROM [AttributeValue] av
+              INNER JOIN [Attribute] a ON a.[Id] = av.[AttributeId]
+              INNER JOIN [DefinedValue] dv ON dv.[Guid] = TRY_CAST( av.[Value] AS uniqueidentifier )
+              WHERE av.[EntityId] = i.[Id] AND a.[Key] = 'StaffTeam' AND a.[EntityTypeId] = @itemTypeId ) AS [Team]
+        FROM [ContentChannelItem] i
+        WHERE i.[ContentChannelId] = @channelId
+    )
+    SELECT TOP ( CAST( @take AS int ) ) [Id], [Title], [Slug], [Role], [Team],
+        CASE WHEN [Title] LIKE @Like THEN 3
+             WHEN [Role] LIKE @Like THEN 2
+             ELSE 1 END AS [Score]
+    FROM [Staff]
+    WHERE [Title] LIKE @Like OR [Role] LIKE @Like OR [Team] LIKE @Like
+    ORDER BY [Score] DESC, [Order], [Title]
+{% endsql %}
+{%- assign staffRows = results -%}
+
 {%- comment -%} ---------- Messages ---------- {%- endcomment -%}
 {% sql term:'{{ term }}' now:'{{ now }}' messages:'{{ messagesChannelId }}' series:'{{ seriesChannelId }}' take:'{{ perGroup }}' %}
     DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
 
     SELECT TOP ( CAST( @take AS int ) ) i.[Id], i.[Title], i.[StartDateTime], s.[Title] AS [SeriesTitle],
+        ( SELECT TOP 1 sl.[Slug] FROM [ContentChannelItemSlug] sl WHERE sl.[ContentChannelItemId] = i.[Id] ORDER BY sl.[Id] ) AS [Slug],
+        ( SELECT TOP 1 sl.[Slug] FROM [ContentChannelItemSlug] sl WHERE sl.[ContentChannelItemId] = s.[Id] ORDER BY sl.[Id] ) AS [SeriesSlug],
         CASE WHEN i.[Title] LIKE @Like THEN 3
              WHEN s.[Title] LIKE @Like THEN 2
              ELSE 1 END AS [Score]
@@ -124,7 +220,7 @@
     INNER JOIN [ContentChannel] cc ON cc.[Id] = i.[ContentChannelId]
     -- The message's series: its parent item in the series channel
     OUTER APPLY (
-        SELECT TOP 1 p.[Title]
+        SELECT TOP 1 p.[Id], p.[Title]
         FROM [ContentChannelItemAssociation] a
         INNER JOIN [ContentChannelItem] p ON p.[Id] = a.[ContentChannelItemId]
         WHERE a.[ChildContentChannelItemId] = i.[Id] AND p.[ContentChannelId] = @series
@@ -143,6 +239,7 @@
     DECLARE @Like nvarchar(200) = '%' + REPLACE( REPLACE( REPLACE( @term, '[', '[[]' ), '%', '[%]' ), '_', '[_]' ) + '%';
 
     SELECT TOP ( CAST( @take AS int ) ) i.[Id], i.[Title], i.[StartDateTime],
+        ( SELECT TOP 1 sl.[Slug] FROM [ContentChannelItemSlug] sl WHERE sl.[ContentChannelItemId] = i.[Id] ORDER BY sl.[Id] ) AS [Slug],
         CASE WHEN i.[Title] LIKE @Like THEN 2 ELSE 1 END AS [Score]
     FROM [ContentChannelItem] i
     INNER JOIN [ContentChannel] cc ON cc.[Id] = i.[ContentChannelId]
@@ -155,9 +252,12 @@
 {% endsql %}
 {%- assign seriesRows = results -%}
 
+{%- assign eventCount = eventRows | Size -%}
+{%- assign groupCount = groupRows | Size -%}
+{%- assign staffCount = staffRows | Size -%}
 {%- assign messageCount = messageRows | Size -%}
 {%- assign seriesCount = seriesRows | Size -%}
-{%- assign total = pageCount | Plus:messageCount | Plus:seriesCount -%}
+{%- assign total = pageCount | Plus:eventCount | Plus:groupCount | Plus:staffCount | Plus:messageCount | Plus:seriesCount -%}
 
 {%- if total == 0 %}
 <p class="site-search__empty">Nothing matched “{{ searchQuery | Escape }}”. Try fewer or different words.</p>
@@ -171,15 +271,63 @@
 </section>
 {%- endif -%}
 
+{%- if eventCount > 0 %}
+<section class="site-search__group">
+  <h2 class="site-search__group-title">Events</h2>
+  <ul class="site-search__list">
+    {%- for row in eventRows %}
+    <li class="search-result">
+      <a class="search-result__title" href="{{ eventDetailUrl }}/{{ row.OccurrenceId }}">{{ row.Name | Escape }}</a>
+      <span class="search-result__path">{{ row.NextStartDateTime | Date:'dddd, MMMM d' }} at {{ row.NextStartDateTime | Date:'h:mm tt' }}</span>
+      {%- if row.Summary != empty and row.Summary != null %}<p class="search-result__summary">{{ row.Summary | StripHtml | Truncate:180 | Escape }}</p>{% endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endif -%}
+
+{%- if groupCount > 0 %}
+<section class="site-search__group">
+  <h2 class="site-search__group-title">Life Groups</h2>
+  <ul class="site-search__list">
+    {%- for row in groupRows %}
+    <li class="search-result">
+      <a class="search-result__title" href="{{ finderUrl }}?all&amp;group={{ row.Id }}">{{ row.Name | Escape }}</a>
+      {%- if row.Description != empty and row.Description != null %}<p class="search-result__summary">{{ row.Description | StripHtml | Truncate:180 | Escape }}</p>{% endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endif -%}
+
+{%- if staffCount > 0 %}
+<section class="site-search__group">
+  <h2 class="site-search__group-title">Staff</h2>
+  <ul class="site-search__list">
+    {%- for row in staffRows %}
+    {%- assign staffKey = row.Slug | Default:row.Id %}
+    <li class="search-result">
+      <a class="search-result__title" href="{{ staffUrl }}?staff={{ staffKey | UrlEncode }}">{{ row.Title | Escape }}</a>
+      <span class="search-result__path">{{ row.Role | Escape }}{% if row.Role != empty and row.Role != null and row.Team != empty and row.Team != null %} · {% endif %}{{ row.Team | Escape }}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+{%- endif -%}
+
 {%- if messageCount > 0 %}
 <section class="site-search__group">
   <h2 class="site-search__group-title">Messages</h2>
   <ul class="site-search__list">
     {%- for row in messageRows %}
     <li class="search-result">
-      {%- comment -%} TODO: the message detail page (placeholder link until it exists) {%- endcomment %}
-      <a class="search-result__title" href="#">{{ row.Title }}</a>
-      <span class="search-result__path">{% if row.SeriesTitle != empty and row.SeriesTitle != null %}{{ row.SeriesTitle }} · {% endif %}{{ row.StartDateTime | Date:'MMMM d, yyyy' }}</span>
+      {%- comment -%} The message in its series; without slugs, the series list {%- endcomment -%}
+      {%- if row.SeriesSlug != empty and row.SeriesSlug != null and row.Slug != empty and row.Slug != null %}
+      <a class="search-result__title" href="{{ seriesUrlBase }}{{ row.SeriesSlug | UrlEncode }}/{{ row.Slug | UrlEncode }}">{{ row.Title | Escape }}</a>
+      {%- else %}
+      <a class="search-result__title" href="{{ allSeriesUrl }}">{{ row.Title | Escape }}</a>
+      {%- endif %}
+      <span class="search-result__path">{% if row.SeriesTitle != empty and row.SeriesTitle != null %}{{ row.SeriesTitle | Escape }} · {% endif %}{{ row.StartDateTime | Date:'MMMM d, yyyy' }}</span>
     </li>
     {%- endfor %}
   </ul>
@@ -192,8 +340,7 @@
   <ul class="site-search__list">
     {%- for row in seriesRows %}
     <li class="search-result">
-      {%- comment -%} TODO: the series detail page (placeholder link until it exists) {%- endcomment %}
-      <a class="search-result__title" href="#">{{ row.Title }}</a>
+      <a class="search-result__title" href="{{ seriesUrlBase }}{{ row.Slug | UrlEncode }}">{{ row.Title | Escape }}</a>
       <span class="search-result__path">Started {{ row.StartDateTime | Date:'MMMM yyyy' }}</span>
     </li>
     {%- endfor %}
