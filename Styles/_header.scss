@@ -33,10 +33,8 @@
 .site-header .block-instance,
 .site-header .block-content { position: static; }
 
-// Once the hero has scrolled out from under the bar, JS sets data-solid and
-// the bar picks up a shadow over the pinned sections. Interior pages are
-// always solid.
-.site-header[data-solid="true"][data-stuck="true"] { box-shadow: var(--shadow-sm); }
+// Once the page has scrolled (data-stuck, theme.js) the bar picks up a shadow.
+.site-header[data-stuck="true"] { box-shadow: var(--shadow-sm); }
 
 // Frosted glass behind the bar so it holds up over scrolled content. It sits on
 // a pseudo-element, not the header itself: backdrop-filter on .site-header
@@ -128,7 +126,7 @@
 .site-header[data-tone="dark"] .nav__logo-light { opacity: 1; }
 
 // Clear bar over a page's hero (MediaBanner, a hero block first in the
-// Feature zone, or the live page's stage; the homepage's header technique, as home-concept.scss does it
+// Feature zone, or the live page's stage; the homepage's header technique, as home.scss does it
 // there): theme.js "Header over a hero" sets data-clear while the hero's ink band is under the bar. No bar
 // then, just the light links over the band; the bar fades in (--bar-fill
 // 0 → 1) as the band's bottom edge rises to it, the links swap to ink

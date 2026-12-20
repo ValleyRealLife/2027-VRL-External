@@ -92,9 +92,13 @@ function build() {
 }
 
 // Page-only stylesheets, loaded by the page that needs them rather than
-// from theme.css (no Rock regions, no core.css): the homepage concepts
-// (Assets/Lava/HomepageConcept.lava links Styles/home-concept.css).
-const EXTRAS = [['Styles/home-concept.scss', 'Styles/home-concept.css']];
+// from theme.css (no Rock regions, no core.css): the homepage
+// (Assets/Lava/Home/Head.lava links Styles/home.css) and the concept demos
+// (HomeConcept/Head.lava adds Styles/home-concept.css).
+const EXTRAS = [
+  ['Styles/home.scss', 'Styles/home.css'],
+  ['Styles/home-concept.scss', 'Styles/home-concept.css'],
+];
 
 function buildExtras(sass) {
   for (const [src, out] of EXTRAS) {

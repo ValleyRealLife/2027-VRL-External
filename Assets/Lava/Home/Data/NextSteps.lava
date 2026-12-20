@@ -1,7 +1,6 @@
 {% comment %}
-    NEXT STEPS (data) — the five step cards as JSON (the live homepage's,
-    Assets/Lava/Home.lava). Hardcoded for now; later a content channel.
-      {%- capture stepsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/NextSteps.lava' %}{% endcapture -%}
+    NEXT STEPS (data) — the five step cards as JSON. Hardcoded for now; later a content channel.
+      {%- capture stepsJson %}{% include '~~/Assets/Lava/Home/Data/NextSteps.lava' %}{% endcapture -%}
       {%- assign steps = stepsJson | Trim | FromJSON -%}
     Each step: Title, Url, Action (the button text), Line (one short line),
     Image (BinaryFile Guid).

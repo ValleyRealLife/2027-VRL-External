@@ -1,0 +1,9 @@
+{% comment %}
+    HOMEPAGE SCRIPT — last thing in Homepage.lava (and the concept demos, via
+    HomeConcept/Switcher.lava): Assets/Scripts/home.js, deferred, after the
+    Homepage layout's GSAP + ScrollTrigger. The ?v= is stamped here, not in
+    Head.lava: a variable assigned inside an include doesn't come back out,
+    so a stamp from Head.lava would be empty. The stamp is the render time.
+{% endcomment %}
+{%- assign homeJsVersion = 'Now' | Date:'yyyyMMddHHmm' -%}
+<script defer src="{{ '~~/Assets/Scripts/home.js' | ResolveRockUrl }}?v={{ homeJsVersion }}"></script>

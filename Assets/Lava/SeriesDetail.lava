@@ -2,8 +2,8 @@
     SERIES DETAIL — one series and its messages, played in place.
 
     Page:                     one page, two routes:
-                                watch/previous-messages/{slug}
-                                watch/previous-messages/{slug}/{message}
+                                sermons/previous-messages/{slug}
+                                sermons/previous-messages/{slug}/{message}
                               InnerDefault, PageHeaderStyle SimpleGrayStripe
                               (as the Previous Messages page; the header shows
                               the series title, set below)
@@ -37,8 +37,8 @@
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
-{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
-{%- assign allSeriesUrl = '/watch/previous-messages' -%}   {%- comment -%} the not-found message's link {%- endcomment -%}
+{%- assign seriesUrlBase = '/sermons/previous-messages/' -%}
+{%- assign allSeriesUrl = '/sermons/previous-messages' -%}   {%- comment -%} the not-found message's link {%- endcomment -%}
 {%- assign defaultMessage = 'latest' -%}   {%- comment -%} or 'first': /{series} alone plays week 1 {%- endcomment -%}
 {%- assign popularDays = 90 -%}
 {%- assign popularCount = 3 -%}

@@ -44,10 +44,9 @@
   .page:not(:has(> .page-head)) > .page-feature .zone-content > .block-instance:first-child .live-stage { padding-top: calc(var(--header-h) + var(--space-2xl)); }
 }
 
-// Green glow at each edge: the homepage hero's glow exactly (_home.scss,
-// .stage__vp::before/::after). The glow boxes are a screen tall, centred on
-// the band, like the full-screen hero's, so the fade has the same height
-// to spread over; the band clips what overflows (overflow: clip above).
+// Green glow at each edge, as the earlier homepage hero had. The glow
+// boxes are a screen tall, centred on the band, so the fade has a
+// screen's height to spread over; the band clips what overflows (overflow: clip above).
 .live-stage::before,
 .live-stage::after {
   content: "";

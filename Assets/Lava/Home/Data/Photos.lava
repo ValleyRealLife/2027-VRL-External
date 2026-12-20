@@ -3,7 +3,7 @@
     keyword (Image Keywords, defined type 187), as JSON. Capture it:
 
       {%- assign photoKeyword = 'worship' -%}{%- assign photoCount = 12 -%}
-      {%- capture photosJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Photos.lava' %}{% endcapture -%}
+      {%- capture photosJson %}{% include '~~/Assets/Lava/Home/Data/Photos.lava' %}{% endcapture -%}
       {%- assign photos = photosJson | Trim | FromJSON -%}
 
     Needs the Sql Lava command. Options (assign before the include):

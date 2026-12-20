@@ -27,13 +27,13 @@
                       lazily (loading="lazy"). Without JavaScript every card
                       shows, in the grid view.
 
-    Series links go to /watch/previous-messages/{slug} (the series' primary
+    Series links go to /sermons/previous-messages/{slug} (the series' primary
     slug; `seriesUrlBase`). A series without a slug links to the base page.
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
 {%- assign seriesChannelId = 4 -%}
-{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
+{%- assign seriesUrlBase = '/sermons/previous-messages/' -%}
 {%- assign batchSize = 12 -%}
 {%- assign descLength = 220 -%}
 

@@ -57,8 +57,7 @@
 //   login         Rock's Login block as a card, with method tabs (theme.js)
 //   live          the watch-live page (Assets/Lava/LiveService.lava)
 //   rock-blocks   any Rock block's panel, fields and buttons on interior pages
-//   home          homepage sections        (Assets/Lava/Home.lava)
-//   events        the events page          (Assets/Lava/Events.lava; cards in _home.scss)
+//   events        events rail + card, the events page (Assets/Lava/Events.lava)
 //   team-prayer   the prayer team page     (Assets/Lava/TeamPrayer/*, a Lava Application)
 
 /* CSS Overrides Top Start */
@@ -83,7 +82,6 @@
 @use "giving";
 @use "profile";
 @use "fundraising";
-@use "home";
 @use "events";
 @use "content";
 @use "video-hero";

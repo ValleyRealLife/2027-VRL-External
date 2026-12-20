@@ -285,12 +285,11 @@
 <body runat="server" id="body" class="site-body">
 
     <script>
-        /* Capability flags, set before first paint so the enhanced layout never
-           flashes its no-JS baseline. Reduced motion gets the static hero. */
+        /* Capability flag, set before first paint so the enhanced layout never
+           flashes its no-JS baseline. */
         (function () {
             var d = document.documentElement;
             d.className = d.className.replace('no-js', 'js');
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('stage-static');
         })();
     </script>
 
@@ -330,9 +329,8 @@
 
         <%-- ===== SITE HEADER: nav row + mega menu + mobile drawer (fixed, under the utility bar) =====
              data-menu: idle | open | closed (Esc latches "closed" until the pointer leaves)
-             data-solid: "false" while the homepage hero is under the bar (theme.js)
              data-tone:  "dark" on pages with DarkHeader checked (OnInit) --%>
-        <header class="site-header" id="siteHeader" runat="server" ClientIDMode="Static" data-menu="idle" data-solid="true" data-stuck="false">
+        <header class="site-header" id="siteHeader" runat="server" ClientIDMode="Static" data-menu="idle" data-stuck="false">
             <Rock:Zone Name="Navigation" runat="server" />
         </header>
 

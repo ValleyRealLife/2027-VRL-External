@@ -16,7 +16,7 @@
     time cut-off hid weekly events from their start until the next morning,
     with no later date to show instead (2026-12-16). IsNew = 1 from PromotionStart until the
     end of the following day (live at 4 pm Monday = New until midnight Tuesday
-    night). HomeEvents.lava has the same rule inline.
+    night). Home/Data/Events.lava has the same rule inline.
 
     "Now" is Rock's clock (the organization's time zone), written into the SQL
     as a literal: Rock stores NextStartDateTime and PromotionStart in local

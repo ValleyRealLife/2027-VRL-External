@@ -32,7 +32,6 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var header = document.querySelector('.site-header');
   var utilbar = document.querySelector('.utilbar');
-  var stage = document.getElementById('stage');   // homepage hero stage; absent elsewhere
 
   // --- Slots: a later block's section placed inside the page's content ------------
   // A block that can't sit inside the page's content block (a Content Component,
@@ -107,12 +106,6 @@
   if (header) {
     var onScroll = function () {
       header.setAttribute('data-stuck', window.scrollY > 8 ? 'true' : 'false');
-      if (stage) {
-        /* Transparent while the hero is under the bar; solid once it's gone.
-           Interior pages have no stage and keep the markup default (solid). */
-        var heroGone = stage.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
-        header.setAttribute('data-solid', heroGone ? 'true' : 'false');
-      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -120,7 +113,7 @@
   }
 
   // --- Header over a hero (MediaBanner, or a hero block first in the Feature zone) ---
-  // The homepage's technique (home-concept.js "The header over dark
+  // The homepage's technique (home.js "The header over dark
   // sections"): at the top, no bar, just the light links over the ink band
   // (data-clear, data-tone="dark"); the bar fades in (--bar-fill 0 → 1,
   // Styles/_header.scss) with the scroll, fully in just before the title
@@ -520,7 +513,7 @@
     link.click();
   });
 
-  // --- Events rail arrows (.events__rail-wrap: HomeEvents.lava, Events.lava) -----
+  // --- Events rail arrows (.events__rail-wrap: Events.lava, Kids, Students, EventRelated) -----
   // The prev/next buttons scroll the rail one card; each disables at its end.
   document.querySelectorAll('.events__rail-wrap').forEach(function (wrap) {
     var rail = wrap.querySelector('.events__rail');
@@ -2350,31 +2343,9 @@
     setView(view);
   });
 
-  // --- 6. Cover sections: pin by bottom edge when taller than the viewport -----------
-  //     + footer runway (homepage: the last child of <main>)
+  // --- 6. Footer reveal ----------------------------------------------------------------
 
-  var covers = document.querySelectorAll('[data-cover]');
   var footerEl = document.getElementById('site-footer');
-  var runway = document.querySelector('.footer-runway');
-  if (covers.length || runway) {
-    var setStick = function () {
-      /* Pin just below the fixed header when the section fits beneath it;
-         otherwise pin by the bottom edge so all of it scrolls into view. */
-      var headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-      covers.forEach(function (el) {
-        var top = Math.min(headerBottom, window.innerHeight - el.offsetHeight);
-        el.style.setProperty('--stick-top', top + 'px');
-      });
-      /* Only pages with a runway pull the footer up over the last section. */
-      if (runway && footerEl) root.style.setProperty('--footer-h', footerEl.offsetHeight + 'px');
-    };
-    setStick();
-    window.addEventListener('resize', setStick);
-    if ('ResizeObserver' in window) new ResizeObserver(setStick).observe(document.body);
-  }
-
-  // --- 7. Footer reveal ----------------------------------------------------------------
-
   if (footerEl) {
     if ('IntersectionObserver' in window && !reduced.matches) {
       var io = new IntersectionObserver(function (entries) {

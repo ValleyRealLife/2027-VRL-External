@@ -1138,8 +1138,8 @@
 .content-promo__when dd { margin: 0.15rem 0 0; font-size: 1.25rem; font-weight: 800; letter-spacing: var(--tracking-tight); color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .content-promo { transition: none; } .content-promo:hover { transform: none; } }
 
-// Event rail: the events page's cards in the homepage rail (.events__rail,
-// Styles/_home.scss) inside a content page, then a centred link to the full
+// Event rail: the events page's cards in the events rail (.events__rail,
+// Styles/_events.scss) inside a content page, then a centred link to the full
 // (filtered) events list; a quiet line when there's nothing coming up.
 .content-event-rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }   // minmax: the rail scrolls, never widens the page
 .content-event-rail .events__rail-wrap { margin-top: 0; }

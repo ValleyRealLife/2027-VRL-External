@@ -55,8 +55,8 @@
 {%- assign perGroup = 8 -%}
 {%- assign eventDetailUrl = '/events' -%}
 {%- assign staffUrl = '/about/our-staff' -%}
-{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
-{%- assign allSeriesUrl = '/watch/previous-messages' -%}
+{%- assign seriesUrlBase = '/sermons/previous-messages/' -%}
+{%- assign allSeriesUrl = '/sermons/previous-messages' -%}
 
 {%- comment -%}
     The search text, made safe to sit inside a Lava parameter ('…'). It still

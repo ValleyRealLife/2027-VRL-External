@@ -1,9 +1,8 @@
 {% comment %}
     MESSAGES (data) — the latest message, its series, the recent series and
-    whether the service is live, as JSON (the homepage's rules, from
-    Assets/Lava/HomeMessages.lava). Capture it:
+    whether the service is live, as JSON. Capture it:
 
-      {%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+      {%- capture messagesJson %}{% include '~~/Assets/Lava/Home/Data/Messages.lava' %}{% endcapture -%}
       {%- assign msg = messagesJson | Trim | FromJSON -%}
 
     Needs the RockEntity and Sql Lava commands (Sql: Data/LiveNow.lava).
@@ -25,13 +24,13 @@
 {%- assign messagesChannelId = 5 -%}
 {%- assign seriesChannelId = 4 -%}
 {%- assign railSize = railSize | Default:7 | AsInteger -%}
-{%- assign livePageUrl = '/watch/live' -%}
-{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
-{%- assign archiveUrl = '/watch/previous-messages' -%}
+{%- assign livePageUrl = '/sermons/live' -%}
+{%- assign seriesUrlBase = '/sermons/previous-messages/' -%}
+{%- assign archiveUrl = '/sermons/previous-messages' -%}
 {%- assign resiEmbedId = '692bc6a6-70a1-4fa1-af72-e1a7e7290763' -%}
 
 {%- comment -%} Live: Data/LiveNow.lava (the stream schedules, category 307) {%- endcomment -%}
-{%- capture liveNow %}{% include '~~/Assets/Lava/HomeConcept/Data/LiveNow.lava' %}{% endcapture -%}
+{%- capture liveNow %}{% include '~~/Assets/Lava/Home/Data/LiveNow.lava' %}{% endcapture -%}
 {%- assign isLive = false -%}
 {%- if liveNow contains 'true' %}{% assign isLive = true %}{% endif -%}
 

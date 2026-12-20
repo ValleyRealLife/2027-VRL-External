@@ -1,6 +1,7 @@
 {% comment %}
-    EVENT CARD — one card, shared by the homepage rail (HomeEvents.lava) and
-    the events page (Events.lava). Include it inside a loop after setting:
+    EVENT CARD — one card, shared by the events page (Events.lava) and the
+    events rails (Kids, Students, EventRelated.lava). Include it inside a
+    loop after setting:
 
       cardItemName       title
       cardItemUrl        details link

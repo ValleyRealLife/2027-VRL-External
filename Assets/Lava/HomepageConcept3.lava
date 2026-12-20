@@ -4,8 +4,9 @@
       Block content:          {% include '~~/Assets/Lava/HomepageConcept3.lava' %}
       Enabled Lava Commands:  RockEntity, Sql
       Cache Duration:         0 while iterating
-    One page per concept (one concept's queries per request); the review
-    pill links the four (HomeConcept/Head.lava first, Switcher.lava last).
+    A demo kept for comparison (the homepage itself is concept A,
+    Homepage.lava); the review pill links the four (HomeConcept/Head.lava
+    first, Switcher.lava last).
 
     CONCEPT C · CHAPTERS — editorial. Big type, with the background video
     playing inside a pill in the headline; then the page reads as four
@@ -30,7 +31,7 @@
 {%- capture serviceJson %}{% include '~~/Assets/Lava/HomeConcept/Data/ServiceTimes.lava' %}{% endcapture -%}
 {%- assign services = serviceJson | Trim | FromJSON -%}
 {%- assign videoMediaId = 734 -%}
-{%- capture videoJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Video.lava' %}{% endcapture -%}
+{%- capture videoJson %}{% include '~~/Assets/Lava/Home/Data/Video.lava' %}{% endcapture -%}
 {%- assign bgVideo = videoJson | Trim | FromJSON -%}
 {%- assign svcNext = null -%}{%- assign seasonName = '' -%}
 {%- for r in services -%}
@@ -101,7 +102,7 @@
 </section>
 
 {%- comment -%} ================= SECTION 2: NEXT STEPS (chapter 01) ================= {%- endcomment -%}
-{%- capture stepsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/NextSteps.lava' %}{% endcapture -%}
+{%- capture stepsJson %}{% include '~~/Assets/Lava/Home/Data/NextSteps.lava' %}{% endcapture -%}
 {%- assign steps = stepsJson | Trim | FromJSON %}
 <section class="hcc-chapter" id="hcc-01" data-hcc-chapter aria-labelledby="hcc-01-title">
   <div class="container">
@@ -127,7 +128,7 @@
 
 {%- comment -%} =================== SECTION 3: FAMILY (chapter 02) =================== {%- endcomment -%}
 {%- assign hoursCategoryId = 863 -%}
-{%- capture hoursJson %}{% include '~~/Assets/Lava/HomeConcept/Data/HoursToday.lava' %}{% endcapture -%}
+{%- capture hoursJson %}{% include '~~/Assets/Lava/Home/Data/HoursToday.lava' %}{% endcapture -%}
 {%- assign playground = hoursJson | Trim | FromJSON %}
 <section class="hcc-chapter hcc-family" id="hcc-02" data-hcc-chapter aria-labelledby="hcc-02-title">
   <div class="container">
@@ -170,7 +171,7 @@
 
 {%- comment -%} ================== SECTION 4: MESSAGES (chapter 03) ================== {%- endcomment -%}
 {%- assign railSize = 5 -%}
-{%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
+{%- capture messagesJson %}{% include '~~/Assets/Lava/Home/Data/Messages.lava' %}{% endcapture -%}
 {%- assign msg = messagesJson | Trim | FromJSON %}
 <section class="hcc-chapter hcc-messages on-ink" id="hcc-03" data-hcc-chapter aria-labelledby="hcc-03-title">
   <div class="container">
@@ -224,12 +225,12 @@
     <p class="hcc-more"><a class="btn btn--ghost" href="{{ msg.ArchiveUrl }}">All messages</a></p>
     {%- endif %}
   </div>
-  {% include '~~/Assets/Lava/HomeConcept/Player.lava' %}
+  {% include '~~/Assets/Lava/Home/Player.lava' %}
 </section>
 
 {%- comment -%} =================== SECTION 5: EVENTS (chapter 04) =================== {%- endcomment -%}
 {%- assign eventsMax = 6 -%}
-{%- capture eventsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Events.lava' %}{% endcapture -%}
+{%- capture eventsJson %}{% include '~~/Assets/Lava/Home/Data/Events.lava' %}{% endcapture -%}
 {%- assign events = eventsJson | Trim | FromJSON -%}
 {%- assign eventCount = events | Size %}
 <section class="hcc-chapter" id="hcc-04" data-hcc-chapter aria-labelledby="hcc-04-title">

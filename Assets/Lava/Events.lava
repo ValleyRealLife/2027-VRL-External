@@ -34,7 +34,7 @@
     order); one tag only. The filter uses all of an event's audiences.
     Card markup: Partials/EventCard.lava. Styled by Styles/_events.scss.
 
-    DATA SOURCE: SQL, adapted from HomeEvents.lava. ROCK: this is the one
+    DATA SOURCE: SQL (the homepage's Home/Data/Events.lava is its sibling). ROCK: this is the one
     place to change when the data model moves off the events calendar.
 {% endcomment %}
 

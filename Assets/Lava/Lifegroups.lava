@@ -300,7 +300,7 @@
       {%- endif %}
 
       <nav class="row-links" aria-label="More group resources">
-        <a class="row-link" href="/watch/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-message-question"/></svg></span><span class="row-link__label">Questions for every past message</span><span class="row-link__chev">{{ chevron }}</span></a>
+        <a class="row-link" href="/sermons/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-message-question"/></svg></span><span class="row-link__label">Questions for every past message</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="https://app.rightnowmedia.org/en/join/VRL" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Video Bible studies on RightNow Media</span><span class="row-link__chev">{{ extIcon }}</span></a>
       </nav>
     </div>

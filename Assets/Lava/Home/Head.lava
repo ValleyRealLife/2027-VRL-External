@@ -1,0 +1,13 @@
+{% comment %}
+    HOMEPAGE HEAD — first thing in Homepage.lava (and the concept demos, via
+    HomeConcept/Head.lava): the homepage's stylesheet and the motion-ready
+    class (taken off again if home.js never runs). The stylesheet's ?v= is
+    the render time, so it changes whenever the block renders afresh (theme
+    files are cached for a year).
+{% endcomment %}
+{%- assign homeCssVersion = 'Now' | Date:'yyyyMMddHHmm' -%}
+<script>
+  document.documentElement.classList.add('hc-js');
+  window.addEventListener('load', function () { if (!window.VRLHomeConcept) document.documentElement.classList.remove('hc-js'); });
+</script>
+<link rel="stylesheet" href="{{ '~~/Styles/home.css' | ResolveRockUrl }}?v={{ homeCssVersion }}" />

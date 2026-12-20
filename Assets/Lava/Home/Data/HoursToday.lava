@@ -5,7 +5,7 @@
     session for the day. Capture it:
 
       {%- assign hoursCategoryId = 863 -%}
-      {%- capture hoursJson %}{% include '~~/Assets/Lava/HomeConcept/Data/HoursToday.lava' %}{% endcapture -%}
+      {%- capture hoursJson %}{% include '~~/Assets/Lava/Home/Data/HoursToday.lava' %}{% endcapture -%}
       {%- assign hours = hoursJson | Trim | FromJSON -%}
 
     Needs the Sql Lava command.

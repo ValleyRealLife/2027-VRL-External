@@ -26,7 +26,7 @@
                          empty = none                                  ''
 {% endcomment %}
 {%- assign latestTitleTag = latestTitleTag | Default:'h3' -%}
-{%- assign latestSeriesUrlBase = '/watch/previous-messages/' -%}
+{%- assign latestSeriesUrlBase = '/sermons/previous-messages/' -%}
 {%- assign latestIsLive = false -%}
 {%- if latestMode == 'live' %}{% assign latestIsLive = true %}{% endif -%}
 

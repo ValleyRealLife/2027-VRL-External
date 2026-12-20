@@ -171,8 +171,8 @@
 
 
 // ---------------------------------------------------------------------------
-// Kids (heroTheme 'kids', KidsHero.lava): the homepage VRL Kids section's look
-// (Styles/_home.scss, .kids; keep the two in step). A green gradient field,
+// Kids (heroTheme 'kids', KidsHero.lava): the earlier homepage's VRL Kids
+// section look ($kids-field, _home-fields.scss, is the homepage's version). A green gradient field,
 // darker behind the text and brightest behind the video, with film grain and
 // the scribble texture (strongest behind the video, eased back behind the
 // text so the copy stays easy to read). White text, a white button (brand
@@ -231,9 +231,9 @@
 }
 
 // ---------------------------------------------------------------------------
-// Students (heroTheme 'students', StudentsHero.lava): the homepage VRL
-// Students section's look (Styles/_home.scss, .students; keep the two in
-// step). Kids' noisy-gradient treatment in black and charcoal: soft grey
+// Students (heroTheme 'students', StudentsHero.lava): the earlier homepage's
+// VRL Students section look ($students-field, _home-fields.scss, is the
+// homepage's version). Kids' noisy-gradient treatment in black and charcoal: soft grey
 // pools over a near-black ramp, white film grain over it, in place of the
 // ink band's green edge glows. The brand stripe and button stay (the MSM and
 // HSM logos are the same green).

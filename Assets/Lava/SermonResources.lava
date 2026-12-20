@@ -19,7 +19,7 @@
                         message's notes on YouVersion); new tab
       Group questions   the message's GroupQuestions URL, else its
                         GroupQuestionsFile (an uploaded file); new tab
-      Watch             /watch/previous-messages/{series slug}/{message slug}
+      Watch             /sermons/previous-messages/{series slug}/{message slug}
                         (primary slugs), when the message has a VimeoMedia
                         video, the rule used everywhere else
     On phones the pills are icons only (the words stay for screen readers),
@@ -33,8 +33,8 @@
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
 {%- assign seriesCount = 6 -%}
-{%- assign seriesUrlBase = '/watch/previous-messages/' -%}
-{%- assign allSeriesUrl = '/watch/previous-messages' -%}
+{%- assign seriesUrlBase = '/sermons/previous-messages/' -%}
+{%- assign allSeriesUrl = '/sermons/previous-messages' -%}
 
 {%- assign today = 'Now' | Date:'yyyy-MM-dd' -%}
 

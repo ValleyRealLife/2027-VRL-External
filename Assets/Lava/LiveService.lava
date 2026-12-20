@@ -40,7 +40,7 @@
 {%- assign connectFormUrl = '/forms/entry?WorkflowTypeId=391&ConnectionPoint=2279' -%}
 {%- assign prayerFormUrl  = '/ministries/care/request-prayer' -%}
 
-{%- assign previousMessagesUrl = '/watch/previous-messages' -%}   {%- comment -%} View previous messages, off air {%- endcomment -%}
+{%- assign previousMessagesUrl = '/sermons/previous-messages' -%}   {%- comment -%} View previous messages, off air {%- endcomment -%}
 
 {%- assign showConnectButton = true -%}   {%- comment -%} Connect with us in the Live now bar {%- endcomment -%}
 {%- assign useGiveWidget     = true -%}   {%- comment -%} Give card: the Merlin widget (needs the page on No-Store); false = a link to /give {%- endcomment -%}

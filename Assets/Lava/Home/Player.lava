@@ -1,6 +1,6 @@
 {% comment %}
     MESSAGE PLAYER — the latest message in Rock's media player, in a pop-up
-    over the page. Any [data-hc-watch] button opens it (home-concept.js);
+    over the page. Any [data-hc-watch] button opens it (Assets/Scripts/home.js);
     closing pauses it. Include it where msg (Data/Messages.lava) is set; it
     renders nothing without a video. The player is laid out up front,
     hidden, so Rock's player sizes itself (as home.js does on the homepage).

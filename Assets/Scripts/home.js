@@ -1,365 +1,516 @@
 /**
- * Homepage behaviour — Valley Real Life 2027.
+ * Homepage — Valley Real Life 2027 (/, Assets/Lava/Homepage.lava), and the
+ * concept demos (/home-concept-2 … -4).
  *
- * Loaded (deferred) from Layouts/Homepage.aspx after GSAP + ScrollTrigger.
- * Site-wide behaviour (header, menus, care dialog, cover sections, footer
- * reveal, share dropdowns, events rail arrows) lives in theme.js; this file only holds what the
- * homepage sections need:
+ * Loaded by Assets/Lava/Home/Script.lava (end of the page's block), deferred,
+ * after the Homepage layout's GSAP + ScrollTrigger. Every part is an
+ * enhancement and looks for its own hooks, so each page (and each section,
+ * once split into blocks) only runs what it has:
  *
- *   1. Messages "Watch now" player hand-off
- *   2. Scroll choreography (GSAP): hero → Next Steps card shuffle, Kids wheels
- *      and balloon drift, Students photo pile
+ *   Shared   background videos, the header over dark sections, entrances,
+ *            the message player, photo swaps, live countdowns
+ *   A        the homepage: the hero video settling into its frame (and
+ *            Messages opening out of one); the Next Steps fan; the Kids
+ *            photos' turning wheels and helium float
+ *   B        (demo) prints drifting at their own pace
+ *   C        (demo) rows that show their photo by the pointer; the jump list
+ *   D        (demo) the tile spotlight under the pointer
  *
- * Ported from Concepts/Home2027-v1.5.html by tools/port-concept.py. Every
- * piece is an enhancement: the page reads and navigates with this file absent
- * (Layouts/Homepage.aspx adds html.stage-static if it or GSAP fails to load).
+ * prefers-reduced-motion: nothing autoplays, swaps or drifts; entrances are
+ * skipped (the CSS shows everything in place).
  */
-window.VRLHome = { version: '1.5' };
+window.VRLHomeConcept = { version: '1' };
 
 (function () {
   'use strict';
 
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var root = document.documentElement;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var header = document.querySelector('.site-header');
+  var hasGsap = !!(window.gsap && window.ScrollTrigger);
+  if (hasGsap) {
+    gsap.registerPlugin(ScrollTrigger);
+  }
 
-  /* ---------- messages: play in place ----------
-     Latest-message state only (markup: Assets/Lava/HomeMessages.lava). The
-     Rock media player is rendered up front, hidden; playing fades the UI
-     out, shows the player and starts it; closing pauses it. Rock's player
-     wraps either a Vimeo iframe or a <video>, so both are handled. */
-  var messages = document.getElementById('messages');
-  var player = messages && messages.querySelector('.messages__player');
+  /* ---------- In-page links glide ----------
+     The homepage turns the theme's smooth scrolling off at the page
+     level (home.scss, html.hc-js): a ScrollTrigger refresh (window
+     resize, the load event) jumps the page to measure, and with smooth
+     scrolling that jump animated, so every trigger was measured off by the
+     scroll position (after a resize while scrolled down, the frames, the fan
+     and the wheels sat at their end state). Links to a spot on the page
+     still scroll smoothly, here. */
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    var link = e.target.closest && e.target.closest('a[href^="#"]');
+    var id = link && link.getAttribute('href').slice(1);
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    if (history.pushState) history.pushState(null, '', '#' + id);
+  });
+
+  /* ---------- Background videos [data-hc-video] ----------
+     The source suits the screen (Small on phones, Large from 900px). Plays
+     muted while on screen; the toggle ([data-hc-video-toggle="<id>"])
+     pauses and resumes, and a pause sticks. Reduced motion: the poster
+     only, until the toggle is pressed. */
+  document.querySelectorAll('[data-hc-video]').forEach(function (wrap) {
+    var video = wrap.querySelector('video');
+    if (!video) return;
+    var toggle = wrap.id ? document.querySelector('[data-hc-video-toggle="' + wrap.id + '"]') : null;
+    var label = toggle && toggle.querySelector('[data-hc-video-label]');
+    var src = window.innerWidth >= 900 ? wrap.getAttribute('data-src-lg') : wrap.getAttribute('data-src-sm');
+    var userPaused = reduced;
+    var loaded = false;
+    var onScreen = true;
+
+    var setState = function (paused) {
+      if (!toggle) return;
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      if (label) label.textContent = paused ? 'Play the background video' : 'Pause the background video';
+    };
+    var play = function () {
+      if (!src) return;
+      if (!loaded) { video.src = src; loaded = true; }
+      var r = video.play();
+      if (r && r.catch) r.catch(function () { setState(true); });
+      setState(false);
+    };
+    var pause = function () { video.pause(); setState(true); };
+
+    if (!src) { if (toggle) toggle.hidden = true; return; }
+    setState(userPaused);
+    if (!userPaused) play();
+
+    if (toggle) toggle.addEventListener('click', function () {
+      if (video.paused) { userPaused = false; play(); } else { userPaused = true; pause(); }
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[0].isIntersecting;
+        if (userPaused) return;
+        if (onScreen) play(); else video.pause();
+      }).observe(wrap);
+    }
+  });
+
+  /* ---------- The header over dark sections [data-hc-dark] ----------
+     While one is under the bar: the theme's dark bar (data-tone="dark").
+     Over a full-bleed hero ([data-hc-clear]) no bar, just the links over
+     the picture, and the bar fades in (--hc-bar 0 → 1, the CSS) as the
+     picture leaves: its bottom edge rising the last stretch to the bar, or
+     (desktop) its frame fading out, whichever is further along. The links
+     swap to ink before the bar is half in. Anything Site.Master set is put
+     back after. */
+  var syncHeader = function () {};
+  var darks = Array.prototype.slice.call(document.querySelectorAll('[data-hc-dark]'));
+  if (header && darks.length) {
+    var baseTone = header.getAttribute('data-tone');
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var line = header.getBoundingClientRect().bottom - 1;
+      var span = Math.min(160, Math.max(90, window.innerHeight * 0.15));
+      var over = null, bar = 1;
+      for (var i = 0; i < darks.length; i++) {
+        var r = darks[i].getBoundingClientRect();
+        if (r.top > line || r.bottom < line) continue;
+        bar = 1;
+        if (darks[i].hasAttribute('data-hc-clear')) {
+          var near = (line + span - r.bottom) / span;
+          var fr = darks[i].querySelector('[data-hca-frame]');
+          var op = fr ? parseFloat(getComputedStyle(fr).opacity) : 1;
+          bar = Math.max(0, Math.min(1, Math.max(near, isNaN(op) ? 0 : 1 - op)));
+          if (bar >= 1) continue;   // gone: the page's own bar
+        }
+        over = darks[i]; break;
+      }
+      var clear = !!over && over.hasAttribute('data-hc-clear');
+      if (over && (!clear || bar < 0.45)) header.setAttribute('data-tone', 'dark');
+      else if (baseTone) header.setAttribute('data-tone', baseTone);
+      else header.removeAttribute('data-tone');
+      header.setAttribute('data-hc-clear', clear ? 'true' : 'false');
+      header.style.setProperty('--hc-bar', clear ? bar.toFixed(3) : '1');
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    syncHeader = onScroll;
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+  }
+
+  /* ---------- Entrances [data-hc-reveal], [data-hc-stagger] ---------- */
+  var reveals = document.querySelectorAll('[data-hc-reveal], [data-hc-stagger], [data-hcc-wipe]');
+  if (reduced || !('IntersectionObserver' in window)) {
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+      });
+    }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });   /* as its top comes into view: grids taller than the screen count too */
+    reveals.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- Message player (#hc-player, opened by [data-hc-watch]) ----------
+     Rock's player wraps a Vimeo iframe or a <video>; both are handled. */
+  var player = document.getElementById('hc-player');
   if (player) {
     var lastTrigger = null;
-
     var command = function (method) {
-      var video = player.querySelector('video');
-      if (video) {
-        var r = video[method]();
-        if (r && r.catch) r.catch(function () {});   /* autoplay refused: the player's own play button remains */
-        return;
-      }
+      var v = player.querySelector('video');
+      if (v) { var r = v[method](); if (r && r.catch) r.catch(function () {}); return; }
       var frame = player.querySelector('iframe');
       if (frame && frame.contentWindow) frame.contentWindow.postMessage(JSON.stringify({ method: method }), '*');
     };
-    var open = function (trigger) {
+    var closeBtn = player.querySelector('.hc-player__close');
+    var openPlayer = function (trigger) {
       lastTrigger = trigger;
-      messages.setAttribute('data-playing', 'true');
+      player.setAttribute('data-open', 'true');
       player.setAttribute('aria-hidden', 'false');
-      var closeBtn = messages.querySelector('[data-watch-close]');
+      document.body.classList.add('is-locked');
       if (closeBtn) closeBtn.focus();
-      setTimeout(function () { command('play'); }, reduced.matches ? 0 : 300);   /* after the fade */
+      setTimeout(function () { command('play'); }, reduced ? 0 : 300);
     };
-    var close = function () {
-      if (messages.getAttribute('data-playing') !== 'true') return;
+    var closePlayer = function () {
+      if (player.getAttribute('data-open') !== 'true') return;
       command('pause');
-      messages.setAttribute('data-playing', 'false');
+      player.setAttribute('data-open', 'false');
       player.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-locked');
       if (lastTrigger) lastTrigger.focus();
     };
-
-    messages.querySelectorAll('[data-watch]').forEach(function (btn) {
-      btn.addEventListener('click', function () { open(btn); });
+    document.addEventListener('click', function (e) {
+      var open = e.target.closest('[data-hc-watch]');
+      if (open) { e.preventDefault(); openPlayer(open); return; }
+      if (e.target.closest('[data-hc-watch-close]')) closePlayer();
     });
-    var closeBtn = messages.querySelector('[data-watch-close]');
-    if (closeBtn) closeBtn.addEventListener('click', close);
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') closePlayer();
+      if (e.key === 'Tab' && player.getAttribute('data-open') === 'true') {
+        /* keep focus inside the pop-up */
+        var f = player.querySelectorAll('button, iframe, [href], [tabindex]:not([tabindex="-1"])');
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  } else {
+    /* No video for the latest message: the watch buttons go to the archive instead */
+    document.querySelectorAll('[data-hc-watch]').forEach(function (b) { b.hidden = b.tagName === 'BUTTON' && b.classList.contains('btn'); });
+  }
+
+  /* ---------- Photo swaps [data-hc-swap] ----------
+     Every few seconds one tile ([data-hc-swap-tile]) cross-fades to the
+     next photo in the pool (data-hc-swap-pool: a JSON list of URLs), and
+     the photo it replaces goes to the back of the pool. Only while on
+     screen; the section's [data-hc-swap-toggle] pauses it for good. */
+  document.querySelectorAll('[data-hc-swap]').forEach(function (box) {
+    var pool = [];
+    try { pool = JSON.parse(box.getAttribute('data-hc-swap-pool') || '[]'); } catch (e) {}
+    var tiles = box.querySelectorAll('[data-hc-swap-tile]');
+    var scope = box.closest('section') || document;
+    var toggle = scope.querySelector('[data-hc-swap-toggle]');
+    var label = toggle && toggle.querySelector('[data-hc-swap-label]');
+    if (reduced || !pool.length || !tiles.length) { if (toggle) toggle.hidden = true; return; }
+    var paused = false, timer = null, last = -1, onScreen = true;
+    var every = parseInt(box.getAttribute('data-hc-swap-every'), 10) || 3200;
+
+    var swap = function () {
+      var i;
+      do { i = Math.floor(Math.random() * tiles.length); } while (i === last && tiles.length > 1);
+      last = i;
+      var tile = tiles[i];
+      var old = tile.querySelector('img:last-of-type');
+      var img = new Image();
+      img.alt = ''; img.decoding = 'async';
+      img.onload = function () {
+        img.style.opacity = '0';
+        tile.appendChild(img);
+        requestAnimationFrame(function () { requestAnimationFrame(function () { img.style.opacity = '1'; }); });
+        setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 1400);
+      };
+      var next = pool.shift();
+      if (old) pool.push(old.getAttribute('src'));
+      img.src = next;
+    };
+    var start = function () { if (!timer && !paused && onScreen && !document.hidden) timer = setInterval(swap, every); };
+    var stop = function () { clearInterval(timer); timer = null; };
+    start();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; if (onScreen) start(); else stop(); }).observe(box);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    if (toggle) toggle.addEventListener('click', function () {
+      paused = !paused;
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      if (label) label.textContent = paused ? 'Play photos' : 'Pause photos';
+      if (paused) stop(); else start();
+    });
+  });
+
+  /* ---------- Drift [data-hc-speed] ----------
+     Each element rises at its own pace as its section scrolls away
+     (B's prints): speed × half a screen over the section's scroll. GSAP
+     moves --hc-drift (CSS turns it into the transform), never y: GSAP
+     would bake the prints' tilt and drop-in into its own transform and
+     freeze them mid-animation. */
+  if (hasGsap && !reduced) {
+    gsap.utils.toArray('[data-hc-speed]').forEach(function (el) {
+      var speed = parseFloat(el.getAttribute('data-hc-speed')) || 0.4;
+      gsap.to(el, {
+        '--hc-drift': function () { return (-speed * window.innerHeight * 0.5) + 'px'; },
+        ease: 'none',
+        scrollTrigger: { trigger: el.closest('section'), start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true }
+      });
+    });
+  }
+
+  /* ---------- C: a row's photo follows the pointer [data-hcc-peek] ----------
+     Desktop with a mouse only (phones show each row's thumbnail instead).
+     One follower per list, fixed at the pointer, easing after it. */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('[data-hcc-peek]').forEach(function (list) {
+      var peek = document.createElement('div');
+      peek.className = 'hcc-peek';
+      peek.setAttribute('aria-hidden', 'true');
+      var pic = document.createElement('img');
+      pic.alt = '';
+      peek.appendChild(pic);
+      document.body.appendChild(peek);
+      var tx = 0, ty = 0, x = 0, y = 0, raf = null, on = false;
+      var ease = reduced ? 1 : 0.16;
+      var loop = function () {
+        x += (tx - x) * ease; y += (ty - y) * ease;
+        peek.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        raf = (on || Math.abs(tx - x) + Math.abs(ty - y) > 0.5) ? requestAnimationFrame(loop) : null;
+      };
+      var hide = function () { on = false; peek.classList.remove('is-on'); };
+      list.addEventListener('pointermove', function (e) {
+        var row = e.target.closest('[data-hcc-img]');
+        if (!row) { hide(); return; }
+        var src = row.getAttribute('data-hcc-img');
+        if (pic.getAttribute('src') !== src) pic.setAttribute('src', src);
+        if (row.hasAttribute('data-hcc-wide')) peek.setAttribute('data-wide', ''); else peek.removeAttribute('data-wide');
+        tx = Math.min(e.clientX + 32, window.innerWidth - peek.offsetWidth - 16);
+        ty = e.clientY - peek.offsetHeight / 2;
+        if (!on) { x = tx; y = ty + 20; on = true; peek.classList.add('is-on'); }
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+      list.addEventListener('pointerleave', hide);
+      window.addEventListener('scroll', hide, { passive: true });
+    });
+  }
+
+  /* ---------- C: the chapter bar [data-hcc-chapters] ----------
+     Shows once the hero is gone and until the last chapter ends; the
+     chapter under the bar is aria-current (green underline). */
+  var bar = document.querySelector('[data-hcc-chapters]');
+  if (bar) {
+    var barHero = bar.closest('section');
+    var barLinks = Array.prototype.slice.call(bar.querySelectorAll('a'));
+    var chapters = Array.prototype.slice.call(document.querySelectorAll('[data-hcc-chapter]'));
+    var lastChapter = chapters[chapters.length - 1];
+    var barTick = false;
+    var barUpdate = function () {
+      barTick = false;
+      var headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+      var past = barHero.getBoundingClientRect().bottom < headerBottom + 40;
+      var before = !lastChapter || lastChapter.getBoundingClientRect().bottom > headerBottom + 200;
+      bar.setAttribute('data-show', past && before ? 'true' : 'false');
+      var line = headerBottom + 52 + window.innerHeight * 0.25, current = null;
+      chapters.forEach(function (c) { if (c.getBoundingClientRect().top <= line) current = c; });
+      barLinks.forEach(function (a) {
+        if (current && a.getAttribute('href') === '#' + current.id) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    barUpdate();
+    window.addEventListener('scroll', function () { if (!barTick) { barTick = true; requestAnimationFrame(barUpdate); } }, { passive: true });
+  }
+
+  /* ---------- C: the "Discover VRL" badge turns as the page scrolls ---------- */
+  var ring = document.querySelector('[data-hcc-badge] .hcc-badge__ring');
+  if (ring && hasGsap && !reduced) {
+    gsap.to(ring, { rotate: 540, transformOrigin: '50% 50%', ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.6 } });
+  }
+
+  /* ---------- D: live countdown [data-hc-countdown] ----------
+     data-start / data-end / data-now are Rock's local time; the gap is
+     measured from data-now, so the visitor's own clock and time zone
+     don't matter. Updates every 20 seconds; becomes "Happening now". */
+  document.querySelectorAll('[data-hc-countdown]').forEach(function (el) {
+    var out = el.querySelector('[data-hc-countdown-text]');
+    var start = Date.parse(el.getAttribute('data-start'));
+    var end = Date.parse(el.getAttribute('data-end'));
+    var serverNow = Date.parse(el.getAttribute('data-now'));
+    if (!out || isNaN(start) || isNaN(serverNow)) return;
+    var t0 = Date.now();
+    var plural = function (n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); };
+    var render = function () {
+      var now = serverNow + (Date.now() - t0);
+      var mins = Math.ceil((start - now) / 60000);
+      if (mins <= 0) {
+        out.textContent = (!isNaN(end) && now < end) ? 'Happening now' : 'Just finished';
+        return false;
+      }
+      var d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      out.textContent = d > 0 ? 'in ' + plural(d, 'day') + (h ? ', ' + plural(h, 'hr') : '')
+        : h > 0 ? 'in ' + plural(h, 'hr') + ', ' + m + ' min'
+        : 'in ' + m + ' min';
+      return true;
+    };
+    if (render()) { var iv = setInterval(function () { if (!render()) clearInterval(iv); }, 20000); }
+  });
+
+  /* ---------- D: the spotlight under the pointer (.hcd-tile) ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && document.querySelector('.hcd-tile')) {
+    document.addEventListener('pointermove', function (e) {
+      var tile = e.target.closest && e.target.closest('.hcd-tile');
+      if (!tile) return;
+      var r = tile.getBoundingClientRect();
+      tile.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      tile.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
+
+  /* ---------- A: the Kids photos ----------
+     The dashed wheels turn as the section scrolls past, and the circles
+     float like balloons with a little helium. */
+  if (hasGsap && !reduced) {
+    gsap.utils.toArray('[data-hca-wheel]').forEach(function (wheel, i) {
+      gsap.to(wheel, {
+        rotate: i % 2 ? -210 : 210, transformOrigin: '50% 50%', ease: 'none',
+        scrollTrigger: { trigger: wheel.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.8 }
+      });
+    });
+    gsap.utils.toArray('[data-hca-float]').forEach(function (el, i) {
+      var dir = i % 2 ? -1 : 1;
+      var loop = { ease: 'sine.inOut', repeat: -1, yoyo: true };
+      gsap.fromTo(el, { y: 0 }, Object.assign({ y: i % 2 ? -16 : -11, duration: 3.4 + i * 0.7, delay: i * 0.35 }, loop));
+      gsap.fromTo(el, { x: -6 * dir }, Object.assign({ x: 8 * dir, duration: 5.3 + i * 1.1, delay: i * 0.6 }, loop));
+      gsap.fromTo(el, { rotation: -1.6 * dir }, Object.assign({ rotation: 2 * dir, duration: 4.4 + i * 0.9 }, loop));
+    });
+  }
+
+  /* ---------- A: Next steps outpaces the hero (desktop) ----------
+     --hca-accel 0 → 1 while the hero leaves (its top at the top of the
+     screen until its bottom is halfway up); the CSS turns it into the
+     section's push easing off, so the cards travel farther than the scroll
+     and settle overlapping the frame more. Eased in and out, so the speed-up
+     builds and fades instead of starting and stopping. */
+  var stepsSec = document.querySelector('.hca-steps');
+  var stepsHero = document.querySelector('.hca-hero');
+  if (stepsSec && stepsHero && hasGsap && !reduced) {
+    gsap.matchMedia().add('(min-width: 900px)', function () {
+      gsap.fromTo(stepsSec, { '--hca-accel': 0 }, {
+        '--hca-accel': 1, ease: 'sine.inOut',
+        scrollTrigger: { trigger: stepsHero, start: 'top top', end: 'bottom 50%', scrub: 0.6 }
+      });
+      return function () { stepsSec.style.removeProperty('--hca-accel'); };
+    });
+  }
+
+  /* ---------- A: the Next Steps fan opens as it scrolls in (desktop) ----------
+     --hca-fan 0 → 1 on the row, scrubbed from the row entering the screen
+     until its top is a third of the way down; the CSS turns it into each
+     card's spread, tilt and size. Phones keep their grid. */
+  var fanRow = document.querySelector('[data-hca-fan], .hca-steps__grid');
+  if (fanRow && hasGsap && !reduced) {
+    gsap.matchMedia().add('(min-width: 900px)', function () {
+      gsap.fromTo(fanRow, { '--hca-fan': 0 }, {
+        '--hca-fan': 1, ease: 'none',
+        scrollTrigger: { trigger: fanRow, start: 'top bottom', end: 'top 35%', scrub: 0.6 }
+      });
+      return function () { fanRow.style.removeProperty('--hca-fan'); };
+    });
+  }
+
+  /* ---------- A: Messages opens out to full width ----------
+     The hero's frame in reverse: inset and rounded as the section comes up
+     the screen, full width (square corners) by the time its top reaches
+     the bottom of the header, which turns dark over it at that point.
+     Scrubbed; closes again going back up. */
+  /* One 0 → 1 value; the CSS turns it into the inset and corners (sizes
+     there, so they follow the width, and nothing for a refresh to reset:
+     tweening the px values themselves left the frame stuck at full width
+     after a ScrollTrigger refresh while scrolled past it). */
+  var msgFrame = document.querySelector('.hca-messages__frame');
+  if (msgFrame && hasGsap && !reduced) {
+    gsap.fromTo(msgFrame, { '--hca-msg-open': 0 }, {
+      '--hca-msg-open': 1, ease: 'none',
+      scrollTrigger: {
+        trigger: msgFrame, start: 'top 80%',
+        end: function () { return 'top ' + (header ? Math.round(header.getBoundingClientRect().bottom) : 0) + 'px'; },
+        scrub: 0.6
+      }
+    });
+  }
+
+  /* ---------- A: the hero video settles into its frame ----------
+     Scrubbed with the scroll: the frame pulls in from the sides and its
+     bottom corners round (--hca-settle 0 → 1; the CSS holds the sizes, as
+     Messages, above). The copy: on desktop it lifts and fades with the
+     hero; on phones, where it sits low and the buttons are still on screen
+     well into the scroll, each piece (tag, headline, times, buttons) fades
+     only as it slides up under the header. Reverses going up. */
+  var frame = document.querySelector('[data-hca-frame]');
+  if (frame && hasGsap && !reduced) {
+    var hero = frame.closest('section');
+    var copy = hero.querySelector('[data-hca-copy]');
+    var headerBottom = function () { return header ? Math.round(header.getBoundingClientRect().bottom) : 0; };
+    gsap.fromTo(frame, { '--hca-settle': 0 }, {
+      '--hca-settle': 1, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6 }
+    });
+    var nextSteps = document.querySelector('.hca-steps');
+    gsap.matchMedia().add({ wide: '(min-width: 900px)', narrow: '(max-width: 899px)' }, function (ctx) {
+      if (ctx.conditions.wide) {
+        gsap.to(copy, {
+          y: -60, autoAlpha: 0.15, ease: 'none',
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 35%', scrub: 0.6 }
+        });
+        /* Then the video fades away under Next steps, so the cards stand
+           out on the page: --hca-fade 0 → 1 from the section's top halfway
+           up the screen to a fifth of the way down. The CSS fades the frame
+           and what's left of the copy, and turns the section label to ink;
+           the header's bar follows (syncHeader, also while the scrub
+           catches up after the scroll stops). */
+        if (nextSteps) {
+          /* ScrollTrigger measures the section with its speed-up push still
+             on (translateY, --hca-accel at 0), but by the time it's halfway
+             up the push has eased off: take it back out, so the fade starts
+             where the section is seen, not where it was measured */
+          var at = function (share) {
+            return function () {
+              var push = new DOMMatrix(getComputedStyle(nextSteps).transform).m42 || 0;
+              return 'top ' + Math.round(window.innerHeight * share + push) + 'px';
+            };
+          };
+          gsap.fromTo([hero, nextSteps], { '--hca-fade': 0 }, {
+            '--hca-fade': 1, ease: 'none',
+            scrollTrigger: { trigger: nextSteps, start: at(0.5), end: at(0.2), scrub: 0.6 },
+            onUpdate: syncHeader
+          });
+        }
+        return function () {
+          hero.style.removeProperty('--hca-fade');
+          if (nextSteps) nextSteps.style.removeProperty('--hca-fade');
+        };
+      } else {
+        copy.querySelectorAll('.hca-hero__next, .hca-hero__title, .hca-times, .hca-hero__actions').forEach(function (el) {
+          gsap.to(el, {
+            autoAlpha: 0, ease: 'none',
+            scrollTrigger: {
+              trigger: el, scrub: true,
+              start: function () { return 'top ' + (headerBottom() + 40) + 'px'; },
+              end: function () { return 'bottom ' + headerBottom() + 'px'; }
+            }
+          });
+        });
+      }
     });
   }
 })();
-
-/* ============================================================
-   SCROLL CHOREOGRAPHY — GSAP + ScrollTrigger only
-   1. Hero → Next Steps: desktop, the fan spreads into a loose row;
-      phones, the fan gathers into a loose rail you scroll sideways
-      (scrubbed, reverses)
-   2. Kids wheels rotate on scroll
-   3. Helium-balloon drift on the Kids photos
-   4. Students photo pile spreads from a stack as it scrolls in
-   Skipped entirely for prefers-reduced-motion (phones then get the
-   static swipe rail).
-
-   Starts as soon as the DOM is ready (this file is deferred, after the
-   GSAP scripts), not on window load: load waits for every image on the
-   page, and until the choreography places the Next Steps cards they would
-   sit stacked mid-hero. ScrollTrigger re-measures on load by itself. The
-   cards stay hidden until html.stage-ready is set below (_home.scss).
-   ============================================================ */
-(function (start) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
-})(function () {
-  if (!window.gsap || !window.ScrollTrigger) {
-    /* CDN unavailable — hand the stage back to the static layout. */
-    document.documentElement.classList.add('stage-static');
-    return;
-  }
-  gsap.registerPlugin(ScrollTrigger);
-  /* Mobile toolbars resize the viewport while scrolling; don't re-measure for that. */
-  ScrollTrigger.config({ ignoreMobileResize: true });
-
-  var mm = gsap.matchMedia();
-  var hero = document.querySelector('.hero');
-  var stepsHead = document.querySelector('.steps-head');
-  var deck = document.getElementById('deck');
-
-  /* Where the hero's CTA ends, in stage coordinates (offsets ignore the
-     transforms the timeline puts on the hero, so this is stable mid-scroll). */
-  var heroCta = hero && hero.querySelector('.hero__cta');
-  var ctaBottom = function () {
-    return heroCta ? hero.offsetTop + heroCta.offsetTop + heroCta.offsetHeight : window.innerHeight * 0.6;
-  };
-  /* GSAP's y for a card whose visible top should sit at `top`, at scale s.
-     Cards are centred on 50% of the stage and scale about 50% 120%
-     (_home.scss), so a smaller card's top drops by 1.2h(1 - s). */
-  var yForTop = function (top, h, s) {
-    return top - window.innerHeight / 2 + h / 2 - 1.2 * h * (1 - s);
-  };
-
-  /* ---------- Phones: the fan peeks under the hero, then gathers into a loose rail ----------
-     The deck is a real horizontal scroller (_home.scss): the cards sit in
-     it as a loose, overlapping, slightly tipped row, and the thumb scrolls
-     it natively. Hero: GSAP moves each card from its spot in that row to
-     the fan peeking up under the CTA (shrunk, tipped). Scrolling: the hero
-     leaves, "Next steps" rises in, and the cards settle back into the row.
-     Once landed (#stage.is-railed) the row takes the touch; nothing
-     depends on stopping at an exact point in the scroll. */
-  mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', function () {
-    var stage = document.getElementById('stage');
-    if (!stage || !deck || !hero) return;   /* a page on this layout without the stage (the homepage concepts) */
-    var cards = gsap.utils.toArray('#deck .nextstep-card');
-    var mid = (cards.length - 1) / 2;
-    var FAN_SCALE = 0.6;
-
-    /* The heading and the rail, centred as one block under the header;
-       the deck (the scroller) runs from there to the bottom of the screen */
-    var place = function () {
-      var headerH = document.querySelector('.site-header').getBoundingClientRect().bottom;
-      var h = cards[0].offsetHeight;
-      var block = stepsHead.offsetHeight + 12 + h + 48;
-      var top = Math.max(headerH + 12, headerH + (window.innerHeight - headerH - block) / 2);
-      stepsHead.style.top = top + 'px';
-      deck.style.setProperty('--deck-top', (top + stepsHead.offsetHeight + 12) + 'px');
-    };
-    place();
-    ScrollTrigger.addEventListener('refreshInit', place);
-
-    var fanTop = function () {
-      var vh = window.innerHeight;
-      return Math.min(vh * 0.8, Math.max(vh * 0.66, ctaBottom() + 36));
-    };
-    /* From a card's spot in the row (offsets ignore transforms; the row is
-       measured from its start) to its place in the fan */
-    var fanX = function (i) {
-      var c = cards[i];
-      var slotCx = deck.offsetLeft + c.offsetLeft + c.offsetWidth / 2;
-      return window.innerWidth / 2 + (i - mid) * c.offsetWidth * FAN_SCALE * 0.62 - slotCx;
-    };
-    var fanY = function (i) {
-      var c = cards[i];
-      var slotTop = deck.offsetTop + c.offsetTop;
-      return fanTop() - slotTop - 1.2 * c.offsetHeight * (1 - FAN_SCALE);
-    };
-
-    gsap.set(cards, {
-      x: function (i) { return fanX(i); },
-      y: function (i) { return fanY(i); },
-      rotate: function (i) { return (i - mid) * 7; },
-      scale: FAN_SCALE,
-      zIndex: function (i) { return 10 - Math.abs(i - mid); }   /* the middle card on top of the fan */
-    });
-    gsap.set(stepsHead, { y: 32 });
-
-    var setRailed = function (on) {
-      if (stage.classList.contains('is-railed') === on) return;
-      stage.classList.toggle('is-railed', on);
-      /* heading back up: return the row to its start so the fan re-forms cleanly */
-      if (!on && deck.scrollLeft) deck.scrollTo({ left: 0, behavior: 'smooth' });
-    };
-
-    var tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '#stage',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.25,
-        invalidateOnRefresh: true,
-        onUpdate: function (self) { setRailed(self.progress > 0.85); }   /* the last card lands at ~0.84 */
-      }
-    });
-    tl.to(hero, { autoAlpha: 0, y: -70, duration: 0.16, ease: 'none' }, 0)
-      .to(stepsHead, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.14);
-    cards.forEach(function (card, i) {
-      tl.set(card, { zIndex: i + 1 }, 0.04)          /* in the row, each card overlaps the one before */
-        .to(card, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.36, ease: 'power2.out' }, 0.04 + i * 0.03);
-    });
-    tl.to({}, { duration: 0.1 });
-
-    return function cleanup() {
-      ScrollTrigger.removeEventListener('refreshInit', place);
-      stage.classList.remove('is-railed');
-      deck.style.removeProperty('--deck-top');
-      deck.scrollLeft = 0;
-      stepsHead.style.top = '';
-      gsap.set(cards, { clearProps: 'all' });
-      gsap.set([hero, stepsHead], { clearProps: 'all' });
-    };
-  });
-
-  /* ---------- Desktop: the fan spreads into a loose row ---------- */
-  mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', function () {
-    if (!deck || !hero) return;   /* no stage on this page */
-    var cards = gsap.utils.toArray('#deck .nextstep-card');
-    var mid = (cards.length - 1) / 2;   /* centre slot, whatever the card count */
-    /* The landed row is loose, not ruled: each card a little high or low,
-       tipped a little, nudged sideways (px, deg; repeats past five cards) */
-    var LOOSE_Y = [-16, 14, -6, 18, -10];
-    var LOOSE_X = [-8, 6, 0, -6, 8];
-    var LOOSE_R = [-3.5, 2.5, -1.5, 3, -2];
-    var loose = function (list, i) { return list[i % list.length]; };
-
-    /* Heading + landed row are centred as one block in the space under
-       the header, so the heading never crowds the bar. Measured on every
-       refresh, like the phone layout. */
-    var HEAD_GAP = 40;
-    var rowCentre = 0;
-    var placeRow = function () {
-      var headerH = document.querySelector('.site-header').getBoundingClientRect().bottom;
-      var block = stepsHead.offsetHeight + HEAD_GAP + cards[0].offsetHeight;
-      var top = Math.max(headerH + 24, headerH + (window.innerHeight - headerH - block) / 2);
-      stepsHead.style.top = top + 'px';
-      rowCentre = top + stepsHead.offsetHeight + HEAD_GAP + cards[0].offsetHeight / 2;
-    };
-    placeRow();
-    ScrollTrigger.addEventListener('refreshInit', placeRow);
-
-    /* Geometry is measured, not assumed: the fan rests with the bottom
-       fifth of the cards just past the bottom of the screen (a cue to
-       scroll), never closer than 44px under the hero's CTA and never
-       lower than 82% of the viewport. */
-    var metrics = function () {
-      var w = cards[0].offsetWidth;
-      var h = cards[0].offsetHeight;
-      var vh = window.innerHeight;
-      var gap = Math.max(16, Math.min(28, w * 0.1));
-      var fanTop = Math.min(vh * 0.82, Math.max(vh - h * 0.8, ctaBottom() + 44));
-      return {
-        w: w, gap: gap, vh: vh,
-        fanY: fanTop - vh * 0.5 + h / 2,
-        rowY: rowCentre - vh * 0.5               /* row lands under the heading */
-      };
-    };
-
-    /* Resting (hero) state: a loose fan peeking up from the bottom */
-    gsap.set(cards, {
-      xPercent: -50,
-      yPercent: -50,
-      x: function (i) { var m = metrics(); return (i - mid) * m.w * 0.5; },
-      y: function () { return metrics().fanY; },
-      rotate: function (i) { return (i - mid) * 6; },
-      zIndex: function (i) { return i + 1; }
-    });
-    gsap.set(stepsHead, { y: 24 });
-
-    var tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '#stage',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.25,                 /* just enough smoothing to hide wheel steps, no felt lag */
-        invalidateOnRefresh: true
-      }
-    });
-
-    /* Hero leaves quickly and linearly — it tracks the wheel, so any
-       ease here reads as lag. */
-    tl.to(hero, { autoAlpha: 0, y: -90, duration: 0.12, ease: 'none' }, 0)
-      .to(stepsHead, { opacity: 1, y: 0, duration: 0.16, ease: 'power2.out' }, 0.1);
-
-    /* Each card simply spreads from the fan into its slot — one motion,
-       staggered, later cards passing over earlier ones. The fan breaks
-       during the hero fade and every card is moving before the fade
-       completes (hero fade runs 0 → 0.12). */
-    cards.forEach(function (card, i) {
-      var t = 0.03 + i * 0.022;
-      tl.set(card, { zIndex: 10 + i }, t)
-        .to(card, {
-          x: function () { var m = metrics(); return (i - mid) * (m.w + m.gap) + loose(LOOSE_X, i); },
-          y: function () { return metrics().rowY + loose(LOOSE_Y, i); },
-          rotate: loose(LOOSE_R, i),
-          duration: 0.3,
-          ease: 'power2.out'   /* fast off the fan, soft into the slot */
-        }, t);
-    });
-
-    /* Tail: the row is fully landed before the pin releases. */
-    tl.to({}, { duration: 0.08 });
-
-    return function cleanup() {
-      ScrollTrigger.removeEventListener('refreshInit', placeRow);
-      stepsHead.style.top = '';
-      gsap.set(cards, { clearProps: 'all' });
-      gsap.set([hero, stepsHead], { clearProps: 'all' });
-    };
-  });
-
-  /* ---------- Kids: wheels rotate as the section passes ---------- */
-  mm.add('(prefers-reduced-motion: no-preference)', function () {
-    gsap.utils.toArray('[data-wheel]').forEach(function (wheel, i) {
-      gsap.to(wheel, {
-        rotate: i % 2 === 0 ? 210 : -210,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: wheel.closest('.kids'),
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.8
-        }
-      });
-    });
-
-    /* ---------- Students: the pile spreads as the page scrolls ----------
-       Each frame starts pulled most of the way to the pile's centre,
-       nearly squared up and slightly smaller, then drifts out to its
-       CSS resting spot and angle. The spread runs from the pile entering
-       until Messages is a quarter of the way over it, so it keeps
-       moving through the pinned dwell instead of finishing early.
-       Linear and scrubbed: a slow, steady unstacking that reverses
-       on scroll-up. offsetLeft/Top ignore transforms, so the centring
-       maths is stable. */
-    var pile = document.querySelector('.scraps');
-    if (pile) {
-      var STACK_TILT = [-3, 2, 5, -1];   /* scrap--1..4, DOM order */
-      gsap.from(gsap.utils.toArray('.scrap', pile), {
-        x: function (i, el) { return (pile.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2)) * 0.85; },
-        y: function (i, el) { return (pile.offsetHeight / 2 - (el.offsetTop + el.offsetHeight / 2)) * 0.85; },
-        rotation: function (i) { return STACK_TILT[i]; },
-        scale: 0.92,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: pile,
-          start: 'top 95%',
-          endTrigger: '#messages',
-          end: 'top 75%',
-          scrub: 1,
-          invalidateOnRefresh: true
-        }
-      });
-    }
-
-    /* ---------- Helium-balloon drift on the Kids photos ----------
-       Bob, drift and sway run as three separate yoyos on unrelated
-       periods, so the combined path wanders and never retraces a line.
-       Neighbours drift in opposite directions. */
-    gsap.utils.toArray('[data-float]').forEach(function (el, i) {
-      var dir = i % 2 ? -1 : 1;
-      var loop = { ease: 'sine.inOut', repeat: -1, yoyo: true };
-      gsap.fromTo(el, { y: 0 }, Object.assign({ y: i % 2 ? -18 : -12, duration: 3.4 + i * 0.7, delay: i * 0.35 }, loop));
-      gsap.fromTo(el, { x: -7 * dir }, Object.assign({ x: 9 * dir, duration: 5.3 + i * 1.1, delay: i * 0.6 }, loop));
-      gsap.fromTo(el, { rotation: -1.6 * dir }, Object.assign({ rotation: 2 * dir, duration: 4.4 + i * 0.9 }, loop));
-    });
-  });
-
-  /* Cards are now placed (or the static layout applies): show them. */
-  document.documentElement.classList.add('stage-ready');
-});

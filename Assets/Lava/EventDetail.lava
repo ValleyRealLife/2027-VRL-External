@@ -35,7 +35,7 @@
       Share             the design system's share menu (theme.js)
 
     The event's Details URL isn't used here: it replaces the link to this
-    page on every card instead (Events.lava, HomeEvents.lava,
+    page on every card instead (Events.lava, the homepage's events,
     EventRelated.lava).
 
     PromotionStart (occurrence attribute): before it, the page says the event

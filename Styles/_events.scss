@@ -1,12 +1,152 @@
-// EVENTS PAGE  (Assets/Lava/Events.lava; filter in theme.js "Events filter")
+// EVENTS  (Assets/Lava/Events.lava; filter in theme.js "Events filter")
 //
-// Featured (hidden for now: showFeatured in Events.lava): the homepage's
-// events rail and cards (_home.scss). All events: the same cards in a grid,
-// under a sticky bar of audience chips (.pill-btn, the pressed one green).
-// Section titles reuse the messages page's divider (.sermons-divider,
-// _sermons.scss).
+// First the events rail and the event card (Partials/EventCard.lava), shared
+// by the events page, Kids, Students, related events on an event's page and
+// Outreach's opportunities; the rail's arrows are in theme.js. Then the
+// events page itself.
+//
+// Featured (hidden for now: showFeatured in Events.lava): the rail and cards.
+// All events: the same cards in a grid, under a sticky bar of audience chips
+// (.pill-btn, the pressed one green). Section titles reuse the messages
+// page's divider (.sermons-divider, _sermons.scss).
 
 @use "config" as *;
+
+/* ============================================================
+   EVENTS RAIL
+   ============================================================ */
+.events__rail-wrap { position: relative; margin-top: clamp(2rem, 5vw, 3rem); }
+.events__rail {
+  display: flex; gap: var(--space-lg);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding: var(--space-xs) var(--gutter) var(--space-xl);
+  margin-inline: calc(var(--gutter) * -1);
+  scrollbar-width: none;
+}
+.events__rail::-webkit-scrollbar { display: none; }
+.events__nav {
+  position: absolute; top: 38%; transform: translateY(-50%); z-index: 2;
+  width: 48px; height: 48px; border-radius: var(--radius-circle);
+  display: none; place-items: center;
+  background: var(--bg-elevated); color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  transition: background var(--duration) var(--ease-out), color var(--duration) var(--ease-out);
+}
+@media (min-width: 900px) { .events__nav { display: grid; } }
+.events__nav:hover { background: var(--brand); color: var(--text-on-brand); border-color: var(--brand); }
+.events__nav[disabled] { opacity: 0.3; pointer-events: none; }
+.events__nav--prev { left: -10px; }
+.events__nav--next { right: -10px; }
+/* Once the viewport is wide enough, the arrows clear the cards entirely */
+@media (min-width: 1400px) {
+  .events__nav--prev { left: calc((var(--gutter) + 26px) * -1); }
+  .events__nav--next { right: calc((var(--gutter) + 26px) * -1); }
+}
+
+/* ===== COMPONENT: event card (container-query aware) ===== */
+.event-card {
+  container-type: inline-size;
+  flex: 0 0 clamp(260px, 78vw, 300px);
+  scroll-snap-align: start;
+  display: flex; flex-direction: column;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--duration) var(--ease-out),
+              box-shadow var(--duration) var(--ease-out),
+              transform var(--duration) var(--ease-out);
+}
+.event-card:hover { border-color: var(--border); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+.event-card__thumb { position: relative; aspect-ratio: 7 / 3; }   /* the event photos' 1260×540 */   /* not clipped: the tag hangs over its bottom edge (the card's overflow rounds the corners) */
+.event-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.event-card__date {
+  position: absolute; top: var(--space-sm); left: var(--space-sm);
+  min-width: 52px;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  /* frosted glass over the photo */
+  background: oklch(1 0 0 / 0.8);
+  border: 1px solid oklch(1 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  box-shadow: var(--shadow-sm);
+  text-align: center; line-height: 1.05;
+}
+.event-card__date .m { display: block; font-size: 0.5625rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--text-secondary); }
+.event-card__date .d { display: block; font-size: 1.125rem; font-weight: 800; }
+.event-card__body { padding: var(--space-md); display: grid; gap: var(--space-sm); flex: 1; align-content: start; }
+.event-card__body h3 { font-size: 1.0625rem; text-transform: uppercase; letter-spacing: var(--tracking-snug); }
+.event-card__desc { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; }
+.event-card__meta { display: grid; gap: 0.3rem; margin-top: var(--space-2xs); }
+.event-card__meta li {
+  display: flex; align-items: flex-start; gap: 0.45rem;
+  font-size: 0.6875rem; font-weight: 600;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.event-card__meta svg { color: var(--brand-dim); flex-shrink: 0; margin-top: 1px; }
+.event-card__actions {
+  margin-top: auto;
+  padding: var(--space-md);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+}
+@container (min-width: 320px) { .event-card__body { padding: var(--space-lg); } }
+
+/* The card is one click target (data-card, theme.js "Clickable cards"); the
+   button is a visual cue inside it (aria-hidden, not a second link).
+   Thumbnail, date tag, affinity tag, title, description, "View details". */
+.event-card { position: relative; }
+.event-card__link { color: inherit; text-decoration: none; }
+.event-card:hover .event-card__link { color: var(--brand-text); }
+.event-card:focus-within { outline: 3px solid var(--brand-text); outline-offset: 3px; }
+.event-card__link:focus-visible { outline: none; }
+/* The audience tag sits on the photo's bottom edge at the right, half over
+   the photo, half over the text; the white border notches it out of the
+   photo. Solid fill (the wash mixed onto white) so the photo doesn't show
+   through. */
+.event-card__tag {
+  position: absolute; right: var(--space-md); bottom: 0; z-index: 1;
+  transform: translateY(50%);
+  margin: 0;
+  padding: 0.25rem 0.7rem;
+  border: 3px solid var(--bg-elevated);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--brand) 16%, var(--bg-elevated));
+  color: var(--brand-text);
+  font-size: 0.625rem; font-weight: 800;
+  letter-spacing: var(--tracking-wider); text-transform: uppercase;
+}
+/* "New" (just promoted: PromotionStart, Events.lava): a page-corner peel
+   in the photo's top-right corner, pale green (v-green-100) with black text (inline SVG in EventCard.lava: the
+   coloured corner, a highlight, the curled-back page and its shadow, the word).
+   The date chip sits top left on every card to leave the corner free. */
+.event-card__new {
+  position: absolute; top: 0; right: 0; z-index: 1;
+  width: clamp(4.5rem, 22%, 6rem); aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(-2px 3px 3px oklch(0 0 0 / 0.3));
+}
+.event-card__new svg { display: block; width: 100%; height: 100%; }
+.peel__red { fill: var(--v-green-100); }
+.peel__shine { fill: oklch(1 0 0 / 0.35); }
+.peel__curl { fill: oklch(0.97 0 0); }
+.peel__curl-shade { fill: oklch(0.82 0 0); }
+.peel__text {
+  fill: var(--text);
+  font-family: var(--font-sans); font-size: 15px; font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.event-card:hover .event-card__actions .btn--primary { background: var(--brand-bright); box-shadow: var(--shadow-glow); }
+.events__empty { margin-top: var(--space-xl); text-align: center; color: var(--text-secondary); }
+
+/* ============================================================
+   EVENTS PAGE
+   ============================================================ */
 
 // minmax(0, 1fr): an auto column would grow to the rail's full scroll width
 .events-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); padding-bottom: var(--space-2xl); }

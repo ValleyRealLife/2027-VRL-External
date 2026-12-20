@@ -84,7 +84,7 @@
 .sermons-latest__player--live { position: relative; background: #000; }
 .sermons-latest__player--live iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-// The text side follows the homepage's Messages band (_home.scss .messages__*):
+// The text side follows the earlier homepage's Messages band:
 // tag · title · date/speaker (small, uppercase, green) · series tag
 // (_base.scss) · description · View previous messages. Dark-band colours below.
 .sermons-latest__body { display: grid; justify-items: start; align-content: start; }

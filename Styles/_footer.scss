@@ -118,19 +118,6 @@
   .site-footer__contact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
 }
 
-// ---------------------------------------------------------------------------
-// Footer runway (homepage only; markup is the LAST element of
-// Assets/Lava/Home.lava). position: sticky can't hold a section past the end of
-// its parent — here, the HTML block's wrapper — so the runway extends that
-// wrapper by the footer's height + a dwell, and the footer slides back up over
-// it. Scoped with :has() so the negative margin only exists on pages with a
-// runway; everywhere else the sticky-footer `margin-top: auto` (_page.scss)
-// stands.
-// ---------------------------------------------------------------------------
-.footer-runway { display: none; }
-.js .footer-runway { display: block; height: calc(var(--footer-h, 0px) + var(--footer-dwell, 60vh)); }
-.js .site-body:has(.footer-runway) .site-footer { margin-top: calc(var(--footer-h, 0px) * -1); }
-
 // Fade-in choreography for the footer (theme.js adds .is-in)
 .js .site-footer__inner,
 .js .footer-watermark { opacity: 0; transform: translateY(24px); }

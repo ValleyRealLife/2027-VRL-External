@@ -50,7 +50,7 @@
     content-subnav, content-bento, content-standfirst, content-tiles--thirds,
     content-split, content-columns, content-aside, content-times,
     content-fineprint, content-crosslink, content-event-rail), the events
-    rail and cards (Styles/_home.scss, _events.scss).
+    rail and cards (Styles/_events.scss).
 {% endcomment %}
 
 {%- comment -%} ===== LINKS ===== {%- endcomment -%}

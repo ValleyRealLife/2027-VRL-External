@@ -34,7 +34,7 @@
     Styles: Styles/_content.scss (content-standfirst, content-subnav,
     content-columns--stretch, content-banner, content-crosslink,
     content-photo--placeholder, content-gallery), Styles/_events.scss
-    (events-grid), Styles/_home.scss (event-card).
+    (events-grid, event-card).
 {% endcomment %}
 {%- comment -%} Hidden sections: kept in this file but not shown until there's content. Set to true to show. {%- endcomment -%}
 {%- assign showPastTrips = false -%}

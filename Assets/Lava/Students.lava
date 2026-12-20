@@ -45,7 +45,7 @@
     content-subnav, content-standfirst, content-split,
     content-split__subhead, content-promo, content-event-rail, content-columns--stretch,
     content-banner, content-crosslink), the events rail
-    and cards (Styles/_home.scss, _events.scss).
+    and cards (Styles/_events.scss).
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}

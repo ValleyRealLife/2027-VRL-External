@@ -304,25 +304,14 @@ body:not(.zone-highlight, .block-highlight) :is(.page-grid, .page-content):not(:
 // homepage's Main zone starts at the very top behind them, so every zone's
 // config controls stacked in the same corner. While editing:
 //   • the utility bar and header join the normal flow, so each zone's controls
-//     sit at the top of its own region;
-//   • the pinned cover sections and the footer runway switch off, so the
-//     homepage is a plain stack of blocks.
+//     sit at the top of its own region.
 // Switching editing off restores everything without a reload.
 // ===========================================================================
-body:is(.zone-highlight, .block-highlight) {
-  --footer-h: 0px;   // cancels the runway pull-up (theme.js sets it on <html>)
-}
 body:is(.zone-highlight, .block-highlight) :is(.site-alert, .utilbar, .site-header) {
   position: relative;
   inset: auto;
 }
 body:is(.zone-highlight, .block-highlight) .page { padding-top: 0; }
-body:is(.zone-highlight, .block-highlight) [data-cover] {
-  position: relative;
-  top: auto;
-  margin-top: 0;
-}
-body:is(.zone-highlight, .block-highlight) .footer-runway { display: none; }
 
 // ===========================================================================
 // ROCK MODALS (block editor, block properties, …)
@@ -331,7 +320,7 @@ body:is(.zone-highlight, .block-highlight) .footer-runway { display: none; }
 // while it's open; the backdrop goes on <body> at z-index 1040.
 //
 // A block's edit dialog renders inside that block. For blocks in the fixed
-// bars (alert, utility, navigation), the footer, or a pinned homepage section,
+// bars (alert, utility, navigation) or the footer,
 // that's inside a stacking context, so the dialog's own z-index 1060 can't
 // rise above anything outside it. So while a modal is open:
 //   • the one region that CONTAINS the open dialog's manager is lifted above
@@ -340,7 +329,7 @@ body:is(.zone-highlight, .block-highlight) .footer-runway { display: none; }
 // Both revert when Rock removes .modal-open.
 // ===========================================================================
 body.modal-open :is(.site-alert, .utilbar, .site-header) { z-index: 0; }
-body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer, [data-cover]):has(.modal-open) { z-index: 1050; }
+body.modal-open :is(.site-alert, .utilbar, .site-header, .site-footer):has(.modal-open) { z-index: 1050; }
 
 // ===========================================================================
 // ROCK CHROME

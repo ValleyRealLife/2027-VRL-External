@@ -7,9 +7,9 @@
     Enabled Lava Commands:    RockEntity, Sql  (Sql: when the stream is live)
     Cache Duration:           0 (the live bar depends on the time of day)
 
-    Live bar: during the live window (Sundays 7:45am–12:15pm, server time),
-    a bar linking to the live page. ROCK: replace with a schedule check later
-    (same window as LiveService.lava and HomeMessages.lava).
+    Live bar: while the stream is live (StreamLive, Partials/ServiceTimes.lava:
+    the stream schedules, category 307, and every Christmas / Easter
+    service), a bar linking to the live page.
 
     Latest message: Assets/Lava/Partials/LatestMessage.lava (shared with the
     live page off air), under the "Latest message" section title.

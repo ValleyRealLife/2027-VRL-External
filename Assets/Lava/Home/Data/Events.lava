@@ -1,9 +1,9 @@
 {% comment %}
-    EVENTS (data) — the homepage's upcoming events as JSON: the query from
-    Assets/Lava/HomeEvents.lava (calendar 1, audience 150, each event's next
-    occurrence, soonest first, PromotionStart respected). Capture it:
+    EVENTS (data) — the homepage's upcoming events as JSON: calendar 1,
+    audience 150, each event's next occurrence, soonest first, PromotionStart
+    respected. Capture it:
 
-      {%- capture eventsJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Events.lava' %}{% endcapture -%}
+      {%- capture eventsJson %}{% include '~~/Assets/Lava/Home/Data/Events.lava' %}{% endcapture -%}
       {%- assign events = eventsJson | Trim | FromJSON -%}
 
     Needs the Sql Lava command. Options (assign before the include):
