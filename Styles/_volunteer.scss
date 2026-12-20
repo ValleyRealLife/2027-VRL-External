@@ -70,7 +70,7 @@ html.is-framed:has(.volunteer-detail) { background: transparent; }
   overflow: hidden;
 }
 html.is-framed .volunteer-detail { max-width: none; }
-html.is-framed .volunteer-detail__card { box-shadow: none; }
+html.is-framed .volunteer-detail__card { border-radius: 0; box-shadow: none; }
 
 // The header: an ultrawide photo (taller on narrow cards, so the name still
 // fits) with the team and the name at its lower left and the contact link at

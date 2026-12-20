@@ -4040,6 +4040,11 @@ html.is-framed #cms-admin-footer {
   display: none !important;
 }
 
+html.is-framed {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
 html.is-framed :is(.site-alert, #utilbar, #siteHeader, .site-footer, .page-head, .breadcrumb-container) {
   display: none !important;
 }
@@ -12606,6 +12611,7 @@ html.is-framed .group-detail {
 }
 
 html.is-framed .group-detail__card {
+  border-radius: 0;
   box-shadow: none;
 }
 
@@ -13021,9 +13027,7 @@ html.is-framed .group-detail__band {
   border-radius: var(--radius-2xl);
   background: transparent;
   box-shadow: var(--shadow-xl);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  overflow: hidden;
 }
 
 .group-modal::backdrop {
@@ -13033,14 +13037,14 @@ html.is-framed .group-detail__band {
 }
 
 .group-modal__close {
-  position: sticky;
+  position: absolute;
   top: 0.75rem;
+  right: calc(0.75rem + var(--frame-scrollbar, 0px));
   z-index: 2;
   display: grid;
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  margin: 0.75rem 0.75rem -3.25rem auto;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -13084,6 +13088,7 @@ html.is-framed .group-detail__band {
   display: block;
   width: 100%;
   height: 0;
+  max-height: calc(100dvh - 2rem);
   border: 0;
   color-scheme: normal;
   opacity: 0;
@@ -13104,8 +13109,8 @@ html.is-framed .group-detail__band {
     max-height: calc(100dvh - 1rem);
     border-radius: var(--radius-xl);
   }
-  html.is-framed .group-detail__card {
-    border-radius: var(--radius-xl);
+  .group-modal__frame {
+    max-height: calc(100dvh - 1rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -13558,6 +13563,7 @@ html.is-framed .staff-detail {
 }
 
 html.is-framed .staff-detail__card {
+  border-radius: 0;
   box-shadow: none;
 }
 
@@ -13749,11 +13755,6 @@ html.is-framed .staff-detail__actions {
   padding-top: var(--space-xs);
 }
 
-@media (max-width: 559px) {
-  html.is-framed .staff-detail__card {
-    border-radius: var(--radius-xl);
-  }
-}
 .staff-openings.page-head--banner {
   margin-top: calc(var(--space-3xl) * 2);
 }
@@ -13840,6 +13841,7 @@ html.is-framed .volunteer-detail {
 }
 
 html.is-framed .volunteer-detail__card {
+  border-radius: 0;
   box-shadow: none;
 }
 

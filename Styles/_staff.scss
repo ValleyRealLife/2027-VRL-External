@@ -267,7 +267,7 @@ html.is-framed:has(.staff-detail) { background: transparent; }
   overflow: hidden;
 }
 html.is-framed .staff-detail { max-width: none; }
-html.is-framed .staff-detail__card { box-shadow: none; }
+html.is-framed .staff-detail__card { border-radius: 0; box-shadow: none; }
 
 // The band (the person's colour): the person standing on its bottom edge; the
 // name beside them on a wide card (both halves carry the same gradient, so
@@ -350,7 +350,6 @@ html.is-framed .staff-detail__card { box-shadow: none; }
 html.is-framed .staff-detail__actions { display: none; }   // "All Staff" is for the page on its own; the pop-up has its close
 .staff-detail__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding-top: var(--space-xs); }
 @media (max-width: #{$bp-sm - 1px}) {
-  html.is-framed .staff-detail__card { border-radius: var(--radius-xl); }
 }
 
 // Open positions (Resources/PageContent/OurStaff-openings.html, its own HTML

@@ -1133,8 +1133,12 @@
   // page (LifeGroupDetails.lava / OurStaffDetail.lava /
   // VolunteerOpportunityDetail.lava, Blank layout) in an iframe inside
   // a <dialog>, instead of leaving the page. The iframe is same-origin, so it's
-  // sized to its page (and re-sized as the card flips or the form posts back);
-  // the dialog scrolls when that's taller than the screen. The address carries
+  // sized to its page (and re-sized as the card flips or the form posts back)
+  // up to the screen's height (CSS max-height); past that, the page scrolls
+  // inside the frame, so the scrollbar sits inside the rounded card and the
+  // dialog itself never scrolls. --frame-scrollbar (the frame's scrollbar
+  // width, 0 for overlay scrollbars) keeps the close button clear of it.
+  // The address carries
   // ?group=<GroupId> / ?staff=<key> while it's open, so the page reopens on it
   // (shared links, reloads). Ctrl/⌘-click, and browsers without <dialog>,
   // follow the link to the page itself. Inside the pop-up, a [data-frame-close]
@@ -1166,17 +1170,29 @@
         try { doc = frame.contentDocument; } catch (err) { doc = null; }
         if (sizer) { sizer.disconnect(); sizer = null; }
         if (!doc || !doc.body || frame.getAttribute('src') === 'about:blank') return;
-        var fit = function () { frame.style.height = Math.ceil(doc.body.getBoundingClientRect().height) + 'px'; };
+        var fit = function () {
+          // Measured at the frame's full width (scrolling off for the read): a
+          // card that scales with its width (the staff band) is taller there
+          // than beside a scrollbar, and sizing it from the narrower height
+          // left a scrollbar with nothing to scroll
+          var de = doc.documentElement, was = de.style.overflow;
+          de.style.overflow = 'hidden';
+          var h = Math.ceil(doc.body.getBoundingClientRect().height);
+          de.style.overflow = was;
+          frame.style.height = h + 'px';
+          var bar = frame.contentWindow.innerWidth - doc.documentElement.clientWidth;
+          dialog.style.setProperty('--frame-scrollbar', Math.max(0, bar) + 'px');
+        };
         fit();
         var RO = frame.contentWindow.ResizeObserver || window.ResizeObserver;
         if (RO) { sizer = new RO(fit); sizer.observe(doc.body); }
         dialog.classList.add('is-loaded');
-        dialog.scrollTop = 0;
       });
       dialog.addEventListener('close', function () {
         if (sizer) { sizer.disconnect(); sizer = null; }
         frame.setAttribute('src', 'about:blank');
         frame.style.height = '';
+        dialog.style.removeProperty('--frame-scrollbar');
         dialog.classList.remove('is-loaded');
         document.body.classList.remove('is-locked');
         setParam(null);
@@ -1278,7 +1294,7 @@
     var store = function (v) { try { if (v) sessionStorage.setItem(key, v); else sessionStorage.removeItem(key); } catch (err) { /* private mode */ } };
     var stored = function () { try { return sessionStorage.getItem(key); } catch (err) { return null; } };
     var toTop = function () {
-      if (host) host.scrollTop = 0;
+      if (host) window.scrollTo({ top: 0, behavior: 'instant' });   // in the pop-up the page scrolls inside the frame
       else if (gd.getBoundingClientRect().top < 0) window.scrollTo({ top: window.scrollY + gd.getBoundingClientRect().top - 16, behavior: 'instant' });
     };
     var swap = function (toBack) {

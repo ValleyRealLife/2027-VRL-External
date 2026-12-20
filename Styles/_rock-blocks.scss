@@ -179,6 +179,9 @@ $btn-type: '.btn:not(.btn-square, .btn-sm, .btn-xs, .btn-link, .table *, .btn-gr
 // the bottom of the pop-up. Open the page on its own to edit it.
 // ---------------------------------------------------------------------------
 html.is-framed #cms-admin-footer { display: none !important; }
+// The pop-up's page scrolls inside its frame (theme.js "Frame pop-up"): it
+// doesn't hand the scroll on to the page behind at its ends
+html.is-framed { overscroll-behavior: contain; scrollbar-width: thin; }
 
 // A normal page (InnerDefault …) shown in a pop-up shows only its content:
 // the pop-up has its own title and close button, so the site's alert,
