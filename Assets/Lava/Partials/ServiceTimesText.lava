@@ -1,0 +1,117 @@
+{% comment %}
+    SERVICE TIMES (words) — the service times as the menu, footer, homepage,
+    Discover VRL and Location show them, from Partials/ServiceTimes.lava.
+    One place for the wording, so it reads the same everywhere.
+
+      {%- assign serviceTimesFormat = 'lines' -%}
+      {% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}
+
+    A page that shows them more than once reads the data once and passes it
+    in (otherwise each include runs the query):
+      {%- capture serviceTimesJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+      {%- assign serviceTimes = serviceTimesJson | Trim | FromJSON -%}
+
+    Needs the Sql Lava command (when it reads the data itself).
+
+    serviceTimesFormat
+      'lines'   a few short lines, <span>s joined by serviceTimesSep (<br />;
+                'none' for nothing between, where the spans stack by CSS).
+                A regular week:  Thursdays at 6:30pm
+                                 Sundays at 8:00, 9:30, 11:00am & 12:30pm
+                Any other week, in date order: the days with weekly
+                services, and a line per season, linked:
+                                 Sun, Dec 20 at 9:30 & 11:00am
+                                 Christmas services Dec 20–24
+      'list'    <div><dt>…</dt><dd>…</dd></div> rows, for a dl.content-times.
+                A regular week: Thursday · 6:30pm, Sunday · 8:00, 9:30 …
+                Any other week: a row per day this week (season services
+                after the weekly ones, labeled), then "From Jan 7" with the
+                regular times.
+      'stream'  the start of a sentence (no full stop): "Sunday services
+                stream live at 8:00, 9:30 & 11:00am"; this week, when it
+                isn't regular: "Every service this week streams live", or
+                "This week, services stream live Tuesday at …; Sunday at …"
+    serviceTimesSeasonUrls   'Christmas^/christmas|Easter^/easter': where a
+                             season's name links (the name after " - " in
+                             the schedule category)
+{% endcomment %}
+{%- unless serviceTimes -%}
+    {%- capture stJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+    {%- assign serviceTimes = stJson | Trim | FromJSON -%}
+{%- endunless -%}
+{%- assign stFormat = serviceTimesFormat | Default:'lines' -%}
+{%- assign stSep = serviceTimesSep | Default:'<br />' -%}
+{%- if stSep == 'none' %}{% assign stSep = '' %}{% endif -%}
+{%- assign stUrls = serviceTimesSeasonUrls | Default:'Christmas^/christmas|Easter^/easter' | Split:'|' -%}
+{%- assign stRegular = true -%}
+{%- if serviceTimes.IsRegular == 'false' %}{% assign stRegular = false %}{% endif -%}
+
+{%- if stFormat == 'lines' -%}
+    {%- if stRegular -%}
+        {%- for w in serviceTimes.Week -%}
+            {%- unless forloop.first %}{{ stSep }}{% endunless -%}
+            <span>{{ w.Day }} at {{ w.Times | Escape }}</span>
+        {%- endfor -%}
+    {%- else -%}
+        {%- for l in serviceTimes.Lines -%}
+            {%- unless forloop.first %}{{ stSep }}{% endunless -%}
+            {%- if l.Type == 'season' -%}
+                {%- assign stUrl = '' -%}
+                {%- for u in stUrls %}{% assign up = u | Split:'^' %}{% if up[0] == l.Season %}{% assign stUrl = up[1] %}{% endif %}{% endfor -%}
+                <span>{% if stUrl != '' %}<a class="service-times__link" href="{{ stUrl }}">{% endif %}{{ l.Season | Escape }} services {{ l.Range | Escape }}{% if stUrl != '' %}</a>{% endif %}</span>
+            {%- else -%}
+                <span>{{ l.ShortDay }} at {{ l.Times | Escape }}</span>
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+
+{%- elsif stFormat == 'list' -%}
+    {%- if stRegular -%}
+        {%- for w in serviceTimes.Week -%}
+            <div><dt>{{ w.One }}</dt><dd>{{ w.Times | Escape }}</dd></div>
+        {%- endfor -%}
+    {%- else -%}
+        {%- for d in serviceTimes.Days -%}
+            <div><dt>{{ d.ShortDay }}</dt><dd>
+            {%- if d.Times != '' %}{{ d.Times | Escape }}{% endif -%}
+            {%- if d.SeasonTimes != '' -%}
+                {%- if d.Times != '' %}<br />{% endif -%}
+                {%- assign stUrl = '' -%}
+                {%- for u in stUrls %}{% assign up = u | Split:'^' %}{% if up[0] == d.Season %}{% assign stUrl = up[1] %}{% endif %}{% endfor -%}
+                {%- if stUrl != '' %}<a class="service-times__link" href="{{ stUrl }}">{{ d.Season | Escape }}</a>{% else %}{{ d.Season | Escape }}{% endif %}: {{ d.SeasonTimes | Escape }}
+            {%- endif -%}
+            </dd></div>
+        {%- endfor -%}
+        {%- if serviceTimes.Resumes != '' -%}
+            <div><dt>From {{ serviceTimes.Resumes }}</dt><dd>
+            {%- for w in serviceTimes.Week -%}{% unless forloop.first %}<br />{% endunless %}{{ w.Day }} at {{ w.Times | Escape }}{%- endfor -%}
+            </dd></div>
+        {%- endif -%}
+    {%- endif -%}
+
+{%- elsif stFormat == 'stream' -%}
+    {%- assign stDays = '' -%}
+    {%- unless stRegular -%}
+        {%- for d in serviceTimes.Days -%}
+            {%- if d.StreamTimes != '' -%}
+                {%- capture stDay %}{{ d.Day }} at {{ d.StreamTimes | Escape }}{% endcapture -%}
+                {%- if stDays == '' %}{% assign stDays = stDay %}{% else %}{% capture stDays %}{{ stDays }}; {{ stDay }}{% endcapture %}{% endif -%}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endunless -%}
+    {%- if stDays != '' and serviceTimes.AllStream == 'true' -%}
+        Every service this week streams live
+    {%- elsif stDays != '' -%}
+        This week, services stream live {{ stDays }}
+    {%- else -%}
+        {%- assign stStream = serviceTimes.Stream -%}
+        {%- assign stStreamCount = stStream | Size -%}
+        {%- if stStreamCount == 0 -%}
+            Services stream live
+        {%- elsif stStreamCount == 1 -%}
+            {{ stStream[0].Day }} services stream live at {{ stStream[0].Times | Escape }}
+        {%- else -%}
+            Services stream live {% for s in stStream %}{% unless forloop.first %}; {% endunless %}{{ s.Day }} at {{ s.Times | Escape }}{% endfor %}
+        {%- endif -%}
+    {%- endif -%}
+{%- endif -%}

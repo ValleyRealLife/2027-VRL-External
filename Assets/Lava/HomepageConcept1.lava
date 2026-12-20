@@ -17,10 +17,10 @@
 
     Five SECTIONS, each self-contained (its own data and classes, hca-*),
     so each can become its own HTML block:
-      1 Hero          Sql,         service times (schedule 534), video (PageMedia
+      1 Hero          Sql,         service times (Partials/ServiceTimesText.lava), video (PageMedia
                       RockEntity   or newest in folder 28), buttons (CTAButtons,
                                    first two; none: Discover VRL), Live now
-                                   tag in the stream window (Data/LiveNow.lava)
+                                   tag while the stream is live (Data/LiveNow.lava)
       2 Next steps    —            Data/NextSteps.lava
       3 Family        Sql          playground hours today (863), photos (keywords
                                    kids: helium circles; students: taped polaroids)
@@ -32,8 +32,15 @@
 {% include '~~/Assets/Lava/HomeConcept/Head.lava' %}
 
 {%- comment -%} ======================= SECTION 1: HERO ======================= {%- endcomment -%}
-{%- capture serviceJson %}{% include '~~/Assets/Lava/HomeConcept/Data/ServiceTimes.lava' %}{% endcapture -%}
-{%- assign services = serviceJson | Trim | FromJSON -%}
+{%- comment -%}
+    Service times: this week's, worded as in the menu and footer
+    (Partials/ServiceTimesText.lava). Read once here: the Live now tag and the
+    Messages section (Data/LiveNow.lava) use the same data.
+{%- endcomment -%}
+{%- capture serviceTimesJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+{%- assign serviceTimes = serviceTimesJson | Trim | FromJSON -%}
+{%- assign serviceTimesSep = 'none' -%}
+{%- capture homeServiceTimes %}{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}{% endcapture -%}
 {%- comment -%}
     Background video: the page's PageMedia (a media element) when it's set;
     otherwise the newest video in the home video folder (media folder 28).
@@ -106,9 +113,7 @@ ORDER BY CASE WHEN @pagemedia <> '' AND ( CONVERT(nvarchar(36), m.[Guid]) = @pag
     <div class="hca-hero__foot">
       <p class="hca-times">
         <strong>Service times</strong>
-        {%- for r in services %}{% if r.Kind == 'week' %}
-        <span>{{ r.Day }} at {{ r.Times | Escape }}</span>
-        {%- endif %}{% endfor %}
+        {{ homeServiceTimes }}
       </p>
       <p class="hca-hero__actions">
         {{ homeCtaButtons }}

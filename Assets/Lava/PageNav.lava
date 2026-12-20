@@ -19,8 +19,8 @@
       --menu-cols (inline on .site-nav)                       number of top-level pages,
                                                               drives the shared column grid
 
-    STATIC FOR NOW: everything that isn't the page tree (visit info, service
-    times, office, social links, the Discover link) is
+    STATIC FOR NOW: everything that isn't the page tree or the service times
+    (visit info, office, social links, the Discover link) is
     hardcoded below and repeated in Footer.lava. ROCK: make these dynamic later
     (schedules, campus, global attributes); search both files for the text.
 
@@ -46,6 +46,12 @@
 {%- for session in playgroundSessions -%}
     {%- if forloop.first %}{% assign playgroundToday = session.Span %}{% else %}{% capture playgroundToday %}{{ playgroundToday }} &amp; {{ session.Span }}{% endcapture %}{% endif -%}
 {%- endfor -%}
+{%- comment -%}
+    Service times: this week's (Partials/ServiceTimesText.lava, from the Rock
+    schedules: the weekly services, exclusion dates, Christmas and Easter).
+    Same in PageNav.lava and Footer.lava.
+{%- endcomment -%}
+{%- capture serviceTimesLines %}{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}{% endcapture -%}
 {%- assign topPages = Page.Pages -%}
 {%- assign menuCols = topPages | Size -%}
 {%- assign logoUrl = '~~/Assets/Images/vrl_logo.png' | ResolveRockUrl -%}
@@ -91,8 +97,7 @@
                 </a>
                 <p class="mega__times">
                     <strong>Service times</strong>
-                    Thursdays at 6:30pm<br />
-                    Sundays at 8:00, 9:30, 11:00am &amp; 12:30pm
+                    {{ serviceTimesLines }}
                 </p>
             </div>
 
@@ -176,8 +181,7 @@
                 </div>
                 <div>
                     <strong>Service times</strong>
-                    Thursdays at 6:30pm<br />
-                    Sundays at 8:00, 9:30,<br />11:00am &amp; 12:30pm
+                    {{ serviceTimesLines }}
                 </div>
                 <div class="mobilenav__extra">
                     <p class="today-line">

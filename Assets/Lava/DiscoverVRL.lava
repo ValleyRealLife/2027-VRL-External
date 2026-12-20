@@ -5,7 +5,8 @@
 
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/DiscoverVRL.lava' %}
-    Enabled Lava Commands:    RockEntity  (the First Step Lunch event)
+    Enabled Lava Commands:    RockEntity  (the First Step Lunch event),
+                              Sql  (the service times)
 
     Laid out like the ministry pages (Kids, Life Groups, Care): the hero is
     Assets/Lava/DiscoverVRLHero.lava in the Feature zone (the "We are VRL"
@@ -48,6 +49,13 @@
 {%- assign newGuestFormUrl = '' -%}{%- comment -%} PLACEHOLDER: the New Guest Form (first drink on us) {%- endcomment -%}
 {%- assign cafeHoursUrl = '' -%}{%- comment -%} PLACEHOLDER: the Café's weekday schedule {%- endcomment -%}
 {%- assign mapsQuery = '1831+S+Barker+Rd,+Spokane+Valley,+WA+99016' -%}
+{%- comment -%}
+  Service times (the campus card's list, and which services stream): this
+  week's, from the Rock schedules, worded by Partials/ServiceTimesText.lava
+  as in the menu and footer. Read once here for both. Needs Sql.
+{%- endcomment -%}
+{%- capture serviceTimesJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+{%- assign serviceTimes = serviceTimesJson | Trim | FromJSON -%}
 
 {%- comment -%} ===== PHOTOS (Rock file Guids) ===== {%- endcomment -%}
 {%- assign serviceImageGuid = '883a806f-2142-4bbd-89d0-af2986ad4e5f' -%}{%- comment -%} What to expect: a Sunday service {%- endcomment -%}
@@ -242,8 +250,8 @@
         <address class="content-place__address">1831 S. Barker Rd, Spokane Valley, WA 99016</address>
         <p>First time? Park in First Time Guest parking at the southeast entrance, near the fountain.</p>
         <dl class="content-times">
-          <div><dt>Thursday</dt><dd>6:30pm</dd></div>
-          <div><dt>Sunday</dt><dd>8:00, 9:30, 11:00am &amp; 12:30pm</dd></div>
+          {%- assign serviceTimesFormat = 'list' %}
+          {% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}
         </dl>
         <div class="content-place__actions">
           <a class="btn btn--primary" href="https://maps.google.com/?q={{ mapsQuery }}" target="_blank" rel="noopener">Get directions</a>
@@ -253,7 +261,8 @@
 
     <aside class="content-aside" aria-labelledby="dv-online">
       <h2 id="dv-online">Can't make it?</h2>
-      <p>Sunday services stream live at 8:00, 9:30 and 11:00am, and every message is online afterward.</p>
+      {%- assign serviceTimesFormat = 'stream' %}
+      <p>{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}, and every message is online afterward.</p>
       <nav class="content-aside__links" aria-label="Watch and follow online">
         <a class="row-link" href="/watch/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="/watch/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-microphone"/></svg></span><span class="row-link__label">Previous messages</span><span class="row-link__chev">{{ chevron }}</span></a>

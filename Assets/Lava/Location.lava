@@ -5,12 +5,12 @@
     Block:                    an HTML block in the Main zone
     Block content:            {% include '~~/Assets/Lava/Location.lava' %}
     Enabled Lava Commands:    RockEntity  (the student-night events),
-                              Sql  (office and playground hours)
+                              Sql  (service times, office and playground hours)
 
     Content from www.vrl.church/about/locations, tightened for a first-time
     guest. Barker is the one campus (Riverside was already hidden on the old
-    page). Service times match the footer (Footer.lava, PageNav.lava); the
-    online times match the live page's stream (Sundays only). Student nights
+    page). Service times and which services stream come from the Rock
+    schedules (Partials/ServiceTimesText.lava, as the menu and footer). Student nights
     from their event pages: Middle School Wednesdays 6:30–8pm (/events/618),
     High School Sundays 6–8pm (/events/617). The old page's MIDWEEK is retired.
 
@@ -33,6 +33,13 @@
     nights come from their events (studentEvents, below).
 {% endcomment %}
 {%- assign mapsQuery = '1831+S+Barker+Rd,+Spokane+Valley,+WA+99016' -%}
+{%- comment -%}
+  Service times (the campus card's list, and which services stream): this
+  week's, from the Rock schedules, worded by Partials/ServiceTimesText.lava
+  as in the menu and footer. Read once here for both. Needs Sql.
+{%- endcomment -%}
+{%- capture serviceTimesJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+{%- assign serviceTimes = serviceTimesJson | Trim | FromJSON -%}
 {%- comment -%}
   Student nights in the Students tile: event occurrence id ^ the label above
   its name, in order. Each row is the event's photo, name and next date
@@ -57,8 +64,8 @@
         <address class="content-place__address">1831 S. Barker Rd, Spokane Valley, WA 99016</address>
         <p>Off South Barker Road in Spokane Valley, on 44 acres in the Saltese Flats next to the wetlands.</p>
         <dl class="content-times">
-          <div><dt>Thursday</dt><dd>6:30pm</dd></div>
-          <div><dt>Sunday</dt><dd>8:00, 9:30, 11:00am &amp; 12:30pm</dd></div>
+          {%- assign serviceTimesFormat = 'list' %}
+          {% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}
         </dl>
         <div class="content-place__actions">
           <a class="btn btn--primary" href="https://maps.google.com/?q={{ mapsQuery }}" target="_blank" rel="noopener">Get directions</a>
@@ -69,7 +76,8 @@
     <div class="content-stack">
     <aside class="content-aside" aria-labelledby="loc-online">
       <h2 id="loc-online">Can't make it?</h2>
-      <p>Sunday services stream live at 8:00, 9:30 and 11:00am, and every message is online afterward.</p>
+      {%- assign serviceTimesFormat = 'stream' %}
+      <p>{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}, and every message is online afterward.</p>
       <nav class="content-aside__links" aria-label="Watch online">
         <a class="row-link" href="/watch/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="/watch/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-microphone"/></svg></span><span class="row-link__label">Previous messages</span><span class="row-link__chev">{{ chevron }}</span></a>

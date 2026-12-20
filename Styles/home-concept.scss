@@ -275,6 +275,7 @@ $a-radius: clamp(1.25rem, 2.4vw, 2rem);
   font-size: 0.6875rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase;
   color: var(--brand);
 }
+.hca-times .service-times__link { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }   // a season's line
 .hca-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .hca-hero__toggle { position: absolute; right: var(--gutter); top: calc(var(--header-h) + var(--space-lg)); z-index: 2; }
 @media (max-width: 899px) {

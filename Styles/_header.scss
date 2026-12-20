@@ -275,6 +275,7 @@
   text-transform: uppercase; color: var(--on-ink-muted);
 }
 .mega__times strong { display: block; color: var(--on-ink); margin-bottom: 0.4rem; }
+.mega__times .service-times__link { color: var(--on-ink); text-decoration: underline; text-underline-offset: 0.2em; }   // a season's line (Christmas services Dec 20–24)
 
 // Close button: only on devices without hover (touch screens), where nothing
 // else closes the panel. theme.js also closes it on any tap outside the bars.

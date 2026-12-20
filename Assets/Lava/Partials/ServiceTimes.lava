@@ -1,0 +1,411 @@
+{% comment %}
+    SERVICE TIMES (data) — the services, read from Rock schedules, as one
+    JSON object. Most pages don't need this directly: include
+    Partials/ServiceTimesText.lava, which reads it and writes the words.
+    Rock's include doesn't hand variables back, so capture it:
+
+      {%- capture serviceTimesJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+      {%- assign serviceTimes = serviceTimesJson | Trim | FromJSON -%}
+
+    Needs the Sql Lava command. Used by the menu, the footer, the homepage,
+    Discover VRL and Location; the homepage concepts read Rows through
+    HomeConcept/Data/ServiceTimes.lava.
+
+    THE SCHEDULES (assign before the include to change them)
+      serviceCategoryId   534        the weekly services: start time, end time
+                                     (DTEND; 60 minutes without one) and the
+                                     weekdays it repeats on
+      seasonCategoryIds   '483,484'  Christmas, Easter: their dated services
+                                     (a one-off date, or several dates)
+      streamCategoryId    307        the live stream's schedules: a weekly
+                                     service streams when one of these covers
+                                     its start time that day (exclusion dates
+                                     apply; public or not). Every season
+                                     service streams.
+      streamLeadMinutes   15         the stream goes live this long before a
+                                     streamed service (7:45 for 8:00)
+      streamGapMinutes    30         a break between streams shorter than
+                                     this stays live
+      seasonLeadDays      42         how far ahead this looks
+    Only active, public schedules count. Schedules in a category's child
+    categories count as the parent's (a "Christmas 2026" category under
+    Christmas is Christmas). Exclusion dates (iCal EXDATE) drop a service
+    from that date. A schedule counts from its effective start until its
+    effective end (both optional).
+
+    THE WEEK: Monday to Sunday, the week of the next service (on Sunday
+    afternoon, after the last one, that's next week). The week is regular
+    when its services are exactly the weekly ones: no exclusion dates, no
+    season services, no extra dates.
+
+    THE OBJECT
+      IsRegular     'true' / 'false'  this week is a regular week
+      AllStream     'true' / 'false'  every service this week streams
+      StreamLive    'true' / 'false'  the stream is live now: a stream
+                    schedule (307) or a season service, from the lead time
+                    before it to its end
+      StreamNext    when it's next live, for "See you …": 'this morning',
+                    'this afternoon', 'tonight', 'tomorrow', 'on Sunday'
+                    (within the week); '' further off
+      Resumes       'Jan 7'  the first service of the next regular week
+      ResumesDay    'Thursday, January 7'   ('' for both: none in sight)
+      WeekStart     '2026-12-14'   the Monday
+      Week     the regular week, Monday first: Day 'Sundays', One 'Sunday',
+               Times '8:00, 9:30, 11:00am & 12:30pm'
+      Stream   the regular week's streamed services: Day 'Sunday', Times
+      Days     this week's days with services: Day 'Sunday', ShortDay
+               'Sun, Dec 20', Date, Times (the weekly ones), Season
+               'Christmas', SeasonTimes, StreamTimes (all that stream)
+      Lines    this week in order, for a line each: Type 'day' (ShortDay,
+               Times: the weekly services that day) or Type 'season'
+               (Season, Range 'Dec 20–24': that season's dates from today)
+      Rows     the homepage concepts' rows (an array; each has Kind):
+               Kind 'week'    Day 'Sundays', Times
+               Kind 'season'  one per date of a season's upcoming services:
+                              Season, Day 'Thursday, December 24', ShortDay
+                              'Thu, Dec 24', Times
+               Kind 'next'    the next service (or the one going on now):
+                              Day 'Sunday', Date, Start / End (ISO, Rock's
+                              local time), Time '9:30am', Season ('' for a
+                              weekly one), IsLive (1 while it's going on),
+                              DaysAway (0 today, 1 tomorrow), When ('Today',
+                              'Tonight' from 5pm, 'Tomorrow', else Day)
+    Times are plain text with a raw "&": Escape them when you output them.
+
+    "Now" is Rock's clock (the organization's time zone), passed in: the SQL
+    server's GETDATE() runs on UTC. To see another day, assign
+    serviceTimesNow ('2026-12-28T09:00:00') before the include.
+
+    SPEED: a script over small table variables, each schedule's iCal split
+    once. (A first version was one statement of chained CTEs: SQL Server
+    re-expands a CTE at every reference, so the iCal was re-parsed hundreds
+    of times and the plan, recompiled on every request because "now" was in
+    the text, took ~18 seconds.) Values go in as parameters (@nowtime …),
+    so the text never changes and the plan is reused.
+{% endcomment %}
+{%- assign serviceCategoryId = serviceCategoryId | Default:534 | AsInteger -%}
+{%- assign seasonCategoryIds = seasonCategoryIds | Default:'483,484' | Remove:' ' -%}
+{%- assign streamCategoryId = streamCategoryId | Default:307 | AsInteger -%}
+{%- assign streamLeadMinutes = streamLeadMinutes | Default:15 | AsInteger -%}
+{%- assign streamGapMinutes = streamGapMinutes | Default:30 | AsInteger -%}
+{%- assign seasonLeadDays = seasonLeadDays | Default:42 | AsInteger -%}
+{%- if seasonLeadDays > 99 %}{% assign seasonLeadDays = 99 %}{% endif -%}
+{%- assign serviceNow = serviceTimesNow | Default:'' -%}
+{%- if serviceNow == '' %}{% assign serviceNow = 'Now' | Date:'yyyy-MM-ddTHH:mm:ss' %}{% endif -%}
+{%- sql nowtime:'{{ serviceNow }}' servicecategory:'{{ serviceCategoryId }}' seasoncategories:'{{ seasonCategoryIds }}' streamcategory:'{{ streamCategoryId }}' streamlead:'{{ streamLeadMinutes }}' streamgap:'{{ streamGapMinutes }}' leaddays:'{{ seasonLeadDays }}' return:'serviceTimesRows' securityenabled:'false' -%}
+SET NOCOUNT ON;
+DECLARE @Now datetime2(0) = TRY_CONVERT(datetime2(0), @nowtime);
+DECLARE @Today date = CAST(@Now AS date);
+DECLARE @Svc int = TRY_CAST(@servicecategory AS int);
+DECLARE @Lead int = ISNULL(TRY_CAST(@leaddays AS int), 42);
+
+DECLARE @Cats TABLE (Id int PRIMARY KEY);
+INSERT @Cats SELECT @Svc;
+INSERT @Cats SELECT DISTINCT TRY_CAST(value AS int) FROM STRING_SPLIT(@seasoncategories, ',')
+ WHERE TRY_CAST(value AS int) IS NOT NULL AND TRY_CAST(value AS int) <> @Svc;
+
+-- The live stream's schedules: read like the rest, then set aside (they aren't services)
+DECLARE @StreamCat int = TRY_CAST(@streamcategory AS int);
+IF @StreamCat IS NOT NULL AND NOT EXISTS (SELECT 1 FROM @Cats WHERE [Id] = @StreamCat) INSERT @Cats SELECT @StreamCat;
+
+-- Weekdays: 0 = Sunday (1900-01-07 was a Sunday, so DATEDIFF(day, '19000107', d) % 7).
+-- Weeks start on Monday (1900-01-01 was a Monday).
+DECLARE @C TABLE (Dow int PRIMARY KEY, Code char(2), DayName varchar(10), Plural varchar(12));
+INSERT @C VALUES (0, 'SU', 'Sunday', 'Sundays'), (1, 'MO', 'Monday', 'Mondays'), (2, 'TU', 'Tuesday', 'Tuesdays'),
+                 (3, 'WE', 'Wednesday', 'Wednesdays'), (4, 'TH', 'Thursday', 'Thursdays'),
+                 (5, 'FR', 'Friday', 'Fridays'), (6, 'SA', 'Saturday', 'Saturdays');
+
+-- The schedules: in one of the categories, or one level down (a year under
+-- Christmas counts as Christmas); the name after its last " - "
+DECLARE @S TABLE (Id int PRIMARY KEY, CategoryId int, CategoryName nvarchar(200), EffStart date, EffEnd date, Ical nvarchar(max));
+INSERT @S
+SELECT sc.[Id],
+       CASE WHEN dcat.[Id] IS NULL AND pcat.[Id] IS NOT NULL THEN pcat.[Id] ELSE sc.[CategoryId] END,
+       CASE WHEN CHARINDEX(' - ', n.[Name]) > 0 THEN LTRIM(RIGHT(n.[Name], CHARINDEX(' - ', REVERSE(n.[Name])) - 1)) ELSE n.[Name] END,
+       sc.[EffectiveStartDate], sc.[EffectiveEndDate],
+       -- unfolded: a long iCal line continues on the next with a leading space
+       REPLACE(REPLACE(REPLACE(sc.[iCalendarContent], CHAR(13) + CHAR(10) + ' ', ''), CHAR(10) + ' ', ''), CHAR(13), '')
+FROM [Schedule] sc
+INNER JOIN [Category] c ON c.[Id] = sc.[CategoryId]
+LEFT JOIN @Cats dcat ON dcat.[Id] = sc.[CategoryId]
+LEFT JOIN @Cats pcat ON pcat.[Id] = c.[ParentCategoryId]
+LEFT JOIN [Category] pc ON pc.[Id] = pcat.[Id]
+CROSS APPLY (SELECT CASE WHEN dcat.[Id] IS NULL AND pcat.[Id] IS NOT NULL THEN pc.[Name] ELSE c.[Name] END AS [Name]) n
+WHERE (dcat.[Id] IS NOT NULL OR pcat.[Id] IS NOT NULL)
+  AND sc.[IsActive] = 1
+  AND (ISNULL(sc.[IsPublic], 1) = 1 OR CASE WHEN dcat.[Id] IS NULL AND pcat.[Id] IS NOT NULL THEN pcat.[Id] ELSE sc.[CategoryId] END = @StreamCat)
+  AND sc.[iCalendarContent] LIKE '%DTSTART%'
+  AND (sc.[EffectiveEndDate] IS NULL OR sc.[EffectiveEndDate] >= @Today);
+
+-- Each schedule's iCal, one row per line (split once)
+DECLARE @L TABLE (Id int, Line nvarchar(max));
+INSERT @L SELECT s.[Id], LTRIM(RTRIM(v.[value])) FROM @S s CROSS APPLY STRING_SPLIT(s.[Ical], CHAR(10)) v WHERE LTRIM(v.[value]) <> '';
+
+-- DTSTART:20261206T093000 (after the colon: DTSTART;TZID=…:…), DTEND, RRULE
+DECLARE @Q TABLE (Id int PRIMARY KEY, CategoryId int, CategoryName nvarchar(200), EffStart date, EffEnd date,
+                  HasRule bit, IsDaily bit, IsWeekly bit, ByDay varchar(60), StartDate date, StartHm char(4), DurMin int, StartDow int);
+INSERT @Q
+SELECT s.[Id], s.[CategoryId], s.[CategoryName], s.[EffStart], s.[EffEnd],
+       CASE WHEN rr.[V] IS NULL THEN 0 ELSE 1 END,
+       CASE WHEN rr.[V] LIKE '%FREQ=DAILY%' THEN 1 ELSE 0 END,
+       CASE WHEN rr.[V] LIKE '%FREQ=WEEKLY%' THEN 1 ELSE 0 END,
+       CASE WHEN CHARINDEX('BYDAY=', rr.[V]) > 0 THEN LEFT(bd.[Tail], CHARINDEX(';', bd.[Tail] + ';') - 1) END,
+       a.[StartDate], a.[StartHm],
+       CASE WHEN DATEDIFF(minute, a.[StartAt], a.[EndAt]) BETWEEN 1 AND 1440 THEN DATEDIFF(minute, a.[StartAt], a.[EndAt]) ELSE 60 END,
+       DATEDIFF(day, '19000107', a.[StartDate]) % 7
+FROM @S s
+OUTER APPLY (SELECT TOP 1 SUBSTRING(l.[Line], CHARINDEX(':', l.[Line]) + 1, 40) AS [V] FROM @L l WHERE l.[Id] = s.[Id] AND l.[Line] LIKE 'DTSTART%') ds
+OUTER APPLY (SELECT TOP 1 SUBSTRING(l.[Line], CHARINDEX(':', l.[Line]) + 1, 40) AS [V] FROM @L l WHERE l.[Id] = s.[Id] AND l.[Line] LIKE 'DTEND%') de
+OUTER APPLY (SELECT TOP 1 l.[Line] AS [V] FROM @L l WHERE l.[Id] = s.[Id] AND l.[Line] LIKE 'RRULE%') rr
+CROSS APPLY (SELECT SUBSTRING(rr.[V], CHARINDEX('BYDAY=', rr.[V]) + 6, 60) AS [Tail]) bd
+CROSS APPLY (SELECT TRY_CONVERT(date, LEFT(ds.[V], 8), 112) AS [StartDate],
+                    SUBSTRING(ds.[V], 10, 4) AS [StartHm],
+                    TRY_CONVERT(datetime2(0), STUFF(STUFF(STUFF(LEFT(ds.[V], 8) + ' ' + SUBSTRING(ds.[V], 10, 4), 12, 0, ':'), 7, 0, '-'), 5, 0, '-')) AS [StartAt],
+                    TRY_CONVERT(datetime2(0), STUFF(STUFF(STUFF(LEFT(de.[V], 8) + ' ' + SUBSTRING(de.[V], 10, 4), 12, 0, ':'), 7, 0, '-'), 5, 0, '-')) AS [EndAt]) a
+WHERE a.[StartDate] IS NOT NULL AND a.[StartHm] LIKE '[0-2][0-9][0-5][0-9]';
+
+-- Exclusion dates (20261220, or 20261220/P1D)
+DECLARE @X TABLE (Id int, D date);
+INSERT @X
+SELECT l.[Id], TRY_CONVERT(date, LEFT(LTRIM(v.[value]), 8), 112)
+FROM @L l CROSS APPLY STRING_SPLIT(SUBSTRING(l.[Line], CHARINDEX(':', l.[Line]) + 1, 4000), ',') v
+WHERE l.[Line] LIKE 'EXDATE%';
+
+-- The dates from today to the lead time
+DECLARE @D TABLE (D date PRIMARY KEY, Dow int);
+INSERT @D
+SELECT DATEADD(day, t.[N], @Today), DATEDIFF(day, '19000107', DATEADD(day, t.[N], @Today)) % 7
+FROM (SELECT a.[d] * 10 + b.[d] AS [N]
+      FROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9)) a ([d])
+      CROSS JOIN (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9)) b ([d])) t
+WHERE t.[N] <= @Lead;
+
+-- Every occurrence in the window: repeating ones, one-off dates, extra
+-- dates (RDATE). Excluded ones stay, marked, so a week can tell it isn't
+-- the regular one: an exclusion date, or past the schedule's effective end.
+DECLARE @O TABLE (CategoryId int, CategoryName nvarchar(200), Id int, D date, StartHm varchar(4), DurMin int,
+                  IsExtra bit NOT NULL, Excluded bit NOT NULL DEFAULT 0, Streamed bit NOT NULL DEFAULT 0,
+                  StartAt datetime2(0), EndAt datetime2(0), Wk date);
+INSERT @O (CategoryId, CategoryName, Id, D, StartHm, DurMin, IsExtra)
+SELECT q.[CategoryId], q.[CategoryName], q.[Id], d.[D], q.[StartHm], q.[DurMin], 0
+FROM @Q q
+INNER JOIN @D d ON d.[D] >= q.[StartDate]
+INNER JOIN @C c ON c.[Dow] = d.[Dow]
+WHERE (q.[EffStart] IS NULL OR d.[D] >= q.[EffStart])
+  AND (q.[IsDaily] = 1
+    OR (q.[IsWeekly] = 1 AND q.[ByDay] IS NOT NULL AND ',' + q.[ByDay] + ',' LIKE '%,' + c.[Code] + ',%')
+    OR (q.[IsWeekly] = 1 AND q.[ByDay] IS NULL AND q.[StartDow] = d.[Dow]))
+UNION ALL
+SELECT q.[CategoryId], q.[CategoryName], q.[Id], q.[StartDate], q.[StartHm], q.[DurMin], 1
+FROM @Q q WHERE q.[HasRule] = 0
+UNION ALL
+SELECT q.[CategoryId], q.[CategoryName], q.[Id],
+       TRY_CONVERT(date, LEFT(LTRIM(v.[value]), 8), 112),
+       CASE WHEN SUBSTRING(LTRIM(v.[value]), 9, 1) = 'T' THEN SUBSTRING(LTRIM(v.[value]), 10, 4) ELSE q.[StartHm] END,
+       q.[DurMin], 1
+FROM @Q q
+INNER JOIN @L l ON l.[Id] = q.[Id] AND l.[Line] LIKE 'RDATE%'
+CROSS APPLY STRING_SPLIT(SUBSTRING(l.[Line], CHARINDEX(':', l.[Line]) + 1, 4000), ',') v;
+
+DELETE @O
+WHERE [D] IS NULL OR [StartHm] IS NULL OR [D] < @Today OR [D] > DATEADD(day, @Lead, @Today)
+   OR [StartHm] NOT LIKE '[0-2][0-9][0-5][0-9]';
+UPDATE o SET [Excluded] = 1
+FROM @O o INNER JOIN @Q q ON q.[Id] = o.[Id]
+WHERE (q.[EffEnd] IS NOT NULL AND o.[D] > q.[EffEnd])
+   OR EXISTS (SELECT 1 FROM @X x WHERE x.[Id] = o.[Id] AND x.[D] = o.[D]);
+UPDATE @O SET [StartAt] = DATEADD(minute, CAST(LEFT([StartHm], 2) AS int) * 60 + CAST(RIGHT([StartHm], 2) AS int), CAST([D] AS datetime2(0))),
+              [Wk] = DATEADD(day, -(DATEDIFF(day, '19000101', [D]) % 7), [D]);
+UPDATE @O SET [EndAt] = DATEADD(minute, [DurMin], [StartAt]);
+
+-- Streamed: every season service; a weekly one when a stream schedule
+-- (not excluded that day) covers its start time
+DECLARE @SO TABLE (StartAt datetime2(0), EndAt datetime2(0));
+INSERT @SO SELECT [StartAt], [EndAt] FROM @O WHERE [CategoryId] = @StreamCat AND [Excluded] = 0;
+DELETE @O WHERE [CategoryId] = @StreamCat;
+UPDATE o SET [Streamed] = 1 FROM @O o
+WHERE o.[CategoryId] <> @Svc
+   OR EXISTS (SELECT 1 FROM @SO x WHERE x.[StartAt] <= o.[StartAt] AND o.[StartAt] < x.[EndAt]);
+
+-- Live now: a stream schedule or a season service, from the lead time before
+-- it to its end; a short break between two stays live. And when it's next live.
+DECLARE @LeadIn int = ISNULL(TRY_CAST(@streamlead AS int), 15);
+DECLARE @Gap int = ISNULL(TRY_CAST(@streamgap AS int), 30);
+DECLARE @Live TABLE (StartAt datetime2(0), EndAt datetime2(0));
+INSERT @Live SELECT [StartAt], [EndAt] FROM @SO;
+INSERT @Live SELECT [StartAt], [EndAt] FROM @O WHERE [CategoryId] <> @Svc AND [Excluded] = 0;
+DECLARE @StreamLive bit = CASE
+    WHEN EXISTS (SELECT 1 FROM @Live WHERE DATEADD(minute, -@LeadIn, [StartAt]) <= @Now AND @Now < [EndAt]) THEN 1
+    WHEN EXISTS (SELECT 1 FROM @Live WHERE [EndAt] <= @Now AND [EndAt] > DATEADD(minute, -@Gap, @Now))
+     AND EXISTS (SELECT 1 FROM @Live WHERE [StartAt] > @Now AND [StartAt] <= DATEADD(minute, @Gap, @Now)) THEN 1
+    ELSE 0 END;
+DECLARE @NextLive datetime2(0) = (SELECT MIN([StartAt]) FROM @Live WHERE DATEADD(minute, -@LeadIn, [StartAt]) > @Now);
+DECLARE @NextLiveDays int = DATEDIFF(day, @Today, CAST(@NextLive AS date));
+DELETE @O WHERE [EndAt] <= @Now;
+
+-- This week: the week of the next service
+DECLARE @NextD date = (SELECT TOP 1 [D] FROM @O WHERE [Excluded] = 0 ORDER BY [StartAt]);
+DECLARE @WkStart date = DATEADD(day, -(DATEDIFF(day, '19000101', ISNULL(@NextD, @Today)) % 7), ISNULL(@NextD, @Today));
+
+-- Each week: regular (only weekly services, none excluded) or not; and the next regular one
+DECLARE @W TABLE (Wk date PRIMARY KEY, Odd int);
+INSERT @W SELECT [Wk], MAX(CASE WHEN [Excluded] = 1 OR [IsExtra] = 1 OR [CategoryId] <> @Svc THEN 1 ELSE 0 END) FROM @O GROUP BY [Wk];
+DECLARE @IsRegular bit = CASE WHEN EXISTS (SELECT 1 FROM @W WHERE [Wk] = @WkStart AND [Odd] = 1) THEN 0 ELSE 1 END;
+DECLARE @AllStream bit = CASE WHEN EXISTS (SELECT 1 FROM @O WHERE [Wk] = @WkStart AND [Excluded] = 0 AND [Streamed] = 0) THEN 0 ELSE 1 END;
+DECLARE @Resume date = (SELECT MIN(o.[D]) FROM @O o WHERE o.[Excluded] = 0
+                         AND o.[Wk] = (SELECT MIN([Wk]) FROM @W WHERE [Wk] > @WkStart AND [Odd] = 0));
+
+-- "9:30" + "am", and where each sits in its list, for "8:00, 9:30, 11:00am & 12:30pm"
+--   week  the regular week, by weekday          strm  its streamed services, by weekday
+--   season  a season's services, by date        dayw  this week's weekly services, by date
+--   days  this week's season services, by date  dstr  this week's streamed services, by date
+DECLARE @P TABLE (Kind varchar(6), CategoryId int, CategoryName nvarchar(200), D date, Dow int, StartHm varchar(4), Piece varchar(24));
+INSERT @P
+SELECT t.[Kind], t.[CategoryId], t.[CategoryName], t.[D], t.[Dow], t.[StartHm],
+       f.[Clock] + CASE WHEN LEAD(f.[Mer]) OVER (PARTITION BY t.[Kind], t.[CategoryId], t.[D], t.[Dow] ORDER BY t.[StartHm]) = f.[Mer] THEN '' ELSE f.[Mer] END
+       + CASE WHEN LEAD(t.[StartHm], 1) OVER (PARTITION BY t.[Kind], t.[CategoryId], t.[D], t.[Dow] ORDER BY t.[StartHm]) IS NULL THEN ''
+              WHEN LEAD(t.[StartHm], 2) OVER (PARTITION BY t.[Kind], t.[CategoryId], t.[D], t.[Dow] ORDER BY t.[StartHm]) IS NULL THEN ' & '
+              ELSE ', ' END
+FROM (
+    -- the regular week: weekly services in the service category, in effect today
+    SELECT DISTINCT 'week' AS [Kind], NULL AS [CategoryId], NULL AS [CategoryName], NULL AS [D], c.[Dow], q.[StartHm]
+    FROM @Q q
+    INNER JOIN @C c ON q.[IsDaily] = 1
+        OR (q.[IsWeekly] = 1 AND q.[ByDay] IS NOT NULL AND ',' + q.[ByDay] + ',' LIKE '%,' + c.[Code] + ',%')
+        OR (q.[IsWeekly] = 1 AND q.[ByDay] IS NULL AND q.[StartDow] = c.[Dow])
+    WHERE q.[CategoryId] = @Svc AND (q.[EffStart] IS NULL OR q.[EffStart] <= @Today)
+    UNION
+    SELECT DISTINCT 'strm', NULL, NULL, NULL, c.[Dow], q.[StartHm]
+    FROM @Q q
+    INNER JOIN @C c ON q.[IsDaily] = 1
+        OR (q.[IsWeekly] = 1 AND q.[ByDay] IS NOT NULL AND ',' + q.[ByDay] + ',' LIKE '%,' + c.[Code] + ',%')
+        OR (q.[IsWeekly] = 1 AND q.[ByDay] IS NULL AND q.[StartDow] = c.[Dow])
+    WHERE q.[CategoryId] = @Svc AND (q.[EffStart] IS NULL OR q.[EffStart] <= @Today)
+      -- a weekly stream schedule on that weekday covers its start time
+      AND EXISTS (SELECT 1 FROM @Q s
+                  INNER JOIN @C sc ON sc.[Dow] = c.[Dow] AND (s.[IsDaily] = 1
+                      OR (s.[IsWeekly] = 1 AND s.[ByDay] IS NOT NULL AND ',' + s.[ByDay] + ',' LIKE '%,' + sc.[Code] + ',%')
+                      OR (s.[IsWeekly] = 1 AND s.[ByDay] IS NULL AND s.[StartDow] = sc.[Dow]))
+                  CROSS APPLY (SELECT CAST(LEFT(s.[StartHm], 2) AS int) * 60 + CAST(RIGHT(s.[StartHm], 2) AS int) AS [SMin],
+                                      CAST(LEFT(q.[StartHm], 2) AS int) * 60 + CAST(RIGHT(q.[StartHm], 2) AS int) AS [QMin]) m
+                  WHERE s.[CategoryId] = @StreamCat AND (s.[EffStart] IS NULL OR s.[EffStart] <= @Today)
+                    AND m.[SMin] <= m.[QMin] AND m.[QMin] < m.[SMin] + s.[DurMin])
+    UNION
+    SELECT DISTINCT 'season', o.[CategoryId], o.[CategoryName], o.[D], NULL, o.[StartHm]
+    FROM @O o WHERE o.[CategoryId] <> @Svc AND o.[Excluded] = 0
+    UNION
+    SELECT DISTINCT 'dayw', NULL, NULL, o.[D], NULL, o.[StartHm]
+    FROM @O o WHERE o.[Wk] = @WkStart AND o.[CategoryId] = @Svc AND o.[Excluded] = 0
+    UNION
+    SELECT DISTINCT 'days', NULL, NULL, o.[D], NULL, o.[StartHm]
+    FROM @O o WHERE o.[Wk] = @WkStart AND o.[CategoryId] <> @Svc AND o.[Excluded] = 0
+    UNION
+    SELECT DISTINCT 'dstr', NULL, NULL, o.[D], NULL, o.[StartHm]
+    FROM @O o WHERE o.[Wk] = @WkStart AND o.[Streamed] = 1 AND o.[Excluded] = 0
+) t
+CROSS APPLY (SELECT CAST((CAST(LEFT(t.[StartHm], 2) AS int) + 11) % 12 + 1 AS varchar(2)) + ':' + RIGHT(t.[StartHm], 2) AS [Clock],
+                    CASE WHEN CAST(LEFT(t.[StartHm], 2) AS int) < 12 THEN 'am' ELSE 'pm' END AS [Mer]) f;
+
+-- A season's dates from today: Dec 20–24, Dec 30–Jan 2, Dec 24
+DECLARE @R TABLE (CategoryId int, Season nvarchar(200), FirstD date, [Range] nvarchar(40));
+INSERT @R
+SELECT g.[CategoryId], g.[CategoryName], g.[Mn],
+       FORMAT(g.[Mn], 'MMM d', 'en-US')
+       + CASE WHEN g.[Mn] = g.[Mx] THEN ''
+              WHEN YEAR(g.[Mn]) = YEAR(g.[Mx]) AND MONTH(g.[Mn]) = MONTH(g.[Mx]) THEN NCHAR(8211) + CAST(DAY(g.[Mx]) AS varchar(2))
+              ELSE NCHAR(8211) + FORMAT(g.[Mx], 'MMM d', 'en-US') END
+FROM (SELECT [CategoryId], [CategoryName], MIN([D]) AS [Mn], MAX([D]) AS [Mx],
+             SUM(CASE WHEN [Wk] = @WkStart THEN 1 ELSE 0 END) AS [ThisWeek]
+      FROM @O WHERE [CategoryId] <> @Svc AND [Excluded] = 0
+      GROUP BY [CategoryId], [CategoryName]) g
+WHERE g.[ThisWeek] > 0;
+
+SELECT (
+    SELECT CASE WHEN @IsRegular = 1 THEN 'true' ELSE 'false' END AS [IsRegular],
+           CASE WHEN @AllStream = 1 THEN 'true' ELSE 'false' END AS [AllStream],
+           CASE WHEN @StreamLive = 1 THEN 'true' ELSE 'false' END AS [StreamLive],
+           CASE WHEN @NextLive IS NULL OR @NextLiveDays > 6 THEN ''
+                WHEN @NextLiveDays = 0 THEN CASE WHEN DATEPART(hour, @NextLive) < 12 THEN 'this morning'
+                                                 WHEN DATEPART(hour, @NextLive) < 17 THEN 'this afternoon' ELSE 'tonight' END
+                WHEN @NextLiveDays = 1 THEN 'tomorrow'
+                ELSE 'on ' + FORMAT(@NextLive, 'dddd', 'en-US') END AS [StreamNext],
+           ISNULL(FORMAT(@Resume, 'MMM d', 'en-US'), '') AS [Resumes],
+           ISNULL(FORMAT(@Resume, 'dddd, MMMM d', 'en-US'), '') AS [ResumesDay],
+           CONVERT(varchar(10), @WkStart, 126) AS [WeekStart],
+           (SELECT c.[Plural] AS [Day], c.[DayName] AS [One],
+                   ISNULL((SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'week' AND p.[Dow] = w.[Dow] ORDER BY p.[StartHm]
+                           FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), '') AS [Times]
+            FROM (SELECT DISTINCT [Dow] FROM @P WHERE [Kind] = 'week') w
+            INNER JOIN @C c ON c.[Dow] = w.[Dow]
+            ORDER BY (w.[Dow] + 6) % 7
+            FOR JSON PATH) AS [Week],
+           (SELECT c.[DayName] AS [Day],
+                   ISNULL((SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'strm' AND p.[Dow] = w.[Dow] ORDER BY p.[StartHm]
+                           FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), '') AS [Times]
+            FROM (SELECT DISTINCT [Dow] FROM @P WHERE [Kind] = 'strm') w
+            INNER JOIN @C c ON c.[Dow] = w.[Dow]
+            ORDER BY (w.[Dow] + 6) % 7
+            FOR JSON PATH) AS [Stream],
+           (SELECT c.[DayName] AS [Day], FORMAT(d.[D], 'ddd, MMM d', 'en-US') AS [ShortDay], CONVERT(varchar(10), d.[D], 126) AS [Date],
+                   ISNULL((SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'dayw' AND p.[D] = d.[D] ORDER BY p.[StartHm]
+                           FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), '') AS [Times],
+                   ISNULL((SELECT TOP 1 o.[CategoryName] FROM @O o WHERE o.[D] = d.[D] AND o.[Excluded] = 0 AND o.[CategoryId] <> @Svc ORDER BY o.[StartHm]), '') AS [Season],
+                   ISNULL((SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'days' AND p.[D] = d.[D] ORDER BY p.[StartHm]
+                           FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), '') AS [SeasonTimes],
+                   ISNULL((SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'dstr' AND p.[D] = d.[D] ORDER BY p.[StartHm]
+                           FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), '') AS [StreamTimes]
+            FROM (SELECT DISTINCT [D] FROM @O WHERE [Wk] = @WkStart AND [Excluded] = 0) d
+            INNER JOIN @C c ON c.[Dow] = DATEDIFF(day, '19000107', d.[D]) % 7
+            ORDER BY d.[D]
+            FOR JSON PATH) AS [Days],
+           (SELECT l.[Type], l.[Season], l.[ShortDay], l.[Times], l.[Range]
+            FROM (
+                SELECT 'day' AS [Type], '' AS [Season], FORMAT(d.[D], 'ddd, MMM d', 'en-US') AS [ShortDay],
+                       ISNULL((SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'dayw' AND p.[D] = d.[D] ORDER BY p.[StartHm]
+                               FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'), '') AS [Times],
+                       '' AS [Range], DATEDIFF(day, @Today, d.[D]) * 2 AS [Sort]
+                FROM (SELECT DISTINCT [D] FROM @P WHERE [Kind] = 'dayw') d
+                UNION ALL
+                SELECT 'season', r.[Season], '', '', r.[Range], DATEDIFF(day, @Today, r.[FirstD]) * 2 + 1
+                FROM @R r
+            ) l
+            ORDER BY l.[Sort]
+            FOR JSON PATH) AS [Lines],
+           (SELECT r.[Kind], r.[Season], r.[Day], r.[ShortDay], r.[Times], r.[Date], r.[Start], r.[End], r.[Time], r.[IsLive], r.[DaysAway], r.[When]
+            FROM (
+                SELECT 'week' AS [Kind], NULL AS [Season], c.[Plural] AS [Day], NULL AS [ShortDay],
+                       (SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'week' AND p.[Dow] = w.[Dow] ORDER BY p.[StartHm]
+                        FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)') AS [Times],
+                       NULL AS [Date], NULL AS [Start], NULL AS [End], NULL AS [Time], NULL AS [IsLive], NULL AS [DaysAway], NULL AS [When],
+                       (w.[Dow] + 6) % 7 AS [Sort]
+                FROM (SELECT DISTINCT [Dow] FROM @P WHERE [Kind] = 'week') w
+                INNER JOIN @C c ON c.[Dow] = w.[Dow]
+                UNION ALL
+                SELECT 'season', z.[CategoryName], FORMAT(z.[D], 'dddd, MMMM d', 'en-US'), FORMAT(z.[D], 'ddd, MMM d', 'en-US'),
+                       (SELECT '' + p.[Piece] FROM @P p WHERE p.[Kind] = 'season' AND p.[CategoryId] = z.[CategoryId] AND p.[D] = z.[D] ORDER BY p.[StartHm]
+                        FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)'),
+                       CONVERT(varchar(10), z.[D], 126), NULL, NULL, NULL, NULL, DATEDIFF(day, @Today, z.[D]), NULL,
+                       DATEDIFF(day, @Today, z.[D])
+                FROM (SELECT DISTINCT [CategoryId], [CategoryName], [D] FROM @P WHERE [Kind] = 'season') z
+                UNION ALL
+                SELECT 'next', nx.[Season], c.[DayName], NULL, NULL, CONVERT(varchar(10), nx.[D], 126),
+                       CONVERT(varchar(19), nx.[StartAt], 126), CONVERT(varchar(19), nx.[EndAt], 126),
+                       CAST((CAST(LEFT(nx.[StartHm], 2) AS int) + 11) % 12 + 1 AS varchar(2)) + ':' + RIGHT(nx.[StartHm], 2)
+                         + CASE WHEN CAST(LEFT(nx.[StartHm], 2) AS int) < 12 THEN 'am' ELSE 'pm' END,
+                       CASE WHEN nx.[StartAt] <= @Now THEN 1 ELSE 0 END, DATEDIFF(day, @Today, nx.[D]),
+                       CASE DATEDIFF(day, @Today, nx.[D])
+                            WHEN 0 THEN CASE WHEN nx.[StartAt] >= DATEADD(hour, 17, CAST(@Today AS datetime2(0))) THEN 'Tonight' ELSE 'Today' END
+                            WHEN 1 THEN 'Tomorrow' ELSE c.[DayName] END,
+                       0
+                FROM (
+                    SELECT TOP 1 o.*, CASE WHEN o.[CategoryId] = @Svc THEN '' ELSE o.[CategoryName] END AS [Season]
+                    FROM @O o WHERE o.[Excluded] = 0 ORDER BY o.[StartAt], o.[CategoryId]
+                ) nx
+                INNER JOIN @C c ON c.[Dow] = DATEDIFF(day, '19000107', nx.[D]) % 7
+            ) r
+            ORDER BY r.[Kind], r.[Sort]
+            FOR JSON PATH) AS [Rows]
+    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+) AS [Json];
+{%- endsql -%}
+{%- for serviceTimesRow in serviceTimesRows %}{{ serviceTimesRow.Json }}{% endfor -%}

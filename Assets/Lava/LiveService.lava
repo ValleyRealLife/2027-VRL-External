@@ -9,9 +9,10 @@
                               over it and fades in on scroll, as over a ministry
                               page's hero (_live.scss, theme.js "Header over a hero")
     Block content:            {% include '~~/Assets/Lava/LiveService.lava' %}
-    Enabled Lava Commands:    RockEntity, Calendar Events  (messages; featured events)
-    Page Cacheability:        No-Store. The page changes with the clock (the
-                              service window) and the Give card's Merlin widget
+    Enabled Lava Commands:    RockEntity, Calendar Events, Sql  (messages;
+                              featured events; when the stream is live)
+    Page Cacheability:        No-Store. The page changes with the clock (live
+                              or not) and the Give card's Merlin widget
                               needs it.
 
     Three bands, each a self-contained <section class="live …"> so they can
@@ -34,15 +35,6 @@
 {%- comment -%} ── Settings ────────────────────────────────────────────── {%- endcomment -%}
 {%- assign resiEmbedId = '692bc6a6-70a1-4fa1-af72-e1a7e7290763' -%}
 
-{%- comment -%}
-    Service window (server time): the player and message details show only
-    inside it. 24-hour HHmm: 745 = 7:45am, 1215 = 12:15pm. The homepage's
-    Messages block (HomeMessages.lava) uses the same window.
-    ROCK: replace with a schedule check later.
-{%- endcomment -%}
-{%- assign streamDay       = 'Sunday' -%}
-{%- assign streamStartTime = 745 -%}
-{%- assign streamEndTime   = 2315 -%}
 
 {%- comment -%} Rock pages holding each workflow form (loaded into the care dialog; also the no-JS links) {%- endcomment -%}
 {%- assign connectFormUrl = '/watch/live/cta?cta=connect&WorkflowTypeId=391&ConnectionPoint=2279' -%}
@@ -53,11 +45,20 @@
 {%- assign showConnectButton = true -%}   {%- comment -%} Connect with us in the Live now bar {%- endcomment -%}
 {%- assign useGiveWidget     = true -%}   {%- comment -%} Give card: the Merlin widget (needs the page on No-Store); false = a link to /give {%- endcomment -%}
 
-{%- comment -%} ── Service window ──────────────────────────────────────── {%- endcomment -%}
-{%- assign nowDay  = 'Now' | Date:'dddd' -%}
-{%- assign nowTime = 'Now' | Date:'HHmm' | AsInteger -%}
+{%- comment -%}
+    ── Service window ────────────────────────────────────────
+    The player and message details show while the stream is live: the
+    stream schedules (Rock schedule category 307) and every Christmas /
+    Easter service, from 15 minutes before; a short break between services
+    stays live. Off air, the heading says when it's next live ("See you
+    this morning", "… tonight", "… on Sunday"). The rules and settings are
+    in Partials/ServiceTimes.lava (StreamLive, StreamNext).
+{%- endcomment -%}
+{%- capture serviceTimesJson %}{% include '~~/Assets/Lava/Partials/ServiceTimes.lava' %}{% endcapture -%}
+{%- assign serviceTimes = serviceTimesJson | Trim | FromJSON -%}
 {%- assign inServiceWindow = false -%}
-{%- if nowDay == streamDay and nowTime >= streamStartTime and nowTime <= streamEndTime %}{% assign inServiceWindow = true %}{% endif -%}
+{%- if serviceTimes.StreamLive == 'true' %}{% assign inServiceWindow = true %}{% endif -%}
+{%- assign streamNext = serviceTimes.StreamNext | Default:'' -%}
 
 
 {%- comment -%}
@@ -102,8 +103,8 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.364 19.364a9 9 0 0 0 -9.721 -14.717m-2.488 1.509a9 9 0 0 0 -.519 13.208"/><path d="M15.536 16.536a5 5 0 0 0 -3.536 -8.536m-3 1a5 5 0 0 0 -.535 7.536"/><path d="M12 12a1 1 0 1 0 1 1"/><path d="M3 3l18 18"/></svg>
       </span>
       <h1 id="live-heading" class="live-bar__title">
-        {%- if nowDay == streamDay and nowTime < streamStartTime -%}
-          See you this morning
+        {%- if streamNext != '' -%}
+          See you {{ streamNext }}
         {%- else -%}
           See you next weekend
         {%- endif -%}

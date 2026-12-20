@@ -6,10 +6,10 @@
       {%- capture messagesJson %}{% include '~~/Assets/Lava/HomeConcept/Data/Messages.lava' %}{% endcapture -%}
       {%- assign msg = messagesJson | Trim | FromJSON -%}
 
-    Needs the RockEntity Lava command.
+    Needs the RockEntity and Sql Lava commands (Sql: Data/LiveNow.lava).
 
-      msg.IsLive          true in the live window (Data/LiveNow.lava: Sundays
-                          7:45am–12:15pm, as HomeMessages.lava and the live page)
+      msg.IsLive          true while the stream is live (Data/LiveNow.lava: the
+                          stream schedules, as the live and messages pages)
       msg.LiveUrl         the live page
       msg.ResiId          the Resi player's embed id
       msg.HasMessage      false when no message has a video yet
@@ -30,7 +30,7 @@
 {%- assign archiveUrl = '/watch/previous-messages' -%}
 {%- assign resiEmbedId = '692bc6a6-70a1-4fa1-af72-e1a7e7290763' -%}
 
-{%- comment -%} Live window: Data/LiveNow.lava (Sundays 7:45am–12:15pm) {%- endcomment -%}
+{%- comment -%} Live: Data/LiveNow.lava (the stream schedules, category 307) {%- endcomment -%}
 {%- capture liveNow %}{% include '~~/Assets/Lava/HomeConcept/Data/LiveNow.lava' %}{% endcapture -%}
 {%- assign isLive = false -%}
 {%- if liveNow contains 'true' %}{% assign isLive = true %}{% endif -%}

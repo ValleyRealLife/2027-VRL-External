@@ -14,8 +14,8 @@
     The parent page id (41952) is written literally into each {% page %}
     command below — change all three if the site's root page changes.
 
-    STATIC FOR NOW: everything that isn't the page tree (visit info, service
-    times, office, the Discover and Privacy links) is hardcoded below and
+    STATIC FOR NOW: everything that isn't the page tree or the service times
+    (visit info, office, the Discover and Privacy links) is hardcoded below and
     repeated in PageNav.lava. ROCK: make these dynamic later (schedules,
     campus, global attributes). The Quick links are the footer's own (not in
     PageNav.lava): the list is in the markup below.
@@ -44,6 +44,13 @@
 {%- for session in playgroundSessions -%}
     {%- if forloop.first %}{% assign playgroundToday = session.Span %}{% else %}{% capture playgroundToday %}{{ playgroundToday }} &amp; {{ session.Span }}{% endcapture %}{% endif -%}
 {%- endfor -%}
+
+{%- comment -%}
+    Service times: this week's (Partials/ServiceTimesText.lava, from the Rock
+    schedules: the weekly services, exclusion dates, Christmas and Easter).
+    Same in PageNav.lava and Footer.lava.
+{%- endcomment -%}
+{%- capture serviceTimesLines %}{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}{% endcapture -%}
 
 {%- comment -%} Top-level pages, in nav order, skipping any set to never show in navigation. {%- endcomment -%}
 {%- assign menuCols = 0 -%}
@@ -95,8 +102,7 @@
             </a>
             <p class="mega__times">
                 <strong>Service times</strong>
-                Thursdays at 6:30pm<br />
-                Sundays at 8:00, 9:30, 11:00am &amp; 12:30pm
+                {{ serviceTimesLines }}
             </p>
             <p class="today-line">
                 <svg width="16" height="16" aria-hidden="true"><use href="#i-clock"/></svg>

@@ -1267,6 +1267,12 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
   margin-bottom: 0.4rem;
 }
 
+.mega__times .service-times__link {
+  color: var(--on-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .mega__foot {
   display: none;
 }
