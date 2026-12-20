@@ -264,7 +264,7 @@
       {%- assign serviceTimesFormat = 'stream' %}
       <p>{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}, and every message is online afterward.</p>
       <nav class="content-aside__links" aria-label="Watch and follow online">
-        <a class="row-link" href="/watch/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
+        <a class="row-link" href="/sermons/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="/watch/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-microphone"/></svg></span><span class="row-link__label">Previous messages</span><span class="row-link__chev">{{ chevron }}</span></a>
         {%- comment -%} Then our social accounts (Partials/SocialLinks.lava, shared with the menus) {%- endcomment -%}
         {%- assign socialStyle = 'rows' %}

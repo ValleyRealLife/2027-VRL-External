@@ -36,9 +36,9 @@
 {%- assign resiEmbedId = '692bc6a6-70a1-4fa1-af72-e1a7e7290763' -%}
 
 
-{%- comment -%} Rock pages holding each workflow form (loaded into the care dialog; also the no-JS links) {%- endcomment -%}
-{%- assign connectFormUrl = '/watch/live/cta?cta=connect&WorkflowTypeId=391&ConnectionPoint=2279' -%}
-{%- assign prayerFormUrl  = '/watch/live/cta?cta=prayer' -%}
+{%- comment -%} Rock pages holding each form (loaded into the care dialog; also the no-JS links). Connect: the general workflow form page; prayer: the same form as the Care page {%- endcomment -%}
+{%- assign connectFormUrl = '/forms/entry?WorkflowTypeId=391&ConnectionPoint=2279' -%}
+{%- assign prayerFormUrl  = '/ministries/care/request-prayer' -%}
 
 {%- assign previousMessagesUrl = '/watch/previous-messages' -%}   {%- comment -%} View previous messages, off air {%- endcomment -%}
 
@@ -155,7 +155,7 @@
       </li>
 
       <li>
-        <a class="live-card" href="{{ prayerFormUrl }}" data-care-frame="{{ prayerFormUrl }}" data-care-title="Prayer request">
+        <a class="live-card" href="{{ prayerFormUrl }}" data-care-frame="{{ prayerFormUrl }}" data-care-title="Pray for me">
           <span class="live-card__icon" aria-hidden="true"><svg width="24" height="24"><use href="#i-heart"/></svg></span>
           <span class="live-card__title">Prayer request</span>
           <span class="live-card__desc">Share what's on your heart. We'd love to pray with you.</span>

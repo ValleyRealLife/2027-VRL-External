@@ -79,7 +79,7 @@
       {%- assign serviceTimesFormat = 'stream' %}
       <p>{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}, and every message is online afterward.</p>
       <nav class="content-aside__links" aria-label="Watch online">
-        <a class="row-link" href="/watch/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
+        <a class="row-link" href="/sermons/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="/watch/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-microphone"/></svg></span><span class="row-link__label">Previous messages</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="https://www.youtube.com/c/ValleyRealLife" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-youtube"/></svg></span><span class="row-link__label">YouTube</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="https://www.facebook.com/valleyreallife" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-facebook"/></svg></span><span class="row-link__label">Facebook</span><span class="row-link__chev">{{ chevron }}</span></a>

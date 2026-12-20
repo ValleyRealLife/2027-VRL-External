@@ -106,7 +106,7 @@ ORDER BY CASE WHEN @pagemedia <> '' AND ( CONVERT(nvarchar(36), m.[Guid]) = @pag
 
   <div class="container hca-hero__inner" data-hca-copy>
     {%- if liveNow contains 'true' %}
-    <p class="hca-hero__next"><span class="hc-dot hc-dot--live" aria-hidden="true"></span>Live now · <a href="/watch/live">Watch the service</a></p>
+    <p class="hca-hero__next"><span class="hc-dot hc-dot--live" aria-hidden="true"></span>Live now · <a href="/sermons/live">Watch the service</a></p>
     {%- endif %}
     <h1 id="hca-title" class="hca-hero__title"><span>Real People</span><span class="u-visually-hidden"> </span><span>Real Life</span></h1>
 

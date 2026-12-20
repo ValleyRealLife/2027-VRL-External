@@ -16,7 +16,7 @@
 {% endcomment %}
 
 {%- comment -%} ===== SETTINGS ===== {%- endcomment -%}
-{%- assign livePageUrl = '/watch/live' -%}
+{%- assign livePageUrl = '/sermons/live' -%}
 {%- comment -%} Preview: true shows the live bar whatever the time. Set back to false. {%- endcomment -%}
 {%- assign forceLive = false -%}
 
