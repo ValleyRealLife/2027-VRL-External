@@ -28,7 +28,7 @@ html.hc-js {
   height: 0.55rem;
   border-radius: var(--radius-circle);
   background: var(--brand);
-  box-shadow: 0 0 0 4px oklch(from var(--brand) l c h/0.25);
+  box-shadow: 0 0 0 4px oklch(from var(--brand) l c h / 0.25);
 }
 
 .hc-dot--live {
@@ -142,7 +142,7 @@ html.hc-js {
   border-radius: var(--radius-circle);
   background: var(--brand);
   color: var(--text-on-brand);
-  box-shadow: 0 0 0 10px oklch(from var(--brand) l c h/0.25), var(--shadow-lg);
+  box-shadow: 0 0 0 10px oklch(from var(--brand) l c h / 0.25), var(--shadow-lg);
   transition: transform var(--duration-slow) var(--ease-out), box-shadow var(--duration-slow) var(--ease-out);
 }
 
@@ -153,7 +153,7 @@ html.hc-js {
 
 :is(button, a):hover > .hc-play {
   transform: scale(1.08);
-  box-shadow: 0 0 0 16px oklch(from var(--brand) l c h/0.18), var(--shadow-lg);
+  box-shadow: 0 0 0 16px oklch(from var(--brand) l c h / 0.18), var(--shadow-lg);
 }
 
 .hc-player {
@@ -192,7 +192,7 @@ html.hc-js {
   overflow: hidden;
   background: #000;
   box-shadow: var(--shadow-xl);
-  aspect-ratio: 16/9;
+  aspect-ratio: 16 / 9;
 }
 
 .hc-player__frame > * {
@@ -248,7 +248,7 @@ html.hc-js {
 }
 .site-header[data-hc-clear=true]:not([data-menu=open])::before {
   background-color: color-mix(in oklch, var(--site-header-background) calc(68% * var(--hc-bar, 0)), transparent);
-  border-bottom-color: oklch(0 0 0/calc(0.06 * var(--hc-bar, 0)));
+  border-bottom-color: oklch(0 0 0 / calc(0.06 * var(--hc-bar, 0)));
   -webkit-backdrop-filter: blur(calc(16px * var(--hc-bar, 0))) saturate(calc(1 + 0.4 * var(--hc-bar, 0)));
   backdrop-filter: blur(calc(16px * var(--hc-bar, 0))) saturate(calc(1 + 0.4 * var(--hc-bar, 0)));
   transition: none;
@@ -476,7 +476,7 @@ html.hc-js {
 .hca-step {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 3/4.1;
+  aspect-ratio: 3 / 4.1;
   border-radius: clamp(1.25rem, 2.4vw, 2rem);
   background: var(--ink);
   box-shadow: var(--shadow-card);
@@ -518,7 +518,7 @@ html.hc-js {
   color: #fff;
   text-decoration: none;
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat left bottom/0% 2px;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 2px;
   transition: background-size var(--duration-slow) var(--ease-out), color var(--duration) var(--ease-out);
 }
 .hca-step h3 a:is(:hover, :focus-visible) {
@@ -638,8 +638,8 @@ html.hc-js {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hca-step:first-child {
-    grid-column: 1/-1;
-    aspect-ratio: 16/10;
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
   }
   .hca-step p {
     display: none;
@@ -679,7 +679,7 @@ html.hc-js {
 }
 
 .hca-ministry {
-  container: hca-card/inline-size;
+  container: hca-card / inline-size;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -716,7 +716,7 @@ html.hc-js {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0.45;
-  background: url("../Assets/Images/KidsTexture.webp?v=2") center top/cover no-repeat;
+  background: url("../Assets/Images/KidsTexture.webp?v=2") center top / cover no-repeat;
   -webkit-mask-image: linear-gradient(to bottom, #000 35%, oklch(0% 0 0deg / 0.25) 75%);
   mask-image: linear-gradient(to bottom, #000 35%, oklch(0% 0 0deg / 0.25) 75%);
 }
@@ -810,7 +810,7 @@ html.hc-js {
 }
 
 .hca-ministry--kids .hca-ministry__status {
-  background: oklch(from var(--v-green-950) l c h/0.6);
+  background: oklch(from var(--v-green-950) l c h / 0.6);
 }
 
 .hca-ministry__art {
@@ -959,7 +959,7 @@ html.hc-js {
 
 .hca-print img {
   width: 100%;
-  aspect-ratio: 7/8;
+  aspect-ratio: 7 / 8;
   object-fit: cover;
 }
 
@@ -973,7 +973,7 @@ html.hc-js {
   height: 1.3rem;
   translate: -50% 0;
   rotate: -4deg;
-  background: oklch(from var(--brand) l c h/0.78);
+  background: oklch(from var(--brand) l c h / 0.78);
 }
 
 .hca-print--1 {
@@ -1077,7 +1077,7 @@ html.hc-js {
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 16/9;
+  aspect-ratio: 16 / 9;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -1167,7 +1167,7 @@ html.hc-js {
   text-transform: uppercase;
   color: var(--on-ink);
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat left bottom/0% 2px;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 2px;
   transition: background-size var(--duration-slow) var(--ease-out), color var(--duration) var(--ease-out);
 }
 .hca-series__all:is(:hover, :focus-visible) {
@@ -1231,7 +1231,7 @@ html.hc-js {
 }
 
 .hca-series__rail img {
-  aspect-ratio: 16/9;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   transition: scale var(--duration-slow) var(--ease-out);
 }
@@ -1277,7 +1277,7 @@ html.hc-js {
   text-transform: uppercase;
   color: var(--text);
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat left bottom/0% 2px;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 2px;
   transition: background-size var(--duration-slow) var(--ease-out), color var(--duration) var(--ease-out);
 }
 .hca-events__all:is(:hover, :focus-visible) {
@@ -1353,7 +1353,7 @@ html.hc-js {
 
 .hca-event__media img {
   width: 100%;
-  aspect-ratio: 16/9;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   transition: scale 1.2s var(--ease-out);
 }
@@ -1412,7 +1412,7 @@ html.hc-js {
 .hca-event h3 a {
   color: var(--text);
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat left bottom/0% 2px;
+  background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 2px;
   transition: background-size var(--duration-slow) var(--ease-out), color var(--duration) var(--ease-out);
 }
 .hca-event h3 a:is(:hover, :focus-visible) {

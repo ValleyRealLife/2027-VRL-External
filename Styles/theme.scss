@@ -59,6 +59,7 @@
 //   rock-blocks   any Rock block's panel, fields and buttons on interior pages
 //   events        events rail + card, the events page (Assets/Lava/Events.lava)
 //   team-prayer   the prayer team page     (Assets/Lava/TeamPrayer/*, a Lava Application)
+//   photo-tools   Photo Gallery Pro's photoshare + photoupload shortcodes (/tools/photo-gallery, /tools/photo-upload)
 
 /* CSS Overrides Top Start */
 /* CSS Overrides Top End */
@@ -91,6 +92,7 @@
 @use "volunteer";
 @use "image-block";
 @use "photo-gallery";
+@use "photo-tools";
 @use "team-prayer";
 @use "baptism-archive";
 @use "group-toolbox";

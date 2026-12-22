@@ -1,0 +1,318 @@
+// PHOTO TOOLS  (Photo Gallery Pro's photoshare and photoupload shortcodes:
+// /tools/photo-gallery and /tools/photo-upload)
+//
+// The plugin (Plugins/dev_uplands/PhotoGalleryPro) is maintained elsewhere:
+// never edit its files. It loads photoshare.css + photogallery.css and
+// photoupload.css itself; most of their rules sit in @layer pgp, so any rule
+// here wins with a plain selector. Their "guard" rules (outside the layer)
+// need a selector at least as specific: those are marked below. Buttons,
+// fields, checkboxes and help text are Rock's own classes, already themed on
+// interior pages by _rock-blocks.scss; this file covers the rest and the
+// buttons that file leaves alone (small, extra-small and text-link ones).
+//
+//   photoshare   the shared events as cards (cover, name, date · photos);
+//                choosing one asks for the password (a <dialog>), then its
+//                photos open in the plugin's gallery (grid or filmstrip)
+//   photoupload  a card with three steps: event, upload (the drop zone),
+//                details; signed out, a sign-in prompt
+
+@use "config" as *;
+
+$tile-pad: clamp(1.25rem, 2.5vw, 1.75rem);
+
+// ---------------------------------------------------------------------------
+// The plugin's custom properties, from the theme's tokens
+// (--pgp-accent is set on :root in _image-block.scss)
+// ---------------------------------------------------------------------------
+.pgp-share {
+  --pgp-accent-text: var(--text-on-brand);
+  --pgp-share-gap: var(--space-lg);
+  --pgp-share-min: 16rem;
+  --pgp-share-accent: var(--brand);
+  --pgp-share-card-bg: var(--bg-elevated);
+  --pgp-share-border: var(--border-subtle);
+  --pgp-share-radius: var(--radius-lg);
+  --pgp-share-dialog-bg: var(--bg-elevated);
+  --pgp-share-dialog-color: var(--text);
+  --pgp-gallery-radius: var(--radius-sm);
+  --pgp-scroll-offset: var(--header-h);
+}
+.pgp-upload {
+  --pgp-accent-text: var(--text-on-brand);
+  --pgp-upload-accent: var(--brand);
+  --pgp-upload-border: var(--border-subtle);
+  --pgp-upload-radius: var(--radius-lg);
+  --pgp-upload-gap: var(--space-md);
+  --pgp-upload-max: 48rem;
+}
+
+// Small buttons the plugin uses (downloads, Show all photos, Change): the
+// theme's btn--sm type. _rock-blocks.scss colours them (btn-primary green,
+// btn-default outlined) but leaves small buttons at core's size.
+:is(.pgp-share, .pgp-upload) .btn:is(.btn-sm, .btn-xs):not(.btn-link) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em;
+  padding: 0.5rem 1.125rem;
+  border-width: 1.5px;
+  font-size: 0.75rem; font-weight: 700; line-height: 1.2;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+}
+
+// Text-link buttons outside a form's footer row (Back, Add more photos,
+// Change): a quiet uppercase link that turns green, as the theme's back
+// links. Three classes: core.css's .btn-link:hover is two. No display here:
+// the plugin's guards hide these by step and state, and this selector would
+// outrank them.
+:is(.pgp-share, .pgp-upload) .btn.btn-link:is(.pgp-share__back, .pgp-upload__add-more, .pgp-upload__change) {
+  padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none;
+  font-size: 0.8125rem; font-weight: 800; line-height: 1.3;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text); text-decoration: none;
+}
+:is(.pgp-share, .pgp-upload) .btn.btn-link:is(.pgp-share__back, .pgp-upload__add-more, .pgp-upload__change):is(:hover, :focus-visible) {
+  color: var(--brand-text); text-decoration: underline; text-underline-offset: 0.25em;
+}
+// Beside a primary button (Cancel, Back in the event picker): the outline
+// pill, as .actions .btn-link in _rock-blocks.scss
+:is(.pgp-share, .pgp-upload) .btn.btn-link:is(.pgp-share__cancel, .pgp-upload__event-back) {
+  padding: 0.75rem 1.75rem;
+  border: 1.5px solid var(--border); border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: 0.875rem; font-weight: 700; line-height: 1.2;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text); text-decoration: none;
+}
+:is(.pgp-share, .pgp-upload) .btn.btn-link:is(.pgp-share__cancel, .pgp-upload__event-back):is(:hover, :focus) {
+  border-color: var(--brand); background: var(--brand-wash); color: var(--text);
+}
+
+
+// ===========================================================================
+// PHOTO GALLERY (photoshare): a dark page, as the theme's own gallery
+// (_photo-gallery.scss): the whole page on --ink, full width inside the
+// gutter. Put the block in the Feature zone; set the page's DarkHeader
+// attribute for the dark bar, and PageHeaderStyle None (and no breadcrumbs)
+// so the gallery's own title heads the page.
+// ===========================================================================
+
+// The body shows under a short list, above the footer
+body:has(.pgp-share) { background: var(--ink); }
+
+.pgp-share {
+  --pgp-share-card-bg: oklch(1 0 0 / 0.06);
+  --pgp-share-border: oklch(1 0 0 / 0.12);
+  --pg-line: oklch(1 0 0 / 0.16);
+  color: var(--on-ink);
+}
+.page-feature .pgp-share {
+  min-height: 70vh;
+  padding: clamp(1.5rem, 4vw, 3rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+}
+
+// The list's title: the page's heading when the page has no header (the
+// theme's page title type, as the theme's gallery); for screen readers only
+// when a page header already says it
+.pgp-share__head { margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+.pgp-share .pgp-share__title {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; line-height: 1.05;
+  letter-spacing: -0.043em; text-transform: uppercase;
+  color: var(--on-ink);
+}
+.page:has(> .page-head) .pgp-share .pgp-share__title {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.pgp-share__intro,
+.pgp-share__empty { margin: var(--space-xs) 0 0; max-width: 40rem; font-size: 1.0625rem; line-height: 1.55; color: var(--on-ink-muted); }
+
+// A card: a translucent tile on the ink; the border and name turn green
+// under the pointer.
+// overflow: Bootstrap's unlayered `button { overflow: visible }` beats the
+// plugin's layered hidden, and the photo's square corners poke out of the card
+.pgp-share__event {
+  overflow: hidden;
+  transition: border-color var(--duration) var(--ease-out),
+              background-color var(--duration) var(--ease-out),
+              transform var(--duration) var(--ease-out);
+}
+.pgp-share__event:hover { border-color: var(--brand); background: oklch(1 0 0 / 0.09); transform: translateY(-2px); }
+.pgp-share__event:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.pgp-share__event-media { background: oklch(0 0 0 / 0.25); }
+// (Guard: .pgp-share .pgp-share__event-media img sits outside the layer)
+.pgp-share .pgp-share__event-media img { transition: transform 0.6s var(--ease-out); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pgp-share .pgp-share__event:hover .pgp-share__event-media img { transform: scale(1.04); }
+}
+.pgp-share__event-body { gap: 0.3rem; padding: var(--space-md) var(--space-lg) var(--space-lg); }
+.pgp-share__event-name {
+  font-size: 1.125rem; font-weight: 800; line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--on-ink);
+  transition: color var(--duration) var(--ease-out);
+}
+.pgp-share__event:hover .pgp-share__event-name { color: var(--brand); }
+.pgp-share__event-meta { font-size: 0.8125rem; font-weight: 700; color: var(--on-ink-muted); opacity: 1; }
+
+// An event's photos: Back above the gallery, light on the ink
+.pgp-share__gallery > .pgp-share__back { margin-bottom: var(--space-lg); }
+.pgp-share .btn.btn-link.pgp-share__back { color: var(--on-ink); }
+.pgp-share .btn.btn-link.pgp-share__back:is(:hover, :focus-visible) { color: var(--brand); }
+.pgp-share__status { margin: 0; color: var(--on-ink-muted); }
+
+// The password dialog: the theme's light modal over the dark page
+// (.content-modal, _content.scss)
+.pgp-share__dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  color: var(--text);
+}
+.pgp-share__dialog::backdrop { background: oklch(0.12 0.01 135 / 0.7); backdrop-filter: blur(6px); }
+.pgp-share__dialog-title { margin: 0; font-size: clamp(1.375rem, 3vw, 1.75rem); line-height: 1.1; text-transform: uppercase; color: var(--text); }
+.pgp-share__dialog-event { margin: var(--space-2xs) 0 var(--space-lg); font-weight: 700; color: var(--brand-text); }
+.pgp-share__dialog-event:empty { display: none; }
+.pgp-share__dialog .form-group { margin-bottom: var(--space-sm); }
+.pgp-share__error { margin: 0 0 var(--space-sm); font-size: 0.875rem; font-weight: 700; color: var(--color-danger-strong); }
+.pgp-share__actions { gap: var(--space-xs); margin-top: var(--space-md); }
+@media (max-width: #{$bp-sm - 1px}) { .pgp-share__actions > .btn { flex: 1 1 0; } }
+
+
+// ===========================================================================
+// PHOTO GALLERY: an event's photos (the plugin's gallery, theme 'site'), in
+// the dark bands' translucent colours, as the theme's gallery
+// ===========================================================================
+.pgp-gallery--site {
+  --pgp-gallery-muted: var(--on-ink-muted);
+  --pgp-gallery-line: oklch(1 0 0 / 0.16);
+  --pgp-gallery-control: oklch(1 0 0 / 0.08);
+  --pgp-gallery-tile: oklch(1 0 0 / 0.06);
+  --pgp-gallery-shine: oklch(1 0 0 / 0.11);
+}
+
+// Title (the event's name) and the count: the page title's type
+.pgp-gallery--site .pgp-gallery__head { align-items: flex-end; }
+// (Guard: .pgp-gallery__title is outside the layer; two classes win)
+.pgp-gallery--site .pgp-gallery__title {
+  font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; line-height: 1.05;
+  letter-spacing: -0.043em; text-transform: uppercase;
+  color: var(--on-ink);
+}
+.pgp-gallery--site .pgp-gallery__count { margin-top: var(--space-2xs); font-size: 0.875rem; color: var(--on-ink-muted); }
+
+// Grid / Filmstrip: the theme's gallery toggle, a light pill sliding on a
+// translucent track
+.pgp-gallery--site .pgp-gallery__views { background: oklch(1 0 0 / 0.08); box-shadow: inset 0 0 0 1px var(--pgp-gallery-line); }
+.pgp-gallery--site .pgp-gallery__views::before { background: var(--on-ink); box-shadow: var(--shadow-sm); }
+.pgp-gallery--site .pgp-gallery__view {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.75rem; font-weight: 700;
+  color: var(--on-ink-muted);
+}
+.pgp-gallery--site .pgp-gallery__view:hover { color: var(--on-ink); }
+.pgp-gallery--site .pgp-gallery__view[aria-pressed="true"] { color: var(--ink); }
+.pgp-gallery--site .pgp-gallery__view:focus-visible { outline-color: var(--brand); }
+
+// Tiles: the theme's focus ring
+.pgp-gallery--site .pgp-gallery__open:focus-visible { outline-color: var(--brand); }
+
+// Filmstrip: the stage a shade darker than the page
+.pgp-gallery--site .pgp-gallery__frame { background: oklch(0 0 0 / 0.25); border-radius: var(--radius-md); }
+.pgp-gallery--site .pgp-gallery__step { background: oklch(0 0 0 / 0.5); }
+.pgp-gallery--site .pgp-gallery__step:hover { background: var(--brand); color: var(--text-on-brand); }
+.pgp-gallery--site .pgp-gallery__caption { padding-top: var(--space-md); }
+.pgp-gallery--site .pgp-gallery__desc { color: var(--on-ink); font-size: 1rem; line-height: 1.55; }
+
+.pgp-gallery--site .pgp-gallery__empty { color: var(--on-ink-muted); }
+
+
+// ===========================================================================
+// PHOTO UPLOAD (photoupload): a card, as Rock's forms (_rock-blocks.scss)
+// ===========================================================================
+.pgp-upload {
+  margin-inline: auto;   // centred in the page
+  padding: $tile-pad;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+}
+// Signed out / no access: a short card, the message as its lead
+.pgp-upload:is(.pgp-upload--signin, .pgp-upload--denied) { max-width: 30rem; }
+.pgp-upload:is(.pgp-upload--signin, .pgp-upload--denied) .pgp-upload__message { font-size: 1.0625rem; color: var(--text); }
+.pgp-upload--denied .pgp-upload__message { margin: 0; }
+
+// Step headings: the theme's tile title, a size up
+.pgp-upload__heading {
+  margin: 0 0 var(--space-md);
+  font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 800; line-height: 1.15;
+  text-transform: uppercase; color: var(--text);
+}
+.pgp-upload__message { color: var(--text-secondary); }
+.pgp-upload__actions { gap: var(--space-xs); }
+
+// The chosen event, above steps 2 and 3: a quiet line under a hairline
+// (Guard: display flex is outside the layer; the spacing isn't)
+.pgp-upload__chosen { gap: var(--space-2xs) var(--space-sm); font-size: 0.9375rem; }
+.pgp-upload__chosen-label { font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
+
+// Step 1: the event list, a bordered list like the theme's row links
+.pgp-upload__event-picker { margin-top: var(--space-lg); }
+.pgp-upload__events { background: var(--bg); }
+// (Guard: .pgp-upload .pgp-upload__event-label is outside the layer, and the
+// plugin's stylesheet may load after theme.css: one more class wins)
+.pgp-upload .pgp-upload__event .pgp-upload__event-label { padding: 0.75rem 1rem; transition: background var(--duration) var(--ease-out); }
+.pgp-upload .pgp-upload__event .pgp-upload__event-label:hover { background: var(--brand-wash); }
+.pgp-upload__event.is-selected { background: var(--brand-wash); box-shadow: inset 4px 0 0 var(--brand); }
+.pgp-upload__event-name { font-weight: 700; color: var(--text); }
+.pgp-upload__event-meta { font-size: 0.8125rem; color: var(--text-secondary); opacity: 1; }
+.pgp-upload__none { color: var(--text-secondary); opacity: 1; }
+
+// Step 2: the drop zone, a dashed well that goes green while a file is over it
+.pgp-upload__zone {
+  padding: clamp(2rem, 5vw, 3.25rem) var(--space-lg);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--bg);
+}
+.pgp-upload__zone.is-dragover { border-color: var(--brand); background: var(--brand-wash); }
+.pgp-upload__icon { width: 48px; height: 48px; color: var(--brand-text); opacity: 1; }
+.pgp-upload__zone-text { margin-top: var(--space-sm); font-size: 1.25rem; font-weight: 800; text-transform: uppercase; color: var(--text); }
+.pgp-upload__zone .pgp-upload__actions { margin-top: var(--space-md); }
+.pgp-upload__hint { margin-top: var(--space-md); font-size: 0.8125rem; color: var(--text-secondary); opacity: 1; }
+
+// Progress: one bar, the theme's pill in green
+.pgp-upload__summary { font-weight: 800; color: var(--text); }
+.pgp-upload__total {
+  height: 0.625rem;
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  overflow: hidden;
+  appearance: none;
+}
+.pgp-upload__total::-webkit-progress-bar { background: var(--border-subtle); border-radius: var(--radius-pill); }
+.pgp-upload__total::-webkit-progress-value { background: var(--brand); border-radius: var(--radius-pill); transition: inline-size 0.3s var(--ease-out); }
+.pgp-upload__total::-moz-progress-bar { background: var(--brand); border-radius: var(--radius-pill); }
+.pgp-upload__item { border-bottom-color: var(--border-subtle); }
+.pgp-upload__size { color: var(--text-secondary); opacity: 1; }
+.pgp-upload__item:is([data-state="rejected"], [data-state="failed"]) .pgp-upload__status,
+.pgp-upload__error { font-weight: 700; color: var(--color-danger-strong); }
+.pgp-upload__add-more { margin-top: var(--space-sm); }
+// Upload anyway: a quiet text link in the row, readable on white
+.pgp-upload .btn.pgp-upload__anyway {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--brand-text);
+  &:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline; }
+}
+
+// Step 3: the fields are Rock's (themed); the two groups of choices get room
+.pgp-upload :is(.pgp-upload__audience, .pgp-upload__public) legend { margin-bottom: var(--space-2xs); }
+.pgp-upload__audience .checkbox { display: inline-block; margin: 0 var(--space-md) var(--space-2xs) 0; }
+
+// In a layout's full-bleed Feature zone: centred, clear of the screen edges
+.page-feature .pgp-upload {
+  margin-block: var(--space-xl) var(--space-3xl);
+  width: calc(100% - 2 * var(--gutter));
+}
