@@ -1629,6 +1629,29 @@
     new MutationObserver(syncLoginTabs).observe(loginRoot, { childList: true, subtree: true, characterData: true });
   }
 
+  // --- Workflow Entry: back to the top between forms (Rock's Obsidian block) --------
+  // Moving to the next form swaps the .panel-body's content; the page shrinks
+  // and grows around it and leaves the browser at the bottom. When the new form
+  // arrives and the block's top is above the header, scroll up to it.
+  document.querySelectorAll('.block-instance.workflow-entry').forEach(function (block) {
+    var leaving = false;
+    new MutationObserver(function (records) {
+      var arrived = false;
+      records.forEach(function (r) {
+        if (!r.target.matches('.panel-body')) return;
+        r.removedNodes.forEach(function (n) { if (n.nodeType === 1) leaving = true; });
+        r.addedNodes.forEach(function (n) { if (n.nodeType === 1 && leaving) arrived = true; });
+      });
+      if (!arrived) return;
+      leaving = false;
+      requestAnimationFrame(function () {
+        var offset = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+        var top = block.getBoundingClientRect().top - offset - 16;
+        if (top < 0) window.scrollBy({ top: top, behavior: 'instant' });
+      });
+    }).observe(block, { childList: true, subtree: true });
+  });
+
   // --- Series browse: Grid/Detail + reveal in batches (Assets/Lava/SeriesBrowse.lava) ---
   // The server renders every series. Cards past the first batch get
   // .is-pending (display: none, so their images aren't fetched); the next
