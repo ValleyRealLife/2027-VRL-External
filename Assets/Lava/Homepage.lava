@@ -287,18 +287,21 @@ ORDER BY CASE WHEN @pagemedia <> '' AND ( CONVERT(nvarchar(36), m.[Guid]) = @pag
     {%- else %}
     <ul class="hca-events__grid" data-count="{{ eventCount }}" data-hc-stagger tabindex="0" aria-label="Upcoming events">
       {%- for e in events %}
-      {%- assign teaser = e.Teaser | StripHtml | HtmlDecode | Trim | Truncate:120 %}
-      <li class="hca-event" data-card style="--hc-i: {{ forloop.index0 }}">
-        <div class="hca-event__media">
-          <img src="/GetImage.ashx?guid={{ e.Photo }}&amp;w=840&amp;h=473&amp;mode=crop" alt="" loading="lazy" />
-          <p class="hca-event__date"><span>{{ e.Start | Date:'MMM' }}</span><strong>{{ e.Start | Date:'%d' }}</strong></p>
-        </div>
-        <div class="hca-event__body">
-          <p class="hca-event__meta">{{ e.Start | Date:'dddd' }} · {{ e.Start | Date:'h:mmtt' | Downcase }}{% if e.Affinity != null and e.Affinity != '' %} · {{ e.Affinity }}{% endif %}{% if e.IsNew == 1 %} <span class="hc-new">New</span>{% endif %}</p>
-          <h3><a href="{{ e.Url }}" data-card-link>{{ e.Name }}</a></h3>
-          {%- if teaser != '' %}<p>{{ teaser }}</p>{% endif %}
-        </div>
-      </li>
+      {%- comment -%} The events page's card (Partials/EventCard.lava, Styles/_events.scss): one card, the same on both pages {%- endcomment -%}
+      {%- assign cardItemName = e.Name -%}
+      {%- assign cardItemUrl = e.Url -%}
+      {%- capture cardItemImage %}/GetImage.ashx?guid={{ e.Photo }}&w=840&h=360&mode=crop{% endcapture -%}
+      {%- assign cardItemStart = e.Start -%}
+      {%- assign cardItemTag = e.Affinity | Default:'' -%}
+      {%- assign cardItemTeaser = e.Teaser | StripHtml | HtmlDecode | Trim -%}
+      {%- assign cardItemMeta = true -%}
+      {%- assign cardItemLocation = '' -%}
+      {%- assign cardItemFeature = false -%}
+      {%- assign cardItemIsNew = false -%}
+      {%- if e.IsNew == 1 %}{% assign cardItemIsNew = true %}{% endif -%}
+      {%- assign cardItemAudiences = '' -%}
+      {%- assign cardItemShareId = 'home-event-share-' | Append:e.OccurrenceId -%}
+      {% include '~~/Assets/Lava/Partials/EventCard.lava' %}
       {%- endfor %}
     </ul>
     {%- endif %}

@@ -56,17 +56,20 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: border-color var(--duration) var(--ease-out),
-              box-shadow var(--duration) var(--ease-out),
-              transform var(--duration) var(--ease-out);
+  transition: translate var(--duration-slow) var(--ease-out), box-shadow var(--duration-slow) var(--ease-out);
 }
-.event-card:hover { border-color: var(--border); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+/* Hover, as the homepage's event cards (home.scss .hca-event): the card
+   lifts, the photo eases in, the title's underline draws */
+.event-card:hover { translate: 0 -6px; box-shadow: var(--shadow-lg); }
 .event-card__thumb { position: relative; aspect-ratio: 7 / 3; }   /* the event photos' 1260×540 */   /* not clipped: the tag hangs over its bottom edge (the card's overflow rounds the corners) */
 .event-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.event-card__photo { height: 100%; overflow: hidden; }   /* clips the photo's zoom; the tag stays outside it */
+.event-card__photo img { transition: scale 1.2s var(--ease-out); }
+.event-card:hover .event-card__photo img { scale: 1.05; }
 .event-card__date {
   position: absolute; top: var(--space-sm); left: var(--space-sm);
-  min-width: 52px;
-  padding: 0.35rem 0.5rem;
+  min-width: 3.5rem;
+  padding: 0.45rem 0.6rem 0.5rem;
   border-radius: var(--radius-sm);
   /* frosted glass over the photo */
   background: oklch(1 0 0 / 0.8);
@@ -74,14 +77,15 @@
   -webkit-backdrop-filter: blur(10px) saturate(1.5);
   backdrop-filter: blur(10px) saturate(1.5);
   box-shadow: var(--shadow-sm);
-  text-align: center; line-height: 1.05;
+  text-align: center; line-height: 1;
 }
-.event-card__date .m { display: block; font-size: 0.5625rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--text-secondary); }
-.event-card__date .d { display: block; font-size: 1.125rem; font-weight: 800; }
+/* The type of the homepage's date chip (home.scss .hca-event__date) */
+.event-card__date .m { display: block; font-size: 0.6875rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--brand-text); }
+.event-card__date .d { display: block; font-size: 1.5rem; font-weight: 900; }
 .event-card__body { padding: var(--space-md); display: grid; gap: var(--space-sm); flex: 1; align-content: start; }
 .event-card__body h3 { font-size: 1.0625rem; text-transform: uppercase; letter-spacing: var(--tracking-snug); }
 .event-card__desc { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; }
-.event-card__meta { display: grid; gap: 0.3rem; margin-top: var(--space-2xs); }
+.event-card__meta { display: grid; gap: 0.3rem; }   /* straight under the title */
 .event-card__meta li {
   display: flex; align-items: flex-start; gap: 0.45rem;
   font-size: 0.6875rem; font-weight: 600;
@@ -99,10 +103,10 @@
 
 /* The card is one click target (data-card, theme.js "Clickable cards"); the
    button is a visual cue inside it (aria-hidden, not a second link).
-   Thumbnail, date tag, affinity tag, title, description, "View details". */
+   Thumbnail, date tag, affinity tag, title, date, description, "View details". */
 .event-card { position: relative; }
-.event-card__link { color: inherit; text-decoration: none; }
-.event-card:hover .event-card__link { color: var(--brand-text); }
+.event-card__link { color: inherit; @include link-draw(2px, '.event-card'); }
+.event-card__link:is(:hover, :focus) { color: inherit; }
 .event-card:focus-within { outline: 3px solid var(--brand-text); outline-offset: 3px; }
 .event-card__link:focus-visible { outline: none; }
 /* The audience tag sits on the photo's bottom edge at the right, half over
@@ -140,6 +144,13 @@
   fill: var(--text);
   font-family: var(--font-sans); font-size: 15px; font-weight: 900;
   letter-spacing: 0.06em;
+}
+/* The card's button is the small one (btn--sm, _base.scss) on every page,
+   restated here: inside a Rock block the block button size
+   (_rock-blocks.scss) outranks btn--sm, and the homepage isn't in one */
+.event-card .btn.btn--sm {
+  height: 2.25rem; padding: 0 1.125rem;   // as tall as the pills in the staff and filter bars
+  font-size: 0.75rem; line-height: 1rem;   // whole pixels: with btn--sm's 32.4px pill and 14.4px line, the label rounds off centre
 }
 .event-card:hover .event-card__actions .btn--primary { background: var(--brand-bright); box-shadow: var(--shadow-glow); }
 .events__empty { margin-top: var(--space-xl); text-align: center; color: var(--text-secondary); }

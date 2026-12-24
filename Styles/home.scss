@@ -607,32 +607,12 @@ $a-card-pad: clamp(1.5rem, 3vw, 2.5rem);
     scrollbar-width: none;
   }
   .hca-events__grid::-webkit-scrollbar { display: none; }
-  .hca-events__grid > .hca-event { flex: 0 0 min(82vw, 21rem); scroll-snap-align: start; }
-  .hca-events__grid[data-count="1"] > .hca-event { flex-basis: 100%; }
+  .hca-events__grid > .event-card { flex: 0 0 min(82vw, 21rem); scroll-snap-align: start; }
+  .hca-events__grid[data-count="1"] > .event-card { flex-basis: 100%; }
 }
-.hca-event {
-  display: flex; flex-direction: column;
-  border-radius: $a-radius; overflow: hidden;
-  background: var(--bg-elevated);
-  box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-subtle);
-  transition: translate var(--duration-slow) var(--ease-out), box-shadow var(--duration-slow) var(--ease-out);
-}
-.hca-event:hover { translate: 0 -6px; box-shadow: var(--shadow-lg); }
-.hca-event__media { position: relative; overflow: hidden; }
-.hca-event__media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: scale 1.2s var(--ease-out); }
-.hca-event:hover .hca-event__media img { scale: 1.05; }
-.hca-event__date {
-  position: absolute; left: var(--space-md); top: var(--space-md);
-  display: grid; place-items: center; min-width: 3.5rem; padding: 0.45rem 0.6rem 0.5rem;
-  border-radius: var(--radius-lg); background: var(--bg-elevated); box-shadow: var(--shadow-md);
-  line-height: 1; text-align: center;
-}
-.hca-event__date span { font-size: 0.6875rem; font-weight: 800; letter-spacing: var(--tracking-wider); text-transform: uppercase; color: var(--brand-text); }
-.hca-event__date strong { font-size: 1.5rem; font-weight: 900; }
-.hca-event__body { display: flex; flex-direction: column; gap: var(--space-xs); padding: clamp(1.25rem, 2vw, 1.5rem); }
-.hca-event__meta { font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
-.hca-event h3 { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
-.hca-event h3 a { color: var(--text); @include link-draw(2px, '.hca-event'); }
-.hca-event h3 a:is(:hover, :focus) { color: var(--text); }
-.hca-event__body > p:last-child:not(.hca-event__meta) { color: var(--text-secondary); line-height: 1.55; font-size: 0.9375rem; }
+// The cards are the events page's (Partials/EventCard.lava, .event-card in
+// _events.scss): nothing of theirs is restyled here, so the two pages match.
+// Their place in the stagger ([data-hc-stagger] reads --hc-i), by position:
+// the shared card carries no inline index.
+@for $i from 2 through 9 { .hca-events__grid > :nth-child(#{$i}) { --hc-i: #{$i - 1}; } }
 
