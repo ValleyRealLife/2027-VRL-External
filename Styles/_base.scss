@@ -28,6 +28,16 @@ body {
   overflow-x: hidden;
 }
 body.is-locked { overflow: hidden; }
+// An open pop-up locks the page behind it: any native <dialog> opened with
+// showModal() (the care dialog, content modals, the frame pop-ups, the photo
+// password), whichever script opened it. On the body, like .is-locked: the
+// viewport takes the body's overflow, and sticky bars stay where they are.
+// The scrollbar's room stays reserved meanwhile, so the page doesn't jump
+// sideways where scrollbars take up room (Windows). A scroll that reaches
+// the end of the pop-up stops there.
+body:has(dialog:modal) { overflow: hidden; }
+html:has(dialog:modal) { scrollbar-gutter: stable; }
+dialog:modal { overscroll-behavior: contain; }
 
 ::selection { background: var(--brand); color: var(--text-on-brand); }
 

@@ -123,7 +123,7 @@
             </li>
             {%- endfor %}
           </ul>
-          <p class="xm-campus__foot">See our <a href="/about/locations">locations page</a> for directions and campus information.</p>
+          <p class="xm-campus__foot">See our <a href="/about/location">locations page</a> for directions and campus information.</p>
         </article>
         {%- endfor %}
       </div>
@@ -217,7 +217,7 @@
           <p>We love caring for your kids during services. Childcare during Christmas services is available for children 5 years and younger. They'll be well cared for. Older kids are welcome to join their families in services — activity bags will be available to help keep them engaged.</p>
           <p>If you're new to VRL, take a moment to register your kids before you arrive. Once at the church building, see our check-in staff and we'll quickly show you how to check in and show you around!</p>
           <div class="xm-actions">
-            <a class="xm-btn" href="/FamilyPreRegistration">Pre-register your kids</a>
+            <a class="xm-btn" href="/ministries/kids/family-preregistration">Pre-register your kids</a>
           </div>
         </div>
       </div>

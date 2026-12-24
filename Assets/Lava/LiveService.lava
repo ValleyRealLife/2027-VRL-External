@@ -109,7 +109,7 @@
           See you next weekend
         {%- endif -%}
       </h1>
-      <a class="live-bar__cta" href="/locations">
+      <a class="live-bar__cta" href="/about/location">
         Plan your visit
         <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg>
       </a>
@@ -146,7 +146,7 @@
 
       <li>
         {%- comment -%} New tab: the visitor keeps the stream playing {%- endcomment %}
-        <a class="live-card" href="/locations" target="_blank" rel="noopener">
+        <a class="live-card" href="/about/location" target="_blank" rel="noopener">
           <span class="live-card__icon" aria-hidden="true"><svg width="24" height="24"><use href="#i-map-pin"/></svg></span>
           <span class="live-card__title">Join us in person</span>
           <span class="live-card__desc">Find service times and directions for Sunday.</span>
@@ -212,8 +212,11 @@
           {%- unless alreadySeen -%}
             {%- assign seenIds = seenIds | Append:'-' | Append:thisId -%}
             {%- assign eventCount = eventCount | Plus:1 %}
+            {%- comment -%} The event page (route events/{EventOccurrenceId}); an event's own Details URL wins, as on /next-steps/events {%- endcomment -%}
+            {%- assign eventUrl = item.EventItemOccurrence.EventItem.DetailsUrl | Default:'' -%}
+            {%- if eventUrl == '' %}{% capture eventUrl %}/events/{{ item.EventItemOccurrence.Id }}{% endcapture %}{% endif %}
       <li>
-        <a class="live-event" href="/get-involved/events/details?EventOccurrenceId={{ item.EventItemOccurrence.Id }}&date={{ item.DateTime | Date:'yyyy-MM-ddTHH:mm:ss' }}" target="_blank" rel="noopener">
+        <a class="live-event" href="{{ eventUrl }}" target="_blank" rel="noopener">
           <img src="/GetImage.ashx?guid={{ item.EventItemOccurrence.EventItem.Photo.Guid }}&width=630&height=270&mode=crop" alt="{{ item.EventItemOccurrence.EventItem.Name | Escape }}" loading="lazy" width="630" height="270" />
         </a>
       </li>
@@ -221,7 +224,7 @@
         {%- endfor -%}
       {% endcalendarevents %}
     </ul>
-    <a class="live-events__all" href="/get-involved/events">
+    <a class="live-events__all" href="/next-steps/events">
       View all events
       <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg>
     </a>

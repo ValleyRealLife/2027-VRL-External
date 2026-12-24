@@ -193,6 +193,18 @@ body.is-locked {
   overflow: hidden;
 }
 
+body:has(dialog:modal) {
+  overflow: hidden;
+}
+
+html:has(dialog:modal) {
+  scrollbar-gutter: stable;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
 ::selection {
   background: var(--brand);
   color: var(--text-on-brand);
@@ -1617,6 +1629,7 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
   border: 0;
   padding: 0;
   width: min(680px, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
   border-radius: var(--radius-2xl);
   background: var(--bg-elevated);
   color: var(--text);
@@ -1754,17 +1767,30 @@ body:is(.zone-highlight, .block-highlight) .site-alert[hidden] {
   display: block;
   width: 100%;
   height: min(70vh, 640px);
+  flex: 0 1 auto;
+  min-height: 0;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--surface);
+}
+
+.care-modal__frame-head {
+  flex: none;
 }
 
 .care-modal[data-view=frame] .care-modal__inner {
   display: none;
 }
 
+.care-modal[open][data-view=frame] {
+  display: flex;
+  flex-direction: column;
+}
+
 .care-modal[data-view=frame] .care-modal__frame {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .care-modal[data-direct] .care-modal__back {
@@ -4030,6 +4056,10 @@ html.is-framed :is(.site-alert, #utilbar, #siteHeader, .site-footer, .page-head,
 
 html.is-framed body.site-body {
   background: var(--bg-elevated);
+}
+
+html.is-framed .site-body > form {
+  min-height: 0;
 }
 
 html.is-framed body.site-body main.page {

@@ -23,6 +23,13 @@
       Sections follow the defined values' order (drag to reorder in Rock); a
       value with nobody in it is left out, as is anyone without a value for
       that view.
+      ALSO LISTED (alsoListed, SETTINGS): Staff Grouping and Staff Teams hold
+      one value each, so someone who belongs in a second section (an elder on
+      staff) is named there as <item slug>^<section name>. In either view they
+      lead the section of that name, ahead of its own people, and stay in
+      their own section too.
+      NO TITLES (noTitleSections, SETTINGS): sections whose cards show the
+      name alone (Elders: an elder on staff isn't listed there by job title).
 
     THE BAR (sticky under the site header)
       Group by (a menu in the share sheet's style) and a search box that
@@ -48,6 +55,8 @@
 {%- assign staffDetailUrl = '/about/our-staff' -%}{%- comment -%} the detail page's route, about/our-staff/{Staff} (Blank layout, OurStaffDetail.lava): /staff/<item slug> {%- endcomment -%}
 {%- assign tones = 'lime,sky,coral,sand' | Split:',' -%}
 {%- assign views = 'StaffGrouping^Default,StaffTeam^Team' | Split:',' -%}
+{%- assign noTitleSections = 'Elders' | Split:',' -%}{%- comment -%} section names (either view) whose cards leave the job title off {%- endcomment -%}
+{%- assign alsoListed = 'dan-shields^Elders' | Split:',' -%}{%- comment -%} also listed, first, in a second section (either view): <item slug>^<section name>, comma-separated {%- endcomment -%}
 {%- assign jobsUrl = 'https://vrl.bamboohr.com/careers' -%}{%- comment -%} the open positions (keep the footer's Jobs link the same) {%- endcomment -%}
 
 {%- contentchannelitem where:'ContentChannelId == {{ staffChannelId }}' sort:'Order, Title' securityenabled:'false' -%}
@@ -90,10 +99,21 @@
       {%- for section in definedvalueItems -%}
         {%- assign sectionGuid = section.Guid | Append:'' | Downcase -%}
         {%- assign lastToneIndex = -1 -%}
+        {%- assign showTitles = true -%}
+        {%- for noTitleSection in noTitleSections %}{% if noTitleSection == section.Value %}{% assign showTitles = false %}{% endif %}{% endfor -%}
         {%- capture sectionCards -%}
+          {%- comment -%} Two passes: the people also listed here (alsoListed), then the section's own {%- endcomment -%}
+          {%- for pass in (1..2) -%}
           {%- for item in staffItems -%}
-            {%- assign itemGuid = item | Attribute:viewAttr,'RawValue' | Downcase -%}
-            {%- if itemGuid == sectionGuid -%}
+            {%- assign inSection = false -%}
+            {%- if pass == 1 -%}
+              {%- capture alsoKey %}{{ item.PrimarySlug }}^{{ section.Value }}{% endcapture -%}
+              {%- assign inSection = alsoListed | Contains:alsoKey -%}
+            {%- else -%}
+              {%- assign itemGuid = item | Attribute:viewAttr,'RawValue' | Downcase -%}
+              {%- if itemGuid == sectionGuid %}{% assign inSection = true %}{% endif -%}
+            {%- endif -%}
+            {%- if inSection -%}
               {%- comment -%} A colour that looks random but stays the person's (from the item Id), never the same as the card before {%- endcomment -%}
               {%- assign toneIndex = item.Id | Times:item.Id | Modulo:13 | Modulo:4 -%}
               {%- if toneIndex == lastToneIndex %}{% assign toneIndex = toneIndex | Plus:1 | Modulo:4 %}{% endif -%}
@@ -116,9 +136,12 @@
             </div>
             <h3 class="staff-card__name"><a href="{{ staffDetailUrl }}/{{ staffKey }}?Tone={{ tone }}" data-card-link data-staff-modal="{{ staffKey }}"><span>{{ firstName }}</span> <span>{{ lastName }}</span></a></h3>
           </div>
+          {%- if showTitles %}
           <p class="staff-card__role">{{ roleText }}</p>
+          {%- endif %}
         </li>
             {%- endif -%}
+          {%- endfor -%}
           {%- endfor -%}
         {%- endcapture -%}
         {%- assign sectionCards = sectionCards | Trim -%}

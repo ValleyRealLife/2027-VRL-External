@@ -16,6 +16,7 @@
 .care-modal {
   border: 0; padding: 0;
   width: min(680px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
   border-radius: var(--radius-2xl);
   background: var(--bg-elevated);
   color: var(--text);
@@ -74,13 +75,20 @@
   background: var(--surface); border: 0; color: var(--text-secondary);
 }
 .care-modal__back:hover { background: var(--surface-hover); color: var(--text); }
+// The frame is as tall as its form (theme.js fitFrameToPage sets the height;
+// the one here shows until the form arrives). The open dialog is a column
+// capped at the screen's height, so a form taller than that shrinks the
+// frame and scrolls inside it: the dialog itself never scrolls.
 .care-modal__frame iframe {
   display: block; width: 100%; height: min(70vh, 640px);
+  flex: 0 1 auto; min-height: 0;
   border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
   background: var(--surface);
 }
+.care-modal__frame-head { flex: none; }
 .care-modal[data-view="frame"] .care-modal__inner { display: none; }
-.care-modal[data-view="frame"] .care-modal__frame { display: block; }
+.care-modal[open][data-view="frame"] { display: flex; flex-direction: column; }
+.care-modal[data-view="frame"] .care-modal__frame { display: flex; flex-direction: column; min-height: 0; }
 // Opened straight to a form from outside the dialog (theme.js openCareFrame):
 // there are no options to go back to
 .care-modal[data-direct] .care-modal__back { display: none; }

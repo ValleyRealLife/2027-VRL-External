@@ -314,9 +314,47 @@
     document.body.classList.remove('is-locked');
   }
 
+  // --- Frames sized to their page (the care dialog's forms; the frame pop-up) --------
+  /* Sizes a same-origin iframe to the page inside it, and keeps it sized as
+     that page changes (a card flips, a form shows its errors). CSS caps the
+     frame at the screen's height; past that the page scrolls inside it.
+     onFit gets the width of the frame's own scrollbar (0 with none, or where
+     scrollbars overlay). Returns a function that stops the resizing, or null
+     when the page can't be read (another origin). */
+  function fitFrameToPage(frame, onFit) {
+    var doc;
+    try { doc = frame.contentDocument; } catch (err) { doc = null; }
+    if (!doc || !doc.body) return null;
+    var fit = function () {
+      // Measured at the frame's full width (scrolling off for the read): a
+      // card that scales with its width (the staff band) is taller there
+      // than beside a scrollbar, and sizing it from the narrower height
+      // left a scrollbar with nothing to scroll
+      var de = doc.documentElement, was = de.style.overflow;
+      de.style.overflow = 'hidden';
+      var h = Math.ceil(doc.body.getBoundingClientRect().height);
+      de.style.overflow = was;
+      // A frame with its own border (the care dialog's): the border is part of its height
+      var edge = getComputedStyle(frame).boxSizing === 'border-box' ? frame.offsetHeight - frame.clientHeight : 0;
+      frame.style.height = (h + edge) + 'px';
+      if (onFit) onFit(Math.max(0, frame.contentWindow.innerWidth - de.clientWidth));
+    };
+    fit();
+    var RO = frame.contentWindow.ResizeObserver || window.ResizeObserver;
+    var observer = RO ? new RO(fit) : null;
+    if (observer) observer.observe(doc.body);
+    return function () { if (observer) observer.disconnect(); };
+  }
+
   // --- 4. Care dialog ------------------------------------------------------------
 
+  var careSizer = null;   // stops the frame's resizing (fitFrameToPage)
   function careDialog() { return document.getElementById('care-modal'); }
+  /* Back to the stylesheet's height, which shows until the next form arrives. */
+  function resetCareFrame(iframe) {
+    if (careSizer) { careSizer(); careSizer = null; }
+    iframe.style.height = '';
+  }
   function careSupported() {
     var d = careDialog();
     return !!(d && typeof d.showModal === 'function');
@@ -338,6 +376,7 @@
     var label = option.getAttribute('data-care-title') || option.textContent.trim();
     if (title) title.textContent = label;
     iframe.setAttribute('title', label);
+    resetCareFrame(iframe);
     iframe.src = option.getAttribute('data-care-frame');
     d.setAttribute('data-view', 'frame');
     var back = d.querySelector('[data-care-back]');
@@ -347,7 +386,7 @@
   function showCareOptions() {
     var d = careDialog();
     var iframe = d.querySelector('[data-care-iframe]');
-    if (iframe) iframe.removeAttribute('src');
+    if (iframe) { resetCareFrame(iframe); iframe.removeAttribute('src'); }
     d.setAttribute('data-view', 'options');
     d.removeAttribute('data-direct');
   }
@@ -371,6 +410,13 @@
      so the form doesn't keep loading behind a closed dialog. */
   var careEl = careDialog();
   if (careEl) {
+    /* The form's page has arrived (or the form moved on to its next page):
+       size the frame to it. */
+    var careFrame = careEl.querySelector('[data-care-iframe]');
+    if (careFrame) careFrame.addEventListener('load', function () {
+      resetCareFrame(careFrame);
+      if (careFrame.getAttribute('src')) careSizer = fitFrameToPage(careFrame);
+    });
     careEl.addEventListener('close', function () {
       if (careEl.hasAttribute('data-reload')) { window.location.reload(); return; }
       showCareOptions();
@@ -1159,30 +1205,13 @@
       document.body.appendChild(dialog);
       frame = dialog.querySelector('iframe');
       frame.addEventListener('load', function () {
-        var doc;
-        try { doc = frame.contentDocument; } catch (err) { doc = null; }
-        if (sizer) { sizer.disconnect(); sizer = null; }
-        if (!doc || !doc.body || frame.getAttribute('src') === 'about:blank') return;
-        var fit = function () {
-          // Measured at the frame's full width (scrolling off for the read): a
-          // card that scales with its width (the staff band) is taller there
-          // than beside a scrollbar, and sizing it from the narrower height
-          // left a scrollbar with nothing to scroll
-          var de = doc.documentElement, was = de.style.overflow;
-          de.style.overflow = 'hidden';
-          var h = Math.ceil(doc.body.getBoundingClientRect().height);
-          de.style.overflow = was;
-          frame.style.height = h + 'px';
-          var bar = frame.contentWindow.innerWidth - doc.documentElement.clientWidth;
-          dialog.style.setProperty('--frame-scrollbar', Math.max(0, bar) + 'px');
-        };
-        fit();
-        var RO = frame.contentWindow.ResizeObserver || window.ResizeObserver;
-        if (RO) { sizer = new RO(fit); sizer.observe(doc.body); }
-        dialog.classList.add('is-loaded');
+        if (sizer) { sizer(); sizer = null; }
+        if (frame.getAttribute('src') === 'about:blank') return;
+        sizer = fitFrameToPage(frame, function (bar) { dialog.style.setProperty('--frame-scrollbar', bar + 'px'); });
+        if (sizer) dialog.classList.add('is-loaded');
       });
       dialog.addEventListener('close', function () {
-        if (sizer) { sizer.disconnect(); sizer = null; }
+        if (sizer) { sizer(); sizer = null; }
         frame.setAttribute('src', 'about:blank');
         frame.style.height = '';
         dialog.style.removeProperty('--frame-scrollbar');

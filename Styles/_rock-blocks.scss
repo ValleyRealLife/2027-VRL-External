@@ -192,6 +192,10 @@ html.is-framed :is(.site-alert, #utilbar, #siteHeader, .site-footer, .page-head,
 // The frame is the card: white, and a block's panel loses its own card
 // (border, shadow) so it isn't a box inside a box.
 html.is-framed body.site-body { background: var(--bg-elevated); }
+// Only as tall as its content (no sticky-footer column, _page.scss): the
+// pop-up sizes its frame to the page (theme.js fitFrameToPage), and a page
+// that fills the frame would never measure shorter than it
+html.is-framed .site-body > form { min-height: 0; }
 html.is-framed body.site-body main.page { padding-block: var(--space-sm); }
 html.is-framed #{$in} :is(.panel-block, .panel-default)#{$ok} { border: 0; border-radius: 0; background: none; box-shadow: none; }
 html.is-framed #{$in} :is(.panel-block, .panel-default) > :is(.panel-body, .panel-heading)#{$ok} { padding-inline: 0; }
