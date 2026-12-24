@@ -212,9 +212,9 @@
           {%- unless alreadySeen -%}
             {%- assign seenIds = seenIds | Append:'-' | Append:thisId -%}
             {%- assign eventCount = eventCount | Plus:1 %}
-            {%- comment -%} The event page (route events/{EventOccurrenceId}); an event's own Details URL wins, as on /next-steps/events {%- endcomment -%}
+            {%- comment -%} The event page (route next-steps/events/{EventOccurrenceId}); an event's own Details URL wins, as on /next-steps/events {%- endcomment -%}
             {%- assign eventUrl = item.EventItemOccurrence.EventItem.DetailsUrl | Default:'' -%}
-            {%- if eventUrl == '' %}{% capture eventUrl %}/events/{{ item.EventItemOccurrence.Id }}{% endcapture %}{% endif %}
+            {%- if eventUrl == '' %}{% capture eventUrl %}/next-steps/events/{{ item.EventItemOccurrence.Id }}{% endcapture %}{% endif %}
       <li>
         <a class="live-event" href="{{ eventUrl }}" target="_blank" rel="noopener">
           <img src="/GetImage.ashx?guid={{ item.EventItemOccurrence.EventItem.Photo.Guid }}&width=630&height=270&mode=crop" alt="{{ item.EventItemOccurrence.EventItem.Name | Escape }}" loading="lazy" width="630" height="270" />

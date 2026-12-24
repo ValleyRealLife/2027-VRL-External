@@ -9,7 +9,7 @@
                             checked
 
   The lead line under "Care" is the page's Description (Page Properties).
-  The button opens the same care dialog as the utility bar's Request care
+  The button opens the same care dialog as the utility bar's Prayer & Care
   link (data-care-trigger: theme.js "Care dialog", markup in UtilityBar.lava);
   without JavaScript it goes to the Request help form.
   No video yet: a photo stands in (heroImageGuid, a Rock image Guid). When

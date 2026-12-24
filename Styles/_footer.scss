@@ -35,6 +35,7 @@
 }
 .site-footer .mega__col { display: none; }
 .site-footer .today-line { display: inline-flex; margin-top: var(--space-md); }
+.site-footer .social { justify-content: center; }   // the social row, under Quick links (as the menu's aside)
 .site-footer .mega__aside { justify-items: center; width: 100%; }
 
 // Quick links (Footer.lava): the places we send people that aren't in the
@@ -110,7 +111,7 @@
   // columns' first line (as the menu's hours card); the footer doesn't grow
   .site-footer .mega__aside > .quick-links:first-child { margin-top: -2.15rem; }
   .site-footer .mega__visit h2 { margin-inline: 0; }
-  .site-footer .mega__address { justify-content: flex-start; }
+  .site-footer .mega__address, .site-footer .social { justify-content: flex-start; }
   .footer-watermark { margin-top: clamp(1rem, 4vw, 2rem); }
   .footer-watermark__pre { display: none; }
   .site-footer__brand { display: flex; }

@@ -57,7 +57,7 @@
   position: relative; z-index: 2;   // stays crisp above the mega scrim
   height: var(--nav-h);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;   // logo | actions (the links are hidden until $bp-nav)
   align-items: center;
   gap: var(--space-lg);
 }
@@ -100,6 +100,7 @@
 .nav__burger {
   display: inline-grid; place-items: center;
   width: 44px; height: 44px;
+  margin-right: -12px;   // the icon's lines, not the 44px tap area, end at the gutter, as the logo starts at it
   background: none; border: 0; color: var(--text);
 }
 .nav__cta { display: none; }

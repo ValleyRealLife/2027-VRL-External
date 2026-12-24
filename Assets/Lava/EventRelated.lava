@@ -15,7 +15,7 @@
       2. within the same number shared, the most viewed: page views of the detail page for that event
          in the last `viewDays` days, from Rock's Interaction table (the
          site's page-view interactions; the occurrence id is read from the
-         URL, /events/{id} or ?EventOccurrenceId={id})
+         URL, /next-steps/events/{id} or ?EventOccurrenceId={id})
       3. then the soonest
     The current event is left out; PromotionStart and approval apply as on
     the events page (Partials/EventVisibleOccurrences.lava). Same cards as
@@ -29,7 +29,7 @@
 {%- assign maxRelated = 6 -%}
 {%- assign viewDays = 60 -%}
 {%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}
-{%- assign detailsPageUrl = '/events' -%}
+{%- assign detailsPageUrl = '/next-steps/events' -%}
 
 {%- assign currentOccurrenceId = PageParameter.EventOccurrenceId | AsInteger | Default:0 -%}
 {%- assign detailPageId = 'Global' | Page:'Id' -%}

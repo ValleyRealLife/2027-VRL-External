@@ -1,7 +1,11 @@
 {%- comment -%}
-    VRL's social accounts, in order: the menus' icon row (PageNav.lava) and
+    VRL's social accounts, in order: the menus' and footer's icon row
+    (PageNav.lava, Footer.lava) and
     Discover VRL's "Can't make it?" rows (DiscoverVRL.lava). Change a link
     here and it changes everywhere.
+
+    Spotify's link is Rock's SpotifyLink global attribute (also read by
+    Location.lava and DiscoverVRL.lava): change it there.
 
     One "Name|icon|url" per line; no url leaves that one out. Icons:
     Partials/IconSprite.lava. Set `socialStyle` before the include:
@@ -14,7 +18,7 @@ Facebook|i-facebook|https://www.facebook.com/valleyreallife
 YouTube|i-youtube|https://www.youtube.com/valleyreallife
 Instagram|i-instagram|https://www.instagram.com/valleyreallife
 TikTok|i-tiktok|https://www.tiktok.com/@valleyreallife
-Spotify|i-spotify|https://open.spotify.com/user/k8evoauf6vm8sebec8ey4h0p2
+Spotify|i-spotify|{{ 'Global' | Attribute:'SpotifyLink','RawValue' | Trim }}
 {%- endcapture -%}
 {%- assign socialLines = socialSettings | Split:'
 ' -%}

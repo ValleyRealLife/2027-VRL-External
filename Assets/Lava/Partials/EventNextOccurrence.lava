@@ -1,6 +1,6 @@
 {% comment %}
     EVENT NEXT OCCURRENCE — outputs the id of a calendar event's next
-    occurrence (for a link to its detail page, /events/{id}), or nothing.
+    occurrence (for a link to its detail page, /next-steps/events/{id}), or nothing.
     The same rule as the event cards (Partials/EventPromo.lava): the event is
     active and approved, and the occurrence's next date is no more than 30
     minutes past; the soonest such occurrence wins.
@@ -11,7 +11,7 @@
         {%- assign nextOccItemId = 10 -%}   (the calendar event's id: Rock's Event Detail page)
         {%- capture dnaOccurrenceId %}{% include '~~/Assets/Lava/Partials/EventNextOccurrence.lava' %}{% endcapture -%}
         {%- assign dnaOccurrenceId = dnaOccurrenceId | Trim -%}
-        {%- if dnaOccurrenceId != '' %} … /events/{{ dnaOccurrenceId }} … {% endif -%}
+        {%- if dnaOccurrenceId != '' %} … /next-steps/events/{{ dnaOccurrenceId }} … {% endif -%}
 {% endcomment %}
 {%- assign nextOccItemId = nextOccItemId | AsInteger | Default:0 -%}
 {%- assign nextOccId = 0 -%}

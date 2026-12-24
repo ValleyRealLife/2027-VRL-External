@@ -18,7 +18,7 @@
     VRL DNA (the ink band): DNA, the class on what makes VRL distinct (The
     Journey is retired), and First Step Lunch for first-time guests, who are
     invited to DNA from there. Each button opens the event's next occurrence
-    (/events/{id}, Partials/EventNextOccurrence.lava); with none scheduled,
+    (/next-steps/events/{id}, Partials/EventNextOccurrence.lava); with none scheduled,
     the events list. SETTINGS below: the two calendar events' ids.
     Reader view: the whole page is ONE <article> marked as a schema.org Article,
     and .content-toc-scope carries itemprop="articleBody". Safari's Reader
@@ -34,11 +34,11 @@
 {%- assign nextOccItemId = dnaEventId -%}
 {%- capture dnaOccurrenceId %}{% include '~~/Assets/Lava/Partials/EventNextOccurrence.lava' %}{% endcapture -%}
 {%- assign dnaOccurrenceId = dnaOccurrenceId | Trim -%}
-{%- if dnaOccurrenceId != '' %}{% assign dnaUrl = '/events/' | Append:dnaOccurrenceId %}{% else %}{% assign dnaUrl = eventsUrl %}{% endif -%}
+{%- if dnaOccurrenceId != '' %}{% assign dnaUrl = '/next-steps/events/' | Append:dnaOccurrenceId %}{% else %}{% assign dnaUrl = eventsUrl %}{% endif -%}
 {%- assign nextOccItemId = firstStepEventId -%}
 {%- capture firstStepOccurrenceId %}{% include '~~/Assets/Lava/Partials/EventNextOccurrence.lava' %}{% endcapture -%}
 {%- assign firstStepOccurrenceId = firstStepOccurrenceId | Trim -%}
-{%- if firstStepOccurrenceId != '' %}{% assign firstStepUrl = '/events/' | Append:firstStepOccurrenceId %}{% else %}{% assign firstStepUrl = eventsUrl %}{% endif -%}
+{%- if firstStepOccurrenceId != '' %}{% assign firstStepUrl = '/next-steps/events/' | Append:firstStepOccurrenceId %}{% else %}{% assign firstStepUrl = eventsUrl %}{% endif -%}
 
 <article class="content-page beliefs" itemscope itemtype="https://schema.org/Article">
   <meta itemprop="headline" content="Our Beliefs">

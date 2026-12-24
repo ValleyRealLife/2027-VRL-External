@@ -147,6 +147,8 @@
                     <li><a href="https://unfinished.vrl.church" target="_blank" rel="noopener">Unfinished<span class="u-visually-hidden"> (opens in a new tab)</span> <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
                 </ul>
             </nav>
+            {%- comment -%} Our social accounts (Partials/SocialLinks.lava, shared with the menus) {%- endcomment %}
+            {% include '~~/Assets/Lava/Partials/SocialLinks.lava' %}
         </div>
     </div>
 </div>

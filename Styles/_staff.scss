@@ -4,11 +4,11 @@
 // pop-up: theme.js "Frame pop-up", .group-modal in Styles/_group-detail.scss).
 //
 //   .staff-photo       two transparent cut-outs of the person, the same size,
-//                      stacked: A (everyday) and B (the fun one). B crossfades
-//                      in on hover / keyboard focus (devices that hover), or a
-//                      tap on the detail page (.is-alt, theme.js). B arrives
-//                      before A leaves, so the two never ghost at half
-//                      strength. Both lift a touch, from the feet.
+//                      back to back: A (everyday) and B (the fun one). It turns to B
+//                      in on hover / keyboard focus (devices that hover), or on
+//                      the detail page by a tap, and once by itself when it
+//                      opens on a phone (.is-alt, theme.js). Reduced motion:
+//                      the photos just swap.
 //                      The source files are 934×1280 with headroom; the box
 //                      trims the top 140px, so B's can still clears it.
 //   .staff-grid        the cards: two across on a phone, as many as fit wider
@@ -84,25 +84,35 @@ $staff-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
   position: absolute; left: 0; bottom: 0;
   width: 100%; height: auto;
   pointer-events: none;   // the headroom rises over the card above; the card takes the hover and click
+  // The turn: two faces, back to back, each turned half way round from the
+  // other and hidden from behind; both turn the same way, so it reads as one
+  // photo. perspective() on each image, so nothing depends on a 3D parent.
+  // Seen from the feet, so the bottom edge stays flat on the name badge.
+  backface-visibility: hidden;
   transform-origin: 50% 100%;
-  transition: opacity 320ms var(--ease-out), transform 480ms var(--ease-out);
+  transform: perspective(1400px) rotateY(0deg);
+  transition: transform 560ms cubic-bezier(0.45, 0.05, 0.25, 1);
 }
-.staff-photo__img--alt { opacity: 0; transition-delay: 120ms, 0ms; }   // leaves after A is back
+.staff-photo__img--alt { transform: perspective(1400px) rotateY(-180deg); }
 
 @mixin staff-photo-alt {
-  .staff-photo__img { opacity: 0; transition-delay: 120ms, 0ms; transform: scale(1.03); }   // A leaves once B has arrived
-  .staff-photo__img--alt { opacity: 1; transition-delay: 0ms, 0ms; }
+  .staff-photo__img { transform: perspective(1400px) rotateY(180deg); transition-delay: 70ms; }   // a beat first, so a pointer just passing doesn't set it off
+  .staff-photo__img--alt { transform: perspective(1400px) rotateY(0deg); }
 }
 @media (hover: hover) {
-  .staff-card:is(:hover, :focus-within) .staff-photo,
-  .staff-photo[data-staff-photo]:hover { @include staff-photo-alt; }
+  // .is-hover-rest / .is-focus-rest: a card whose pop-up was opened goes back
+  // to A, and stays there until the pointer / focus has left it (theme.js
+  // "Frame pop-up", which returns focus to the card on close)
+  .staff-card:not(.is-hover-rest):hover .staff-photo,
+  .staff-card:not(.is-focus-rest):has(:focus-visible) .staff-photo,
+  .staff-photo[data-staff-photo]:not(.is-touch):hover { @include staff-photo-alt; }
 }
 .staff-photo.is-alt { @include staff-photo-alt; }
 .staff-photo[data-staff-photo] { cursor: pointer; }
 @media (hover: hover) { .staff-photo[data-staff-photo] { cursor: default; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .staff-photo__img { transition-duration: 1ms; transform: none !important; }
+  .staff-photo__img { transition: none; }   // no turn: an instant swap
 }
 
 // ---------------------------------------------------------------------------

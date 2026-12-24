@@ -67,8 +67,8 @@
 
   <!-- Verse + welcome: a centred feature (as Renew) -->
   <section class="content-feature" aria-label="Welcome to Care">
-    <blockquote class="content-verse content-verse--feature">
-      <p>Are you tired? Worn out? Burned out on religion? Come to me…</p>
+    <blockquote class="content-verse content-verse--feature content-verse--lines">
+      <p><span>Are you tired?</span> <span>Worn out?</span> <span>Burned out on religion?</span> <span>Come to me…</span></p>
       <cite>Matthew 11:28 (MSG)</cite>
     </blockquote>
     <p>Life brings seasons when we need someone to pray with us, listen to us, encourage us or lend a helping hand. VRL Care walks alongside you through life's challenges with the love, wisdom and compassion of Jesus.</p>

@@ -19,7 +19,7 @@
                       flipped: the large one on the right (the vrlimagebento
                       shortcode)
       Renew Groups    the groups and classes, hard-coded cards for now
-                      (group links go to the current site's lgdetail); the
+                      (group links go to the group detail page); the
                       hero's button jumps here (#renew-groups)
       Contact         renew@vrl.church and the staff with the Renew audience,
                       as the staff page's cards (the vrlministrycontact
@@ -96,35 +96,35 @@
   <ul class="content-gallery content-gallery--swipe" aria-label="Renew groups and classes">
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/GenesisProcessMen-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="https://www.vrl.church/lgdetail?GroupId=162387" data-card-link>Genesis Process for Men</a></h3>
+      <h3><a href="/next-steps/find-a-group/details?GroupId=162387" data-card-link>Genesis Process for Men</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/GenesisProcessWomen-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="https://www.vrl.church/lgdetail?GroupId=162389" data-card-link>Genesis Process for Women</a></h3>
+      <h3><a href="/next-steps/find-a-group/details?GroupId=162389" data-card-link>Genesis Process for Women</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/BetrayalAndBeyond-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="https://www.vrl.church/lgdetail?GroupId=105147" data-card-link>Betrayal &amp; Beyond</a></h3>
+      <h3><a href="/next-steps/find-a-group/details?GroupId=105147" data-card-link>Betrayal &amp; Beyond</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/PureDesire-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="https://www.vrl.church/lgdetail?GroupId=44270" data-card-link>Pure Desire Men</a></h3>
+      <h3><a href="/next-steps/find-a-group/details?GroupId=44270" data-card-link>Pure Desire Men</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/PureDesireStories-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="https://www.vrl.church/lgdetail?GroupId=162362" data-card-link>Pure Desire Women</a></h3>
+      <h3><a href="/next-steps/find-a-group/details?GroupId=162362" data-card-link>Pure Desire Women</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/DivorceCare-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="/events/620" data-card-link>DivorceCare</a></h3>
+      <h3><a href="/next-steps/events/620" data-card-link>DivorceCare</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/UntyingKnots-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="/events/614" data-card-link>Untying the Knots of the Heart</a></h3>
+      <h3><a href="/next-steps/events/614" data-card-link>Untying the Knots of the Heart</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/Mens12Steps-Thumb.jpg" alt="" loading="lazy">
-      <h3><a href="https://www.vrl.church/lgdetail?GroupId=88501" data-card-link>Men's 12-Step</a></h3>
+      <h3><a href="/next-steps/find-a-group/details?GroupId=88501" data-card-link>Men's 12-Step</a></h3>
     </li>
     <li class="content-gallery__item" data-card>
       <img src="/Content/RenewThumbs/Womens12Steps-Thumb.jpg" alt="" loading="lazy">

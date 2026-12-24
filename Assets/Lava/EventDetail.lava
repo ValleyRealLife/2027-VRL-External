@@ -1,7 +1,7 @@
 {% comment %}
     EVENT DETAIL — the Lava Template of Rock's "Calendar Event Item
     Occurrence Lava" block on the event detail page (route
-    events/{EventOccurrenceId}, InnerDefault, Main zone).
+    next-steps/events/{EventOccurrenceId}, InnerDefault, Main zone).
 
     Lava Template:      {% include '~~/Assets/Lava/EventDetail.lava' %}
     Set Page Title:     Yes (the page header shows the event's name)
@@ -53,7 +53,7 @@
 
 {%- if minutesToPromotion > 0 %}
 <div class="event-detail event-detail--pending">
-  <p>This event isn't available yet. Check back soon, or <a href="/events">see all events</a>.</p>
+  <p>This event isn't available yet. Check back soon, or <a href="/next-steps/events">see all events</a>.</p>
 </div>
 {%- else -%}
 

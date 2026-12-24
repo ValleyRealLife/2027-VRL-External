@@ -4,7 +4,7 @@
     Block content:            {% include '~~/Assets/Lava/UtilityBar.lava' %}
     Enabled Lava Commands:    RockEntity  (the account menu's pages)
 
-    Renders the links row (Request care · Give · Login, or the signed-in
+    Renders the links row (Prayer & Care · Give · Login, or the signed-in
     person's account menu) and the
     care <dialog>. Styled by Styles/_utility-bar.scss and _care-modal.scss;
     driven by Assets/Scripts/theme.js.
@@ -30,7 +30,7 @@
     <div class="utilbar__links">
         <a class="utilbar__link" href="/ministries/care" data-care-trigger>
             <svg width="15" height="15" aria-hidden="true"><use href="#i-lifebuoy"/></svg>
-            Request care
+            Prayer &amp; Care
         </a>
         <span class="utilbar__sep" aria-hidden="true"></span>
         <a class="utilbar__link open-merlin" href="/give" data-merlin-key="01JB2RYN938GRYZTXJKXWM9RV9" data-merlin-primary-color="#97ca41" data-merlin-on-demand>

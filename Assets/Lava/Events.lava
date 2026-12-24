@@ -47,8 +47,8 @@
 {%- assign maxFeatured = 12 -%}
 {%- assign maxAll = 120 -%}
 {%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}
-{%- comment -%} The detail page (route events/{EventOccurrenceId}); an event's own Details URL wins {%- endcomment -%}
-{%- assign detailsPageUrl = '/events' -%}
+{%- comment -%} The detail page (route next-steps/events/{EventOccurrenceId}); an event's own Details URL wins {%- endcomment -%}
+{%- assign detailsPageUrl = '/next-steps/events' -%}
 
 {%- comment -%} ===== VISIBLE OCCURRENCES: the shared CTEs (promotion gate, IsNew), as visibleOccSql ===== {%- endcomment -%}
 {%- capture visibleOccSql %}{% include '~~/Assets/Lava/Partials/EventVisibleOccurrences.lava' %}{% endcapture -%}

@@ -2,8 +2,8 @@
     TEST CHECKLIST — TEMPORARY, for the site review. The testers' task list,
     in one place for both spots that show it:
       - the Start Here page (StartHere.lava):      testListPlace 'page' (read only)
-      - the TEST THIS tab's panel on every page
-        (GiveSiteFeedback.lava):                  testListPlace 'panel'
+      - the "Test this" fly-out (ChecklistFlyout.lava,
+        kept for later, not on the site now):     testListPlace 'panel'
     Set testListPlace before the include:
       {% assign testListPlace = 'panel' %}{% include '~~/Assets/Lava/Partials/TestChecklist.lava' %}
 
@@ -29,7 +29,7 @@
     the next, and in the panel scrolls it into view. "Start over" clears
     them. Nothing is sent anywhere.
 
-    Self-contained like GiveSiteFeedback.lava: styles and script are here.
+    Self-contained like SiteReviewBug.lava: styles and script are here.
     The script runs once per page even if the list is shown twice.
 {% endcomment %}
 {%- capture testItems -%}

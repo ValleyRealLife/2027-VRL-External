@@ -1,0 +1,46 @@
+{% comment %}
+    CONTACT US — the details beside the contact form: phone, email, office
+    hours, addresses. Same information as the old vrl.church contact page.
+
+    Page:                     /about/contact-us, LeftSidebar layout
+    Block:                    HTML block, Sidebar 1 zone
+    Block content:            {% include '~~/Assets/Lava/ContactUs.lava' %}
+    Enabled Lava Commands:    none
+
+    The form is Rock's Workflow Entry block in the Main zone; its heading and
+    intro are the workflow's own.
+
+    The contact button in the corner of every page (ContactButton.lava) opens
+    this page in a pop-up, where the form comes first and these details follow
+    it (Styles/_contact.scss). Links to other pages of the site have
+    target="_top", so they leave the pop-up.
+
+    The office hours are typed here, as in Footer.lava and PageNav.lava:
+    change all three together.
+{% endcomment %}
+<aside class="content-aside contact-details" aria-labelledby="contact-details-title">
+  <h2 id="contact-details-title">Get in touch</h2>
+  <div class="content-aside__links">
+    <a class="row-link" href="tel:+15092320840"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-phone"/></svg></span><span class="row-link__label"><span class="u-visually-hidden">Call </span>(509) 232-0840</span></a>
+    <a class="row-link" href="mailto:hello@vrl.church"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-mail"/></svg></span><span class="row-link__label"><span class="u-visually-hidden">Email </span>hello@vrl.church</span></a>
+  </div>
+  <div class="contact-details__groups">
+    <div>
+      <h3 class="content-aside__group">Office hours</h3>
+      <p>Monday to Thursday<br />9:00am – 4:00pm</p>
+    </div>
+    <div>
+      <h3 class="content-aside__group">Visit</h3>
+      <p>1831 S. Barker Rd.<br />Spokane Valley, WA 99016</p>
+      <p><a class="text-cta" href="/about/location" target="_top">Map and directions <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
+    </div>
+    <div>
+      <h3 class="content-aside__group">Mail</h3>
+      <p>P.O. Box 397<br />Spokane Valley, WA 99016</p>
+    </div>
+    <div>
+      <h3 class="content-aside__group">Fax</h3>
+      <p>(509) 232-0848</p>
+    </div>
+  </div>
+</aside>

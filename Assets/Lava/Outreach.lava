@@ -78,7 +78,7 @@
   <div class="sermons-divider" id="local"><h2>Local outreach</h2></div>
 
   {%- comment -%} TODO: the Outreach team is reworking this copy; this is a shortened version of the current text until theirs arrives. {%- endcomment %}
-  <p class="content-standfirst">We support local ministries <strong>with prayer, finances and people</strong>: in schools, foster care, pregnancy, trafficking, poverty and refugee care. Volunteer with a partner, join a weekend drive, or be ready when a need comes up.</p>
+  <p class="content-standfirst">We support local ministries <strong>with prayer, finances and people</strong>: in schools, sports, poverty relief and refugee care. Volunteer with a partner, join a weekend drive, or be ready when a need comes up.</p>
 
   {%- if showPrayForSent %}
   <section aria-labelledby="out-sent">
@@ -126,28 +126,25 @@
 
     <aside class="content-aside" aria-labelledby="out-local-partners">
       <h2 id="out-local-partners">Our local partners</h2>
-      <h3 class="content-aside__group">Trafficking</h3>
-      <div class="row-links">
-        <a class="row-link" href="https://helpingcaptives.org" target="_blank" rel="noopener"><span class="row-link__label">Helping Captives</span><span class="row-link__chev">{{ extIcon }}</span></a>
-      </div>
+      {%- comment -%} The Outreach team's list (Dec 2026). TODO: links for the partners without one (LifeWise, HUB Sports Center, Upward Sports); then make each an <a class="row-link"> like the rest. {%- endcomment %}
       <h3 class="content-aside__group">Poverty</h3>
       <div class="row-links">
         <a class="row-link" href="https://www.uniongospelmission.org" target="_blank" rel="noopener"><span class="row-link__label">Union Gospel Mission</span><span class="row-link__chev">{{ extIcon }}</span></a>
-        <a class="row-link" href="https://www.familypromiseofspokane.org/" target="_blank" rel="noopener"><span class="row-link__label">Family Promise of Spokane</span><span class="row-link__chev">{{ extIcon }}</span></a>
         <a class="row-link" href="http://partnersinw.org/" target="_blank" rel="noopener"><span class="row-link__label">Partners INW</span><span class="row-link__chev">{{ extIcon }}</span></a>
-      </div>
-      <h3 class="content-aside__group">Foster, adoption &amp; family</h3>
-      <div class="row-links">
-        <a class="row-link" href="https://embracewa.org" target="_blank" rel="noopener"><span class="row-link__label">Embrace Washington</span><span class="row-link__chev">{{ extIcon }}</span></a>
       </div>
       <h3 class="content-aside__group">Schools</h3>
       <div class="row-links">
-        <a class="row-link" href="https://www.vrl.church/page/1209?OpportunityId=79"><span class="row-link__label">Central Valley Schools: volunteer</span><span class="row-link__chev">{{ extIcon }}</span></a>
+        <a class="row-link" href="/next-steps/volunteer/detail?OpportunityId=79"><span class="row-link__label">Central Valley Schools: volunteer</span><span class="row-link__chev"><svg width="18" height="18" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></a>
+        <div class="row-link"><span class="row-link__label">LifeWise</span></div>
+      </div>
+      <h3 class="content-aside__group">Sports</h3>
+      <div class="row-links">
+        <div class="row-link"><span class="row-link__label">HUB Sports Center</span></div>
+        <div class="row-link"><span class="row-link__label">Upward Sports</span></div>
       </div>
       <h3 class="content-aside__group">Refugees</h3>
       <div class="row-links">
         <a class="row-link" href="https://worldrelief.org/spokane/" target="_blank" rel="noopener"><span class="row-link__label">World Relief Spokane</span><span class="row-link__chev">{{ extIcon }}</span></a>
-        <a class="row-link" href="https://thriveint.org/spokane-thrive-center" target="_blank" rel="noopener"><span class="row-link__label">Thrive Spokane</span><span class="row-link__chev">{{ extIcon }}</span></a>
       </div>
     </aside>
   </div>
@@ -155,7 +152,7 @@
   <!-- ===== GLOBAL: a summary; the detail is on the two subpages ===== -->
   <div class="sermons-divider" id="global"><h2>Global outreach</h2></div>
 
-  <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>, coming alongside local leaders to make disciples who make disciples.</p>
+  <p class="content-standfirst">VRL focuses on <strong>community development that leads to church planting</strong>, coming alongside indigenous leaders to make disciples who make disciples.</p>
 
   <!-- Global: photos with Global Opportunities under them, Global Partners beside
        (as Local). Phones: photos, Partners, then Opportunities full width -->

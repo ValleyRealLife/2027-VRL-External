@@ -76,7 +76,7 @@
     band (and for the days filter), its date and time, the group's
     description (or the start of the event's Description, else its Summary),
     always At VRL, childcare from the group's HasChildcare (as Life Groups),
-    no Full, and "View event" to the event page (/events/{occurrence}), not
+    no Full, and "View event" to the event page (/next-steps/events/{occurrence}), not
     the pop-up. The group must be active and public too, so it can be
     switched off on its own.
     LifeGroupAffinity isn't used (by any card) yet.
@@ -89,9 +89,9 @@
 {%- assign groupTypeId = 25 -%}
 {%- assign showFullGroups = false -%}{%- comment -%} true: full groups show, marked Full {%- endcomment -%}
 {%- assign groupDetailUrl = '/next-steps/find-a-group/details' -%}
-{%- comment -%} Event groups (EVENT GROUPS above): their group type, and the event page (route events/{EventOccurrenceId}) {%- endcomment -%}
+{%- comment -%} Event groups (EVENT GROUPS above): their group type, and the event page (route next-steps/events/{EventOccurrenceId}) {%- endcomment -%}
 {%- assign eventGroupTypeId = 129 -%}
-{%- assign eventDetailUrl = '/events' -%}
+{%- assign eventDetailUrl = '/next-steps/events' -%}
 {%- assign todayInt = 'Now' | Date:'yyyyMMdd' | AsInteger -%}
 {%- assign colorByGroupType = true -%}{%- comment -%} false: every band is neutral grey (keep LifeGroupDetails.lava's the same) {%- endcomment -%}
 

@@ -10,7 +10,7 @@
       eventsMax   how many (default 9)
 
     Each event: OccurrenceId, Name, Start (ISO, Rock's local time), IsNew,
-    Url (the event's Details URL, or /events/{OccurrenceId}), Teaser (the
+    Url (the event's Details URL, or /next-steps/events/{OccurrenceId}), Teaser (the
     summary, else the start of the description: may hold HTML, so
     StripHtml it), Photo (BinaryFile Guid, or the fallback photo), Affinity
     (the first other audience, or none).
@@ -25,7 +25,7 @@ SELECT (
         ei.[Name],
         CONVERT(varchar(19), eio.[NextStartDateTime], 126) AS [Start],
         eio.[IsNew],
-        COALESCE(NULLIF(LTRIM(RTRIM(ei.[DetailsUrl])), ''), '/events/' + CAST(eio.[Id] AS varchar(12))) AS [Url],
+        COALESCE(NULLIF(LTRIM(RTRIM(ei.[DetailsUrl])), ''), '/next-steps/events/' + CAST(eio.[Id] AS varchar(12))) AS [Url],
         LEFT(COALESCE(NULLIF(LTRIM(RTRIM(ei.[Summary])), ''), ei.[Description], ''), 600) AS [Teaser],
         LOWER(CAST(COALESCE(bf.[Guid], 'ea573748-2354-4f4a-875d-b8d2dfa30e5d') AS varchar(36))) AS [Photo],
         (

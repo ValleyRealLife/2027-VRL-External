@@ -32,7 +32,7 @@
                  (calendarId), active and approved, with an occurrence still
                  listed (Partials/EventVisibleOccurrences.lava: today or
                  later, past its PromotionStart). Matches the name, Summary
-                 and Description. Links to the next occurrence, /events/{id}.
+                 and Description. Links to the next occurrence, /next-steps/events/{id}.
                  (Groups aren't searched: Life Groups have the group finder.)
       Staff      the Staff content channel (OurStaff.lava, every item).
                  Matches the name, StaffRole and StaffTeam. Links to the staff
@@ -53,7 +53,7 @@
 {%- assign messagesChannelId = 5 -%}
 {%- assign seriesChannelId = 4 -%}
 {%- assign perGroup = 8 -%}
-{%- assign eventDetailUrl = '/events' -%}
+{%- assign eventDetailUrl = '/next-steps/events' -%}
 {%- assign staffUrl = '/about/our-staff' -%}
 {%- assign seriesUrlBase = '/sermons/previous-messages/' -%}
 {%- assign allSeriesUrl = '/sermons/previous-messages' -%}

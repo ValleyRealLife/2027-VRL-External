@@ -66,7 +66,7 @@
 {%- comment -%} ===== FIRST STEP LUNCH =====
   The event card (Partials/EventPromo.lava, as MSM and HSM on Students and
   Rooted on Life Groups): the event's photo over a frosted bar with its next
-  date and Save your seat, the whole card linking to /events/{id}. It shows
+  date and Save your seat, the whole card linking to /next-steps/events/{id}. It shows
   while the event is scheduled: active, approved, and a next date of today
   or later.
   firstStepEventId is the calendar event (Event Detail in Rock admin); the
@@ -120,7 +120,12 @@
       <p class="content-kicker">A Sunday at VRL</p>
       <h2 id="dv-service">Not your traditional church service</h2>
       <p>The music is upbeat and contemporary, and you may even recognize a song or two. Sometimes we're loud, and we guarantee you won't fall asleep.</p>
-      <p>Come early and grab some free coffe on your way in. Drinks are welcome in the auditorium, so bring yours along and settle in for worship.</p>
+      <p>Come early and grab some free coffee on your way in. Drinks are welcome in the auditorium, so bring yours along and settle in for worship.</p>
+      {%- comment -%} Spotify: the SpotifyLink global attribute, as Partials/SocialLinks.lava; empty leaves it out {%- endcomment %}
+      {%- assign spotifyUrl = 'Global' | Attribute:'SpotifyLink','RawValue' | Trim %}
+      {%- if spotifyUrl != '' %}
+      <p><a class="text-cta" href="{{ spotifyUrl }}" target="_blank" rel="noopener">Listen to our worship playlists<span class="u-visually-hidden"> on Spotify (opens in a new tab)</span> <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></p>
+      {%- endif %}
     </div>
     <div class="content-split__media">
       <figure class="content-photo"><img src="/GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ serviceImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
@@ -179,7 +184,7 @@
     <div class="content-split__text">
       <p class="content-kicker">Questions? Start here</p>
       <h2 id="dv-connecting">Connecting Point</h2>
-      <p>Still have questions when you arrive? Stop by Connecting Point in the lobby. You'll find a friendly person to answer them and help you find your next step.</p>
+      <p>Still have questions when you arrive? Stop by Connecting Point in the lobby, where a friendly face will be happy to answer your questions and help you take your next step.</p>
     </div>
     <div class="content-split__media">
       <figure class="content-photo"><img src="/GetImage.ashx?guid={{ connectingImageGuid }}&amp;w=1200" srcset="/GetImage.ashx?guid={{ connectingImageGuid }}&amp;w=800 800w, /GetImage.ashx?guid={{ connectingImageGuid }}&amp;w=1200 1200w" sizes="(min-width: 900px) 50vw, 100vw" alt="" loading="lazy" decoding="async"></figure>
@@ -215,7 +220,9 @@
     <div class="content-split__text">
       <p class="content-kicker">For newcomers</p>
       <h2 id="dv-lunch">Lunch is on us</h2>
-      <p>Grab a plate, meet some new friends, and hear from our team about what we believe, what we're passionate about, how VRL is led and where we believe God is leading our church. By the end, you'll know where you can plug in and what your next step might be.</p>
+      {%- comment -%} The First Step event's own description (Rock, event firstStepEventId), less its date line: keep the two the same {%- endcomment %}
+      <p>New to Valley Real Life? First Step is the best place to start. Over lunch, you'll connect with others, hear our story, and learn what we believe and where we're headed as a church. Most of all, you'll discover how following Jesus was never meant to be done alone, and what your next step could be.</p>
+      <p>No pressure and no test. Just good food, good conversation, and a chance to get to know your VRL family.</p>
       <dl class="content-times">
         <div><dt>First Sundays</dt><dd>12:30pm, about an hour</dd></div>
         <div><dt>Bring the kids</dt><dd>Childcare provided</dd></div>

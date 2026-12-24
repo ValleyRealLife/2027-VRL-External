@@ -885,6 +885,10 @@
 .content-verse--feature { margin: 0 0 var(--space-xl); padding: 0; border: 0; text-align: center; }
 .content-verse--feature p { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; text-wrap: balance; }
 .content-verse--feature cite { margin-top: var(--space-md); }
+// --lines: each phrase (a <span>) on its own line; sized so a line of about
+// 23 characters ("Burned out on religion?", Care) fits on a phone
+.content-verse--lines p { font-size: clamp(1.375rem, 7.2vw, 3.5rem); }
+.content-verse--lines p > span { display: block; }
 .content-verse--feature::after { content: ""; display: block; width: 3rem; height: 4px; margin: var(--space-lg) auto 0; border-radius: var(--radius-pill); background: var(--brand); }
 
 // Feature: a centred statement (a verse, a short welcome) with room around it

@@ -559,6 +559,40 @@
     link.click();
   });
 
+  // --- Outside links open in a new tab ---------------------------------------------
+  // Any link that leaves vrl.church, whether it's in a template or typed into
+  // Rock. Links on the page are set up now, and later ones (search results,
+  // postbacks) on focus or click. Screen readers hear "(opens in a new tab)"
+  // when the link doesn't already say it. Left alone: vrl.church and its
+  // subdomains, downloads, email/phone/text links, Rock's admin tools, and any
+  // link with its own target (target="_self" keeps an outside link in this tab).
+  var ADMIN_UI = '#cms-admin-footer, .zone-configuration, .block-configuration, .modal, [contenteditable="true"]';
+  var isOutside = function (link) {
+    if (!/^https?:$/.test(link.protocol) || link.hasAttribute('download')) return false;
+    var host = link.hostname.toLowerCase();
+    return host !== location.hostname && !/(^|\.)vrl\.church$/.test(host);
+  };
+  var openInNewTab = function (link) {
+    if (!isOutside(link) || link.closest(ADMIN_UI)) return;
+    if (!link.getAttribute('target')) link.target = '_blank';
+    if (link.target !== '_blank') return;
+    link.relList.add('noopener');
+    var name = link.getAttribute('aria-label');
+    if (/new (tab|window)/i.test((name || '') + link.textContent)) return;
+    if (name) { link.setAttribute('aria-label', name + ' (opens in a new tab)'); return; }
+    var note = document.createElement('span');
+    note.className = 'u-visually-hidden';
+    note.textContent = ' (opens in a new tab)';
+    link.appendChild(note);
+  };
+  document.querySelectorAll('a[href]').forEach(openInNewTab);
+  ['focusin', 'click'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var link = e.target.closest && e.target.closest('a[href]');
+      if (link) openInNewTab(link);
+    }, true);
+  });
+
   // --- Events rail arrows (.events__rail-wrap: Events.lava, Kids, Students, EventRelated) -----
   // The prev/next buttons scroll the rail one card; each disables at its end.
   document.querySelectorAll('.events__rail-wrap').forEach(function (wrap) {
@@ -1170,7 +1204,8 @@
   // data-staff-modal="<key>" (the staff page's cards) or
   // data-volunteer-modal="<OpportunityId>" (the volunteer page's lists) opens its
   // page (LifeGroupDetails.lava / OurStaffDetail.lava /
-  // VolunteerOpportunityDetail.lava, Blank layout) in an iframe inside
+  // VolunteerOpportunityDetail.lava, Blank layout; data-contact-modal: the
+  // Contact Us page, from ContactButton.lava) in an iframe inside
   // a <dialog>, instead of leaving the page. The iframe is same-origin, so it's
   // sized to its page (and re-sized as the card flips or the form posts back)
   // up to the screen's height (CSS max-height); past that, the page scrolls
@@ -1186,7 +1221,8 @@
     var kinds = [
       { attr: 'data-group-modal', param: 'group', label: 'Group details', clean: /[^0-9]/g },
       { attr: 'data-staff-modal', param: 'staff', label: 'Staff details', clean: /[^a-z0-9-]/g },
-      { attr: 'data-volunteer-modal', param: 'opportunity', label: 'Volunteer opportunity', clean: /[^0-9]/g }
+      { attr: 'data-volunteer-modal', param: 'opportunity', label: 'Volunteer opportunity', clean: /[^0-9]/g },
+      { attr: 'data-contact-modal', param: 'contact', label: 'Contact us', clean: /[^a-z]/g }
     ];
     var dialog = null, frame = null, sizer = null, lastLink = null, kind = kinds[0];
     var setParam = function (id) {
@@ -1219,6 +1255,7 @@
         document.body.classList.remove('is-locked');
         setParam(null);
         if (lastLink && document.contains(lastLink)) lastLink.focus({ preventScroll: true });
+        wakePhoto(lastLink);
       });
       dialog.addEventListener('click', function (e) {
         if (e.target.closest('[data-group-modal-close]')) { dialog.close(); return; }
@@ -1229,6 +1266,7 @@
     var open = function (link, k) {
       if (!dialog) build();
       lastLink = link;
+      restPhoto(link);
       kind = k;
       dialog.classList.remove('is-loaded');
       dialog.setAttribute('aria-label', k.label);
@@ -1240,6 +1278,23 @@
       dialog.showModal();
       dialog.querySelector('[data-group-modal-close]').focus();
       setParam(link.getAttribute(k.attr));
+    };
+    // A staff card goes back to its A photo once clicked, and stays on it when
+    // the pop-up closes, until the pointer / focus leaves the card (_staff.scss)
+    var restPhoto = function (link) {
+      var card = link.closest('.staff-card');
+      if (card) card.classList.add('is-hover-rest', 'is-focus-rest');
+    };
+    var wakePhoto = function (link) {
+      var card = link && link.closest('.staff-card');
+      if (!card) return;
+      var wake = function (cls) { return function () { card.classList.remove(cls); }; };
+      if (card.contains(document.activeElement)) card.addEventListener('focusout', wake('is-focus-rest'), { once: true });
+      else card.classList.remove('is-focus-rest');
+      setTimeout(function () {   // once the browser has worked out what's under the pointer again
+        if (card.matches(':hover')) card.addEventListener('pointerleave', wake('is-hover-rest'), { once: true });
+        else card.classList.remove('is-hover-rest');
+      }, 150);
     };
     var supported = typeof HTMLDialogElement === 'function';
     document.addEventListener('click', function (e) {
@@ -1274,11 +1329,40 @@
     });
   }
 
-  // --- Staff photo, tap to swap ([data-staff-photo]: StaffDetail.lava) ----------------
-  // Devices that hover swap to the fun photo on hover (CSS); a tap toggles it.
-  document.addEventListener('click', function (e) {
-    var photo = e.target.closest('[data-staff-photo]');
-    if (photo && !window.matchMedia('(hover: hover)').matches) photo.classList.toggle('is-alt');
+  // --- Staff photo, tap to swap ([data-staff-photo]: OurStaffDetail.lava) -------------
+  // A mouse swaps to the fun photo on hover (CSS); a finger tap toggles it. The
+  // tap goes by the touch itself, not (hover: hover): some Android phones claim
+  // to hover. .is-touch turns the CSS hover off, which a tap would leave stuck on.
+  // On a phone the photo also swaps by itself once when the page (or its pop-up)
+  // opens: A for a second, B for a moment, back to A. A tap takes over from it;
+  // skipped with reduced motion, or when the person has only the one photo.
+  document.querySelectorAll('[data-staff-photo]').forEach(function (photo) {
+    var imgs = photo.querySelectorAll('.staff-photo__img');
+    if (imgs.length < 2 || imgs[0].src === imgs[1].src) return;
+    var timer = null, touch = false, done = false;
+    photo.addEventListener('pointerdown', function (e) {
+      touch = e.pointerType !== 'mouse';
+      photo.classList.toggle('is-touch', touch);
+    });
+    photo.addEventListener('click', function () {
+      done = true;
+      clearTimeout(timer);
+      if (touch) photo.classList.toggle('is-alt');
+    });
+    var phone = navigator.maxTouchPoints > 0 &&
+      (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.innerWidth < 600);
+    if (!phone || reduced.matches) return;
+    var intro = function () {
+      if (done) return;
+      timer = setTimeout(function () {
+        photo.classList.add('is-alt');
+        timer = setTimeout(function () { photo.classList.remove('is-alt'); }, 1700);   // the turn takes 0.6s of it
+      }, 1000);
+    };
+    var whenLoaded = function () {   // both photos in, so the swap never shows a blank
+      if (imgs[1].complete) { if (imgs[1].naturalWidth) intro(); } else imgs[1].addEventListener('load', intro, { once: true });
+    };
+    if (document.readyState === 'complete') whenLoaded(); else window.addEventListener('load', whenLoaded, { once: true });
   });
 
   // --- Group details ([data-group-detail]: LifeGroupDetails.lava) -------------------

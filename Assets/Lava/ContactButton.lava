@@ -1,0 +1,17 @@
+{% comment %}
+    CONTACT BUTTON — a round button fixed to the bottom right of every page.
+    Opens the Contact Us page (/about/contact-us) in the site's frame pop-up
+    (theme.js "Frame pop-up", data-contact-modal). A real link, so without
+    JavaScript, or with Ctrl/⌘-click, it goes to the page itself.
+
+    Block:                    an HTML block at the site level
+    Block content:            {% include '~~/Assets/Lava/ContactButton.lava' %}
+    Enabled Lava Commands:    none
+
+    Not shown on the Contact Us page itself, inside pop-ups or when printing.
+    Styles/_contact.scss.
+{% endcomment %}
+<a class="contact-button" href="/about/contact-us" title="Contact us" aria-haspopup="dialog" data-contact-modal="open">
+  <svg width="26" height="26" aria-hidden="true"><use href="#i-message-question"/></svg>
+  <span class="u-visually-hidden">Contact us</span>
+</a>

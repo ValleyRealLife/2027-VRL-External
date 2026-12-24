@@ -11,8 +11,8 @@
     guest. Barker is the one campus (Riverside was already hidden on the old
     page). Service times and which services stream come from the Rock
     schedules (Partials/ServiceTimesText.lava, as the menu and footer). Student nights
-    from their event pages: Middle School Wednesdays 6:30–8pm (/events/618),
-    High School Sundays 6–8pm (/events/617). The old page's MIDWEEK is retired.
+    from their event pages: Middle School Wednesdays 6:30–8pm (/next-steps/events/618),
+    High School Sundays 6–8pm (/next-steps/events/617). The old page's MIDWEEK is retired.
 
     Sections (the title and intro line are the page header's, from Page
     Properties, so the content starts with the visit card):
@@ -43,7 +43,7 @@
 {%- comment -%}
   Student nights in the Students tile: event occurrence id ^ the label above
   its name, in order. Each row is the event's photo, name and next date
-  (from Rock), linked to /events/{id}. An inactive or missing one is skipped.
+  (from Rock), linked to /next-steps/events/{id}. An inactive or missing one is skipped.
 {%- endcomment -%}
 {%- assign studentEvents = '618^Middle school|617^High school' -%}
 {%- assign fallbackImageGuid = 'ea573748-2354-4f4a-875d-b8d2dfa30e5d' -%}
@@ -78,11 +78,16 @@
       <h2 id="loc-online">Can't make it?</h2>
       {%- assign serviceTimesFormat = 'stream' %}
       <p>{% include '~~/Assets/Lava/Partials/ServiceTimesText.lava' %}, and every message is online afterward.</p>
-      <nav class="content-aside__links" aria-label="Watch online">
+      <nav class="content-aside__links" aria-label="Watch and follow online">
         <a class="row-link" href="/sermons/live"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg></span><span class="row-link__label">Watch live</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="/sermons/previous-messages"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-microphone"/></svg></span><span class="row-link__label">Previous messages</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="https://www.youtube.com/c/ValleyRealLife" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-youtube"/></svg></span><span class="row-link__label">YouTube</span><span class="row-link__chev">{{ chevron }}</span></a>
         <a class="row-link" href="https://www.facebook.com/valleyreallife" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-facebook"/></svg></span><span class="row-link__label">Facebook</span><span class="row-link__chev">{{ chevron }}</span></a>
+        {%- comment -%} Spotify: the SpotifyLink global attribute, as Partials/SocialLinks.lava; empty leaves it out {%- endcomment %}
+        {%- assign spotifyUrl = 'Global' | Attribute:'SpotifyLink','RawValue' | Trim %}
+        {%- if spotifyUrl != '' %}
+        <a class="row-link" href="{{ spotifyUrl }}" target="_blank" rel="noopener"><span class="row-link__icon"><svg width="20" height="20" aria-hidden="true"><use href="#i-spotify"/></svg></span><span class="row-link__label">Spotify</span><span class="row-link__chev">{{ chevron }}</span></a>
+        {%- endif %}
       </nav>
     </aside>
 
@@ -149,7 +154,7 @@
             <img class="content-event__thumb" src="/GetImage.ashx?guid={{ evPhotoGuid }}&amp;w=320&amp;h=180&amp;mode=crop" alt="" loading="lazy">
             <div class="content-event__body">
               <p class="content-event__label">{{ occLabel }}</p>
-              <h4 class="content-event__title"><a href="/events/{{ occId }}" data-card-link>{{ ev.Name }}</a></h4>
+              <h4 class="content-event__title"><a href="/next-steps/events/{{ occId }}" data-card-link>{{ ev.Name }}</a></h4>
               {%- if eventitemoccurrence.NextStartDateTime %}
               <p class="content-event__meta"><svg width="14" height="14" aria-hidden="true"><use href="#i-clock"/></svg> Next: {{ eventitemoccurrence.NextStartDateTime | Date:'ddd, MMM d · h:mm tt' }}</p>
               {%- endif %}

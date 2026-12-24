@@ -2,7 +2,7 @@
     START HERE — TEMPORARY, for the site review. The page testers land on
     first (new.vrl.church/start): two notes (test on a computer and a phone;
     don't bookmark), what we're testing for, the tasks to read (the list is
-    shared with the TEST THIS tab: Partials/TestChecklist.lava), how to report
+    Partials/TestChecklist.lava), how to report
     a problem (three screenshots that open bigger on a click), then a bar
     fixed to the bottom with "Start testing" (the home page).
 
@@ -14,11 +14,11 @@
     The screenshots are Assets/Images/Testing/*.png. If you replace one,
     bump ?v= below (assets are cached for a year).
 
-    The bug button and its once-a-day welcome (GiveSiteFeedback.lava) don't
+    The bug button and its once-a-day welcome (SiteReviewBug.lava) don't
     appear here: they're a site-level block, which the Blank layout doesn't
     render (and that file skips Blank-layout pages anyway).
 
-    Self-contained on purpose, like GiveSiteFeedback.lava: its styles and
+    Self-contained on purpose, like SiteReviewBug.lava: its styles and
     script are in this file, not in the theme's Sass or theme.js (it uses the
     theme's tokens and btn classes). To remove it, delete the page and this
     file (and Assets/Images/Testing). Nothing else refers to it.
@@ -75,7 +75,7 @@
 
       <section class="start-section" aria-labelledby="start-try">
         <h2 class="start-section__title" id="start-try">Try these</h2>
-        <p class="start-section__intro">Once you start, the <strong>Test this</strong> tab on the left of every page has this list, so you can tick tasks off as you go. Log in first so you can tick them all.</p>
+        <p class="start-section__intro">A few things to try as you explore. Some of them need you to be logged in.</p>
         {%- assign testListPlace = 'page' %}
         {% include '~~/Assets/Lava/Partials/TestChecklist.lava' %}
       </section>

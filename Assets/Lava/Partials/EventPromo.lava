@@ -2,7 +2,7 @@
     EVENT PROMO — one event as a card (.content-promo, Styles/_content.scss):
     its photo (a logo or title graphic, never cropped) over a frosted bar (a
     blurred copy of the photo behind it) with its next date and a button, the
-    whole card linking to /events/{id}. Used for Rooted on Life Groups,
+    whole card linking to /next-steps/events/{id}. Used for Rooted on Life Groups,
     MSM/HSM on Students and First Step Lunch on Discover VRL.
 
     Needs RockEntity on the calling block. Set, then include:
@@ -11,7 +11,7 @@
         {% assign promoButtonText = 'Sign up for Rooted' %}   (optional)
         {% include '~~/Assets/Lava/Partials/EventPromo.lava' %}
 
-      promoOccurrenceId  the event occurrence id (as in /events/{id})
+      promoOccurrenceId  the event occurrence id (as in /next-steps/events/{id})
       promoEventItemId   OR the calendar event's id (Rock's Event Detail
                          page); the card then uses whichever of its
                          occurrences is next. Wins over promoOccurrenceId,
@@ -68,7 +68,7 @@
     {%- endif %}
     <div class="content-promo__bar">
       <dl class="content-promo__when"><dt>Next</dt><dd>{{ eventitemoccurrence.NextStartDateTime | Date:'dddd, MMMM d' }}</dd></dl>
-      <a class="btn btn--primary" href="/events/{{ promoOccurrenceId }}" data-card-link>{{ promoButtonText }}</a>
+      <a class="btn btn--primary" href="/next-steps/events/{{ promoOccurrenceId }}" data-card-link>{{ promoButtonText }}</a>
     </div>
   </div>
     {%- endif -%}

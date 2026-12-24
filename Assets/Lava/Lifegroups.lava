@@ -139,7 +139,7 @@
 {%- comment -%} ===== ROOTED =====
   "New to Life Groups?": Rooted, the place to start, from its event
   occurrence: its photo (the Rooted logo) as a card with the next date and
-  a sign-up button, the whole card linking to /events/{id}
+  a sign-up button, the whole card linking to /next-steps/events/{id}
   (Assets/Lava/Partials/EventPromo.lava).
   Shown only while it's scheduled: the event is active and approved and has
   a next date of today or later (as the events list). Otherwise
