@@ -109,6 +109,9 @@ $ok: ':where(#{$not-admin})';
 // Narrower side padding than the footer row (this selector outranks it): the labels fit the sidebar on one line
 #{$in} .schedule-toolbox-action-buttons > .btn.btn-block#{$ok} { padding-inline: var(--space-md); }
 
+// My Schedule's messages (No upcoming schedules): dark type on the grey tint, not Rock's blue on blue
+#{$in} [class*="schedule-toolbox"] .alert-info#{$ok} { border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
+
 // The form's footer row (Save / Cancel …): under a hairline. Phones split the row.
 #{$in} .actions#{$ok} {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs);

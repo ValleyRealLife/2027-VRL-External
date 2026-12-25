@@ -32,8 +32,31 @@
 // Detail Lava, has nothing else to show then) and theme.js puts the
 // sidebar's message in its place
 body:has(template[data-toolbox-empty]) .group-detail-lava .alert-warning { display: none; }
-.group-toolbox .alert { margin: 0; }
+.group-toolbox .alert { margin: 0; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-lg); font-size: 0.9375rem; font-weight: 600; line-height: 1.5; }
+// Dark type on a pale tint (Rock's is orange on tan)
+.group-toolbox .alert-warning { background: oklch(0.95 0.05 80); color: var(--text); }
+.group-toolbox .alert-danger { background: oklch(0.95 0.03 25); color: oklch(0.42 0.15 25); }
 .group-toolbox small { font-size: 0.8125rem; color: var(--text-secondary); }
+
+// The small buttons (Edit group, Add Member, Email / Text Roster): the site's
+// small pills (.pill-btn, as My Account's), not Rock's btn-sm type
+.group-toolbox .btn.btn-sm {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45em;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem; font-weight: 800; line-height: 1.5;
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  text-decoration: none; white-space: nowrap;
+}
+
+// Edit group and a member's Edit: Rock shows their forms in place of all of
+// this, with no panel around them; give them the tile, as Add Member's has
+.group-detail-lava :is([id$="_pnlGroupEdit"], [id$="_pnlEditGroupMember"]) {
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
 
 // Small caps labels (as the tile titles); a count after one is muted
 .group-toolbox__label {
@@ -62,13 +85,14 @@ body:has(template[data-toolbox-empty]) .group-detail-lava .alert-warning { displ
   margin: 0; padding-top: var(--space-md);
   border-top: 1px solid var(--border-subtle);
 }
-.group-toolbox__facts dt {
+// `dl.…` (0,1,2): core.css's `dl:not(.dl-horizontal) dt` (light grey, regular) would win otherwise
+dl.group-toolbox__facts dt {
   margin: 0 0 0.2rem;
   font-size: 0.6875rem; font-weight: 800; line-height: 1.3;
-  letter-spacing: var(--tracking-wider); text-transform: uppercase;
-  color: var(--text-muted);
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text-secondary);
 }
-.group-toolbox__facts dd { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); }
+dl.group-toolbox__facts dd { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); }
 .group-toolbox__fact--leaders { grid-column: 1 / -1; }   // its own row: names and roles don't wrap in a narrow cell
 .group-toolbox__fact--leaders:not(:has(li)) { display: none; }
 .group-toolbox__leaders { display: flex; flex-wrap: wrap; gap: 0.3rem var(--space-lg); margin: 0; padding: 0; list-style: none; }

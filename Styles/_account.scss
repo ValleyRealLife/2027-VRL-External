@@ -271,14 +271,16 @@
   font-size: 0.75rem;
 }
 .request-card__dates > div { display: flex; justify-content: space-between; gap: var(--space-sm); }
-.request-card__dates dt { color: var(--text-muted); font-weight: 500; }
+// `dl.…` (0,1,2): core.css's `dl:not(.dl-horizontal) dt` (14px light grey) would win otherwise
+dl.request-card__dates dt { margin: 0; font-size: inherit; color: var(--text-secondary); font-weight: 600; }
 .request-card__dates dd { margin: 0; color: var(--text-secondary); text-align: right; }
 
 // ---------------------------------------------------------------------------
 // Communication: the subscribed lists as chips, grouped by channel
 // ---------------------------------------------------------------------------
 .account-lists { display: grid; gap: var(--space-sm); align-self: stretch; margin: 0; }
-.account-lists dt {
+dl.account-lists dt {   // over core.css, as the request dates above
+  margin: 0;
   font-size: 0.6875rem; font-weight: 800;
   letter-spacing: var(--tracking-wide); text-transform: uppercase;
   color: var(--text-secondary);

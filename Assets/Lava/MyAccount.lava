@@ -447,7 +447,8 @@ ORDER BY a.[Key], g.[Order], g.Name
           </p>
           <dl class="request-card__dates">
             <div><dt>Requested</dt><dd>{{ request.CreatedDateTime | Date:'MMM d, yyyy' }}</dd></div>
-            {%- if request.LastActivity != empty %}
+            {%- assign lastActivity = request.LastActivity | Append:'' | Trim -%}{%- comment -%} No activity is null, which isn't `empty`: as text it is '' {%- endcomment %}
+            {%- if lastActivity != '' %}
             <div><dt>Last activity</dt><dd>{{ request.LastActivity }}, {{ request.LastActivityDate | Date:'MMM d' }}</dd></div>
             {%- elseif bucket != 'open' %}
             <div><dt>Closed</dt><dd>{{ request.ModifiedDateTime | Date:'MMM d, yyyy' }}</dd></div>
