@@ -26,8 +26,10 @@ html.is-framed body.site-body:has(.contact-details) main.page { padding-bottom: 
   border-radius: var(--radius-circle);
   background: var(--brand);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
-  transition: transform 0.15s ease-out;
+  transition: transform 0.15s ease-out, opacity 0.2s ease-out, visibility 0.2s;
 }
+// Over the footer (theme.js): out of the way of its links, which include Contact Us
+.contact-button.is-over-footer { opacity: 0; visibility: hidden; transform: scale(0.8); }
 .contact-button:is(:link, :visited, :hover, :focus) { color: var(--text-on-brand); }
 .contact-button:hover { transform: scale(1.06); }
 .contact-button:focus-visible { outline: 3px solid var(--brand-deep); outline-offset: 3px; }

@@ -1,0 +1,96 @@
+{% comment %}
+    TERMS — the text messaging terms (from the old vrl.church/terms), then the
+    website's terms of use, on one page.
+
+    Page:                     /terms, InnerDefault layout
+    Block:                    HTML block, Main zone
+    Block content:            {% include '~~/Assets/Lava/Terms.lava' %}
+    Enabled Lava Commands:    none
+
+    LEGAL TEXT: change the wording only when whoever owns it asks. The texting
+    terms list the numbers VRL texts from and how to stop; keep them at /terms,
+    which the text messaging registration may point to.
+
+    /terms#texting and /terms#website link straight to each part (the sticky
+    subnav, as Outreach.lava). Styles: Styles/_content.scss (content-subnav,
+    content-legal), sermons-divider.
+{% endcomment %}
+<article class="content-page" itemscope itemtype="https://schema.org/Article">
+<div class="content-toc-scope" itemprop="articleBody">
+
+<nav class="content-subnav" aria-label="On this page" data-toc="scope">
+  <ol class="content-subnav__list">
+    <li><a class="content-subnav__link" href="#texting">Text messaging</a></li>
+    <li><a class="content-subnav__link" href="#website">Website</a></li>
+  </ol>
+</nav>
+
+<!-- ===== TEXT MESSAGING TERMS ===== -->
+<div class="sermons-divider" id="texting"><h2>Text messaging terms</h2></div>
+
+<div class="content-legal">
+<h3>Introduction</h3>
+<p>Valley Real Life Church ("VRL," "we," or "our") operates SMS and text-based messaging campaigns to provide updates, notifications, devotionals, and other communications to individuals who opt in to receive them. By participating in our messaging campaigns, you agree to these Terms and Conditions.</p>
+<h3>Program Description</h3>
+<ul>
+  <li><strong>Purpose:</strong> VRL uses SMS messaging to share church updates, event reminders, daily devotionals, and other faith-based content, as well as information regarding charitable donations.</li>
+  <li><strong>Originating Numbers:</strong> Messages may be sent from the following phone numbers according to the intended subscription:
+    <ul>
+      <li><strong>509-232-0840:</strong> General information</li>
+      <li><strong>509-204-5330:</strong> General communication and daily devotionals</li>
+      <li><strong>509-550-7325:</strong> In service text in questions</li>
+      <li><strong>509-309-0071:</strong> Online giving</li>
+      <li><strong>509-519-1456:</strong> New attendee notifications</li>
+      <li>Other numbers may be used and are explicitly associated with specific areas of ministry of VRL. All other terms and conditions still apply.</li>
+    </ul>
+  </li>
+  <li><strong>Cost:</strong> Standard messaging and data rates may apply based on your mobile carrier's plan. VRL does not charge additional fees for participation.</li>
+</ul>
+<h3>Opt-Out Mechanism</h3>
+<ul>
+  <li>To stop receiving messages, text "STOP" to the originating number. Upon opting out, you will receive a confirmation message, and no further messages will be sent unless you opt back in.</li>
+  <li>For assistance, text "HELP" or contact us at <a href="mailto:hello@vrl.church">hello@vrl.church</a> or call <a href="tel:+15092320840">(509) 232-0840</a> during office hours.</li>
+  <li>Communication preferences can be managed on our <a href="/my-account/communication-preferences">Communication Preferences</a> page.</li>
+</ul>
+<h3>User Responsibilities</h3>
+<ul>
+  <li>You agree not to share false information when opting in.</li>
+  <li>You must ensure your mobile device is capable of receiving SMS messages.</li>
+</ul>
+<h3>Privacy Policy</h3>
+<ul>
+  <li>VRL is committed to protecting your privacy. We do not share your mobile information with third parties for marketing or promotional purposes.</li>
+  <li>Mobile information may be shared with subcontractors solely for operational purposes (e.g., message delivery).</li>
+  <li>For more details, please review our full <a href="/privacy">Privacy Policy</a>.</li>
+</ul>
+<h3>Prohibited Content</h3>
+<p>VRL will only send messages that adhere to stated A2P 10DLC guidelines including.</p>
+<h3>Compliance with Regulations</h3>
+<p>VRL complies with all applicable regulations, including the Telephone Consumer Protection Act (TCPA) and Cellular Telecommunications Industry Association (CTIA) Messaging Principles and Best Practices. All campaigns are registered with The Campaign Registry (TCR).</p>
+<h3>Changes to Terms</h3>
+<p>VRL reserves the right to update these Terms and Conditions as necessary. Participants will be notified of significant changes.</p>
+</div>
+
+<!-- ===== WEBSITE TERMS OF USE ===== -->
+<div class="sermons-divider" id="website"><h2>Website terms of use</h2></div>
+
+<div class="content-legal">
+<p>Welcome to Valley Real Life! The following terms and conditions (the "Terms of Use") govern all use of the Valley Real Life website and all content, services, and products available at or through the website (taken together, the Website). The Website is owned and operated by Valley Real Life ("us", "we", or "our"). The Website is offered subject to your acceptance without modification of all of the terms and conditions contained herein and all other operating rules, policies (including, without limitation, Valley Real Life's <a href="/privacy">Privacy Policy</a>) and procedures that may be published from time to time on this Site by Valley Real Life (collectively, the "Agreement").</p>
+<p>Please read this Agreement carefully before accessing or using the Website. By accessing or using any part of the web site, you agree to become bound by the terms and conditions of this agreement. If you do not agree to all the terms and conditions of this agreement, then you may not access the Website or use any services. If these terms and conditions are considered an offer by Valley Real Life, acceptance is expressly limited to these terms.</p>
+<h3>Use of the Site</h3>
+<p>You may use our site solely for your personal, non-commercial use. Any use of the site not expressly permitted by these Terms of Use is a breach of this Agreement and may violate copyright, patent, trademark, and other laws.</p>
+<h3>Content</h3>
+<p>All content provided on the site is for informational purposes only. The church makes no representations as to the accuracy or completeness of any information on the site or found by following any link on the site.</p>
+<h3>Changes</h3>
+<p>Valley Real Life reserves the right, at its sole discretion, to modify or replace any part of this Agreement at any time, by posting updates and changes to our website. It is your responsibility to check our website periodically for changes.</p>
+<h3>Disclaimer of Warranties</h3>
+<p>The Website is provided "as is". Valley Real Life and its suppliers and licensors hereby disclaim all warranties of any kind, express or implied, including, without limitation, the warranties of merchantability, fitness for a particular purpose and non-infringement.</p>
+<h3>Limitation of Liability</h3>
+<p>In no event will Valley Real Life, or its suppliers or licensors, be liable with respect to any subject matter of this agreement under any contract, negligence, strict liability or other legal or equitable theory for: (i) any special, incidental or consequential damages; (ii) the cost of procurement for substitute products or services; (iii) for interruption of use or loss or corruption of data.</p>
+<h3>Contact Us</h3>
+<p>If you have any questions about these Terms, please contact us at:</p>
+<p>Valley Real Life<br />1831 S Barker Rd<br />Spokane Valley, WA 99016-9762<br /><a href="mailto:hello@vrl.church">hello@vrl.church</a><br /><a href="tel:+15092320840">(509) 232-0840</a></p>
+</div>
+
+</div>
+</article>

@@ -7546,6 +7546,39 @@ a.giving-stat__note {
   color: var(--on-ink-muted);
 }
 
+.content-legal {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.content-legal > h3 {
+  margin: var(--space-xl) 0 var(--space-sm);
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+}
+
+.content-legal > :first-child {
+  margin-top: 0;
+}
+
+.content-legal ul {
+  margin: 0;
+  padding-left: 1.35em;
+  list-style: disc;
+}
+
+.content-legal ul ul {
+  list-style: circle;
+}
+
+.content-legal li {
+  margin-top: var(--space-2xs);
+}
+
+.content-legal li::marker {
+  color: var(--brand-text);
+}
+
 .content-kicker {
   margin-bottom: var(--space-xs);
   font-size: 0.75rem;
@@ -7993,6 +8026,10 @@ a.giving-stat__note {
 
 .content-page .content-toc-scope > .content-subnav {
   margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+.content-page .content-toc-scope > .content-subnav:first-child {
+  margin-top: 0;
 }
 
 .content-toc h2 {
@@ -12654,7 +12691,13 @@ html.is-framed body.site-body:has(.contact-details) main.page {
   border-radius: var(--radius-circle);
   background: var(--brand);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease-out;
+  transition: transform 0.15s ease-out, opacity 0.2s ease-out, visibility 0.2s;
+}
+
+.contact-button.is-over-footer {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.8);
 }
 
 .contact-button:is(:link, :visited, :hover, :focus) {

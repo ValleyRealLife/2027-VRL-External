@@ -113,6 +113,15 @@
 .content-page :where(p + p) { margin-top: var(--space-md); }
 .content-page .on-ink :where(p, li) { color: var(--on-ink-muted); }
 
+// Legal text (Terms.lava): a readable column of headings, paragraphs and lists
+.content-legal { width: 100%; max-width: 52rem; margin-inline: auto; }
+.content-legal > h3 { margin: var(--space-xl) 0 var(--space-sm); font-size: clamp(1.25rem, 2.5vw, 1.5rem); }
+.content-legal > :first-child { margin-top: 0; }
+.content-legal ul { margin: 0; padding-left: 1.35em; list-style: disc; }
+.content-legal ul ul { list-style: circle; }
+.content-legal li { margin-top: var(--space-2xs); }
+.content-legal li::marker { color: var(--brand-text); }
+
 // Kicker: small green caps over a heading
 .content-kicker {
   margin-bottom: var(--space-xs);
@@ -391,6 +400,7 @@
 .content-toc-scope:has(> .content-subnav) > * > .sermons-divider[id] { scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + var(--space-md)); }
 // The bar follows the intro closely
 .content-page .content-toc-scope > .content-subnav { margin-top: clamp(2rem, 5vw, 3.5rem); }
+.content-page .content-toc-scope > .content-subnav:first-child { margin-top: 0; }   // no intro above it (Terms.lava)
 .content-toc h2 {
   margin-bottom: var(--space-xs);
   font-size: 0.6875rem; font-weight: 800;

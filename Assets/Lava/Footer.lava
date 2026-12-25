@@ -15,7 +15,7 @@
     command below — change all three if the site's root page changes.
 
     STATIC FOR NOW: everything that isn't the page tree or the service times
-    (visit info, office, the Discover and Privacy links) is hardcoded below and
+    (visit info, office, the Discover, Privacy and Terms links) is hardcoded below and
     repeated in PageNav.lava. ROCK: make these dynamic later (schedules,
     campus, global attributes). The Quick links are the footer's own (not in
     PageNav.lava): the list is in the markup below.
@@ -165,6 +165,7 @@
             <a href="tel:+15092320840">(509) 232-0840</a>
             <a href="mailto:hello@vrl.church">hello@vrl.church</a>
             <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
         </div>
     </div>
 </div>

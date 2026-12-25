@@ -9,6 +9,8 @@
     Enabled Lava Commands:    none
 
     Not shown on the Contact Us page itself, inside pop-ups or when printing.
+    It fades out where the footer reaches it (theme.js "Footer reveal"), so it
+    never covers the footer's links; the footer has the contact details.
     Styles/_contact.scss.
 {% endcomment %}
 <a class="contact-button" href="/about/contact-us" title="Contact us" aria-haspopup="dialog" data-contact-modal="open">

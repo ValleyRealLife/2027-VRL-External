@@ -2493,6 +2493,14 @@
     } else {
       footerEl.classList.add('is-in');
     }
+    // The contact button (ContactButton.lava) fades out once the footer's top
+    // reaches it (its height + its gap from the bottom), and back above it
+    var contactBtn = document.querySelector('.contact-button');
+    if (contactBtn && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        contactBtn.classList.toggle('is-over-footer', entries[entries.length - 1].isIntersecting);
+      }, { rootMargin: '0px 0px -68px 0px' }).observe(footerEl);
+    }
   }
 
 })();
